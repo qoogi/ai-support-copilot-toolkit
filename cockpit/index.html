@@ -616,20 +616,79 @@
   .explorer-btn.recommended { border-color: var(--green); background: var(--green-bg); color: var(--green); }
   .hint-box { margin-top: 8px; padding: 9px 12px; border-radius: 8px; background: var(--amber-bg); color: var(--amber); font-size: 0.84rem; display: none; }
   .hint-box.show { display: block; }
+  .import-strip {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 900px) { .import-strip { grid-template-columns: 1fr; } }
+  .paste-zone {
+    border: 2px dashed var(--green);
+    border-radius: var(--radius);
+    background: var(--green-bg);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: all 0.16s;
+  }
+  .paste-zone:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .paste-zone-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .paste-zone-head strong { font-size: 0.88rem; color: var(--green); }
+  .paste-box {
+    min-height: 46px;
+    max-height: 92px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.81rem;
+    outline: none;
+    cursor: text;
+  }
+  .paste-box:empty::before {
+    content: attr(data-placeholder);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .paste-zone-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
   .drop-zone {
     border: 2px dashed var(--accent);
     border-radius: var(--radius);
     background: var(--accent-soft);
-    padding: 20px 16px;
+    padding: 16px 14px;
     text-align: center;
     cursor: pointer;
     transition: all 0.16s;
-    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
   }
   .drop-zone:hover { border-color: var(--accent-2); }
   .drop-zone.dragover { background: var(--green-bg); border-color: var(--green); transform: scale(1.005); }
-  .drop-zone strong { display: block; font-size: 0.94rem; color: var(--accent); margin-bottom: 4px; }
-  .drop-zone span { font-size: 0.81rem; color: var(--muted); }
+  .drop-zone strong { display: block; font-size: 0.9rem; color: var(--accent); margin-bottom: 4px; }
+  .drop-zone span { font-size: 0.78rem; color: var(--muted); }
   .sidebar-list { display: flex; flex-direction: column; gap: 6px; }
   .toolbar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
   .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -1084,10 +1143,27 @@
 
       <!-- STUDIO SUB 1: FLOWS & FILE DROP -->
       <div id="studio-flows" class="studio-sub">
-        <div class="drop-zone" id="dropZone" onclick="document.getElementById('flowFilePicker').click()">
-          <strong data-i18n="drop_title">📂 Drag &amp; Drop any .md or .txt guideline file here (or click to browse)</strong>
-          <span data-i18n="drop_sub">Plain text or Markdown works automatically — we format it into clean SOP cards and sync your AI prompt in 1 click!</span>
-          <input type="file" id="flowFilePicker" accept=".md,.txt,.markdown" class="hidden" onchange="handleFlowFilePick(event)" />
+        <div class="import-strip">
+          <div class="paste-zone">
+            <div class="paste-zone-head">
+              <strong data-i18n="conf_paste_title">📋 Copy-Paste from Confluence / Notion / Word</strong>
+              <button type="button" class="btn sm success" onclick="pasteConfluenceFromClipboard()" data-i18n="btn_paste_clip">📋 Paste Clipboard</button>
+            </div>
+            <div id="confluencePasteArea" class="paste-box" contenteditable="true" data-placeholder="Click here and press Ctrl+V after copying any Confluence page (headings, lists, tables &amp; panels convert automatically)..."></div>
+            <div class="paste-zone-foot">
+              <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;text-transform:none;font-weight:600;color:var(--text)">
+                <input type="checkbox" id="importAppendChk" style="width:auto;cursor:pointer;accent-color:var(--green)" />
+                <span data-i18n="lbl_import_append">Append to current SOP (instead of creating new)</span>
+              </label>
+              <span data-i18n="conf_paste_hint">Supports EN &amp; UA • Rich HTML</span>
+            </div>
+          </div>
+
+          <div class="drop-zone" id="dropZone" onclick="document.getElementById('flowFilePicker').click()">
+            <strong data-i18n="drop_title">📂 Drop or Upload Confluence Export (.html, .docx, .doc, .md, .txt)</strong>
+            <span data-i18n="drop_sub">Export a page from Confluence (HTML or Word) and drop it here — auto-splits into clean SOP blocks!</span>
+            <input type="file" id="flowFilePicker" accept=".md,.txt,.markdown,.html,.htm,.docx,.doc" class="hidden" onchange="handleFlowFilePick(event)" />
+          </div>
         </div>
 
         <div class="studio-layout">
@@ -1108,15 +1184,26 @@
                   <button class="btn sm" data-fmode="raw" onclick="setFlowEditMode('raw')" data-i18n="fmode_raw">📝 Markdown</button>
                   <button class="btn sm" data-fmode="preview" onclick="setFlowEditMode('preview')" data-i18n="fmode_preview">👁 Preview</button>
                 </div>
+                <div class="reply-lang-pill" id="flowEdLangGroup" title="Edit SOP in English or Ukrainian">
+                  <button class="btn sm active" data-flang="en" onclick="setFlowEditLang('en')">🇬🇧 EN</button>
+                  <button class="btn sm" data-flang="uk" onclick="setFlowEditLang('uk')">🇺🇦 UA</button>
+                </div>
                 <span class="dirty-dot hidden" id="flowDirtyBadge" data-i18n="unsaved_dot">● Unsaved changes</span>
               </div>
-              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
-                <span style="font-size:0.72rem;color:var(--muted);font-weight:700" data-i18n="lbl_templates">Templates:</span>
-                <button class="btn sm" onclick="applyFlowTemplate('payment')" data-i18n="tpl_payment">💳 Payment</button>
-                <button class="btn sm" onclick="applyFlowTemplate('kyc')" data-i18n="tpl_kyc">🪪 KYC</button>
-                <button class="btn sm" onclick="applyFlowTemplate('bonus')" data-i18n="tpl_bonus">🎁 Bonus</button>
-                <button class="btn sm" onclick="applyFlowTemplate('game')" data-i18n="tpl_game">🎰 Game</button>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+                <button type="button" class="btn sm" id="btnFlowAiStructure" onclick="runFlowAiHelper('structure')" data-i18n="btn_ai_structure">✨ AI Structure</button>
+                <button type="button" class="btn sm primary" id="btnFlowAiTranslate" onclick="runFlowAiHelper('translate')" data-i18n="btn_ai_translate">🌐 AI Translate (EN↔UA)</button>
               </div>
+            </div>
+
+            <div id="flowLangHint" class="ai-status-msg hidden" style="margin-top:0;margin-bottom:10px"></div>
+
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+              <span style="font-size:0.72rem;color:var(--muted);font-weight:700" data-i18n="lbl_templates">Templates:</span>
+              <button class="btn sm" onclick="applyFlowTemplate('payment')" data-i18n="tpl_payment">💳 Payment</button>
+              <button class="btn sm" onclick="applyFlowTemplate('kyc')" data-i18n="tpl_kyc">🪪 KYC</button>
+              <button class="btn sm" onclick="applyFlowTemplate('bonus')" data-i18n="tpl_bonus">🎁 Bonus</button>
+              <button class="btn sm" onclick="applyFlowTemplate('game')" data-i18n="tpl_game">🎰 Game</button>
             </div>
 
             <div class="grid-3" style="gap:8px;margin-bottom:10px">
@@ -1470,8 +1557,17 @@ const I18N = {
     offline_banner: "Running in Offline Static Mode: changes save in browser storage and you can download files below. For direct auto-save to flows/ and 1-click AutoHotkey/LLM sync, launch via start.bat (or python app.py).",
     studio_heading: "✦ Knowledge Base Studio — Visual Editor (No Code Needed)",
     sub_flows: "📄 Flows & File Drop", sub_macros: "💬 Macros & Hotkeys", sub_wizard: "🧭 Flow Wizard Builder", sub_exports: "📦 Exports & Backup",
-    drop_title: "📂 Drag & Drop any .md or .txt guideline file here (or click to browse)",
-    drop_sub: "Plain text or Markdown works automatically — we format it into clean SOP cards and sync your AI prompt in 1 click!",
+    drop_title: "📂 Drop or Upload Confluence Export (.html, .docx, .doc, .md, .txt)",
+    drop_sub: "Export a page from Confluence (HTML or Word) and drop it here — auto-splits into clean SOP blocks!",
+    conf_paste_title: "📋 Copy-Paste from Confluence / Notion / Word",
+    btn_paste_clip: "📋 Paste Clipboard",
+    conf_paste_ph: "Click here and press Ctrl+V after copying any Confluence page (headings, lists, tables & panels convert automatically)...",
+    lbl_import_append: "Append to current SOP (instead of creating new)",
+    conf_paste_hint: "Supports EN & UA • Rich HTML",
+    btn_ai_structure: "✨ AI Structure",
+    btn_ai_translate: "🌐 AI Translate (EN↔UA)",
+    flow_uk_overlay_hint: "🇺🇦 Editing Ukrainian version — saves to flows/uk_pack.json so non-English agents see & edit everything in Ukrainian! You can also create brand-new SOPs natively in Ukrainian.",
+    flow_uk_native_hint: "🇺🇦 Native Ukrainian SOP — saves directly to flows/*.md and works automatically with Knowledge Base & AI Copilot!",
     your_sop_files: "YOUR SOP FILES", btn_new_flow: "+ New Flow",
     ph_filter_sop: "Filter SOP files...",
     fmode_blocks: "🧱 Visual Blocks", fmode_raw: "📝 Markdown", fmode_preview: "👁 Preview",
@@ -1595,8 +1691,17 @@ const I18N = {
     offline_banner: "Офлайн-режим: зміни зберігаються в браузері, а файли можна скачати нижче. Для прямого автозбереження у flows/ та 1-клік синхронізації AutoHotkey/LLM запускай через start.bat (або python app.py).",
     studio_heading: "✦ Студія Бази Знань — Візуальний редактор (без коду)",
     sub_flows: "📄 Флоу & Імпорт файлів", sub_macros: "💬 Макроси & Хоткеї", sub_wizard: "🧭 Конструктор Wizard", sub_exports: "📦 Експорти & Бекап",
-    drop_title: "📂 Перетягни сюди будь-який .md або .txt файл із гайдлайном (або клікни для вибору)",
-    drop_sub: "Звичайний текст чи Markdown підхоплюється автоматично — формуємо картки SOP та оновлюємо AI-промпт в 1 клік!",
+    drop_title: "📂 Перетягни або завантаж файл з Confluence (.html, .docx, .doc, .md, .txt)",
+    drop_sub: "Експортуй сторінку з Confluence (HTML або Word) і кидай сюди — автоматично розіб'ємо на блоки SOP!",
+    conf_paste_title: "📋 Копіюй і встав із Confluence / Notion / Word",
+    btn_paste_clip: "📋 Вставити з буфера",
+    conf_paste_ph: "Клікни сюди і натисни Ctrl+V після копіювання сторінки Confluence (заголовки, списки, таблиці й панелі конвертуються автоматично)...",
+    lbl_import_append: "Додати розділи до поточного SOP (замість створення нового)",
+    conf_paste_hint: "Підтримка EN і UA • Rich HTML",
+    btn_ai_structure: "✨ AI Форматувати",
+    btn_ai_translate: "🌐 AI Переклад (EN↔UA)",
+    flow_uk_overlay_hint: "🇺🇦 Редагування української версії — зміни зберігаються в flows/uk_pack.json і одразу оновлюють Базу Знань українською! Також можна створювати нові SOP повністю українською.",
+    flow_uk_native_hint: "🇺🇦 SOP українською мовою — зберігається напряму у flows/*.md і автоматично працює з Базою Знань та AI Копілотом!",
     your_sop_files: "ТВОЇ ФАЙЛИ SOP", btn_new_flow: "+ Новий Флоу",
     ph_filter_sop: "Фільтр SOP-файлів...",
     fmode_blocks: "🧱 Візуальні блоки", fmode_raw: "📝 Markdown", fmode_preview: "👁 Прев'ю",
@@ -1643,10 +1748,17 @@ function applyLang() {
   document.getElementById("langBtn").textContent = currentLang === "en" ? "UA" : "EN";
   document.getElementById("themeBtn").textContent = document.body.classList.contains("light") ? t("theme_dark") : t("theme_light");
   if (document.getElementById("edMacroIdx").value === "-1") document.getElementById("macroFormHeading").textContent = t("add_new_macro");
+  const cpa = document.getElementById("confluencePasteArea");
+  if (cpa) cpa.setAttribute("data-placeholder", t("conf_paste_ph"));
   applyCryptoUI();
   updateModeBadge();
   renderHoldTimers();
   renderAll();
+  if (typeof updateFlowLangUI === "function") {
+    updateFlowLangUI();
+    if (flowEditMode === "blocks" && flowSections.length) renderFlowSectionBlocks();
+    if (flowEditMode === "preview" && flowSections.length) renderFlowPreview();
+  }
   checkGeo();
   convertUtc();
   detectNetwork();
@@ -1658,6 +1770,13 @@ function toggleLang() {
   replyLang = currentLang;
   localStorage.setItem("copilot_reply_lang", replyLang);
   updateReplyLangUI();
+  const dirtyBadge = document.getElementById("flowDirtyBadge");
+  const isDirty = dirtyBadge && !dirtyBadge.classList.contains("hidden");
+  if (!isDirty && typeof setFlowEditLang === "function") {
+    const hasUk = flowIsNativeUk || flowSections.some(s => s.titleUk || s.bodyUk);
+    if (currentLang === "uk" && hasUk) flowEditLang = "uk";
+    else if (currentLang === "en" && !flowIsNativeUk) flowEditLang = "en";
+  }
   applyLang();
 }
 
@@ -1704,7 +1823,8 @@ let state = {
   macros: (window.COPILOT_DATA && window.COPILOT_DATA.macros) || [],
   flows: (window.COPILOT_DATA && window.COPILOT_DATA.flows) || [],
   flowFiles: [],
-  wizard: (window.COPILOT_DATA && window.COPILOT_DATA.wizard) || { version: "2.0", categories: [] }
+  wizard: (window.COPILOT_DATA && window.COPILOT_DATA.wizard) || { version: "2.0", categories: [] },
+  ukPack: (window.COPILOT_DATA && window.COPILOT_DATA.ukPack) || { macroCatsUk: {}, flowTagsUk: {}, macrosUk: {}, flowsUk: {} }
 };
 
 let activeMacroCat = "ALL";
@@ -1810,6 +1930,7 @@ async function initStudioConnection() {
     if (Array.isArray(savedLocal.macros) && savedLocal.macros.length) state.macros = savedLocal.macros;
     if (Array.isArray(savedLocal.flows) && savedLocal.flows.length) state.flows = savedLocal.flows;
     if (savedLocal.wizard && Array.isArray(savedLocal.wizard.categories)) state.wizard = savedLocal.wizard;
+    if (savedLocal.ukPack && typeof savedLocal.ukPack === "object") state.ukPack = savedLocal.ukPack;
   }
   buildFallbackFlowFiles();
   renderAll();
@@ -1828,7 +1949,7 @@ function buildFallbackFlowFiles() {
 }
 
 function saveOfflineState() {
-  localStorage.setItem("copilot_offline_state_v3", JSON.stringify({ macros: state.macros, flows: state.flows, wizard: state.wizard }));
+  localStorage.setItem("copilot_offline_state_v3", JSON.stringify({ macros: state.macros, flows: state.flows, wizard: state.wizard, ukPack: state.ukPack }));
 }
 
 function applyServerState(data) {
@@ -1837,6 +1958,7 @@ function applyServerState(data) {
   state.flows = data.flows || [];
   state.flowFiles = data.flowFiles || [];
   state.wizard = data.wizard || { version: "2.0", categories: [] };
+  if (data.ukPack) state.ukPack = data.ukPack;
   hasEnvGeminiKey = !!data.hasEnvGeminiKey;
   updateGeminiBadge();
   updateModeBadge();
@@ -2743,14 +2865,64 @@ function renderFlows() {
   });
 }
 
-// ==================== STUDIO 1: VISUAL FLOWS EDITOR ====================
+// ==================== STUDIO 1: VISUAL FLOWS EDITOR & CONFLUENCE IMPORTER ====================
 let flowEditMode = "blocks";
+let flowEditLang = "en";
+let flowIsNativeUk = false;
 let flowSections = [];
 let flowIntroNote = "";
+
+const CYR_MAP = {
+  "а":"a","б":"b","в":"v","г":"h","ґ":"g","д":"d","е":"e","є":"ye","ж":"zh","з":"z","и":"y","і":"i","ї":"yi","й":"y",
+  "к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts","ч":"ch",
+  "ш":"sh","щ":"shch","ь":"","ю":"yu","я":"ya","ё":"yo","ы":"y","э":"e","ъ":""
+};
+
+function slugifyFileName(name) {
+  let base = String(name || "custom_flow").trim().toLowerCase().replace(/\.(md|markdown|txt|html|htm|docx|doc)$/i, "");
+  base = base.split("").map(ch => CYR_MAP[ch] !== undefined ? CYR_MAP[ch] : ch).join("");
+  const slug = base.replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+  return (slug && slug !== "index" ? slug : "custom_flow") + ".md";
+}
+
+function hasCyrillic(str) { return /[а-яіїєґё]/i.test(String(str || "")); }
 
 function markFlowDirty(isDirty = true) {
   const b = document.getElementById("flowDirtyBadge");
   if (b) b.classList.toggle("hidden", !isDirty);
+}
+
+function updateFlowLangUI() {
+  document.querySelectorAll("#flowEdLangGroup [data-flang]").forEach(b => b.classList.toggle("active", b.dataset.flang === flowEditLang));
+  const hint = document.getElementById("flowLangHint");
+  const trBtn = document.getElementById("btnFlowAiTranslate");
+  if (trBtn) {
+    trBtn.textContent = flowEditLang === "uk"
+      ? (currentLang === "uk" ? "🌐 AI Перекласти → EN" : "🌐 AI Translate → EN")
+      : (currentLang === "uk" ? "🌐 AI Перекласти → UA" : "🌐 AI Translate → UA");
+  }
+  if (!hint) return;
+  if (flowEditLang === "uk") {
+    hint.textContent = flowIsNativeUk ? t("flow_uk_native_hint") : t("flow_uk_overlay_hint");
+    hint.classList.remove("hidden", "err");
+  } else {
+    hint.classList.add("hidden");
+  }
+}
+
+function isUsingUkOverlay() {
+  return flowEditLang === "uk" && !flowIsNativeUk;
+}
+
+function setFlowEditLang(lang) {
+  if (flowEditMode === "raw") {
+    syncRawIntoSections();
+  }
+  flowEditLang = lang === "uk" ? "uk" : "en";
+  updateFlowLangUI();
+  if (flowEditMode === "blocks") renderFlowSectionBlocks();
+  else if (flowEditMode === "raw") document.getElementById("edFlowBody").value = serializeSectionsToMarkdown(isUsingUkOverlay());
+  else if (flowEditMode === "preview") renderFlowPreview();
 }
 
 function parseMarkdownToSections(rawMd, fallbackTitle) {
@@ -2760,42 +2932,85 @@ function parseMarkdownToSections(rawMd, fallbackTitle) {
   const parts = withoutH1.split(/(?=^##\s+)/m);
   let intro = "";
   const secs = [];
+  const ukMap = (state.ukPack && state.ukPack.flowsUk) || {};
   parts.forEach(p => {
-    const t = p.trim();
-    if (!t) return;
-    if (/^##\s+/.test(t)) {
-      const lines = t.split(/\r?\n/);
+    const tStr = p.trim();
+    if (!tStr) return;
+    if (/^##\s+/.test(tStr)) {
+      const lines = tStr.split(/\r?\n/);
       const heading = lines[0].replace(/^##\s+/, "").trim();
       const body = lines.slice(1).join("\n").replace(/^\s*---+\s*$/gm, "").trim();
-      secs.push({ title: heading, body });
+      const tr = ukMap[heading] || null;
+      secs.push({
+        origEnTitle: heading,
+        title: heading,
+        body,
+        titleUk: tr ? (tr.titleUk || "") : "",
+        bodyUk: tr ? (tr.bodyUk || "") : ""
+      });
     } else {
-      intro = t.replace(/^\s*---+\s*$/gm, "").trim();
+      intro = tStr.replace(/^\s*---+\s*$/gm, "").trim();
     }
   });
   if (!secs.length && withoutH1) {
-    secs.push({ title: fallbackTitle || (h1Match ? h1Match[1].trim() : "Overview"), body: withoutH1 });
+    const h = fallbackTitle || (h1Match ? h1Match[1].trim() : "Overview");
+    const tr = ukMap[h] || null;
+    secs.push({
+      origEnTitle: h, title: h, body: withoutH1,
+      titleUk: tr ? (tr.titleUk || "") : "",
+      bodyUk: tr ? (tr.bodyUk || "") : ""
+    });
     intro = "";
   }
   return { intro, sections: secs };
 }
 
-function serializeSectionsToMarkdown() {
+function serializeSectionsToMarkdown(useUk = false) {
   const title = document.getElementById("edFlowTitle").value.trim() || "Support SOP";
   const lines = [`# ${title}`];
   if (flowIntroNote.trim()) lines.push("", flowIntroNote.trim());
-  const validSecs = flowSections.filter(s => s.title.trim() || s.body.trim());
+  const validSecs = flowSections.filter(s => (useUk ? (s.titleUk || s.title) : s.title).trim() || (useUk ? (s.bodyUk || s.body) : s.body).trim());
   validSecs.forEach(s => {
-    lines.push("", "---", "", `## ${s.title.trim() || "Section"}`, s.body.trim());
+    const secTitle = (useUk ? (s.titleUk || s.title) : s.title).trim() || "Section";
+    const secBody = (useUk ? (s.bodyUk || s.body) : s.body).trim();
+    lines.push("", "---", "", `## ${secTitle}`, secBody);
   });
   return lines.join("\n").trim() + "\n";
+}
+
+function syncRawIntoSections() {
+  const parsed = parseMarkdownToSections(document.getElementById("edFlowBody").value, document.getElementById("edFlowTitle").value.trim());
+  if (isUsingUkOverlay()) {
+    // Map edited Ukrainian raw markdown back into titleUk/bodyUk preserving EN keys by index
+    parsed.sections.forEach((ps, i) => {
+      if (flowSections[i]) {
+        flowSections[i].titleUk = ps.title;
+        flowSections[i].bodyUk = ps.body;
+      } else {
+        flowSections.push({ origEnTitle: ps.title, title: ps.title, body: ps.body, titleUk: ps.title, bodyUk: ps.body });
+      }
+    });
+    if (parsed.sections.length < flowSections.length) flowSections.length = parsed.sections.length;
+  } else {
+    flowIntroNote = parsed.intro;
+    flowSections = parsed.sections;
+  }
 }
 
 function renderFlowSectionBlocks() {
   const wrap = document.getElementById("flowSectionsList");
   wrap.innerHTML = "";
   if (!flowSections.length) {
-    flowSections.push({ title: currentLang === "uk" ? "1. Основне правило" : "1. Main Procedure", body: "- **Check:** \n- **SLA:** \n- **Escalation:** No (L1)" });
+    const isUk = flowEditLang === "uk";
+    flowSections.push({
+      origEnTitle: isUk ? "1. Основне правило" : "1. Main Procedure",
+      title: isUk ? "1. Основне правило" : "1. Main Procedure",
+      body: isUk ? "- **Перевірка в адмінці:** \n- **SLA:** \n- **Ескалація:** Ні (L1)" : "- **Check in Admin:** \n- **SLA:** \n- **Escalation:** No (L1)",
+      titleUk: isUk ? "1. Основне правило" : "",
+      bodyUk: isUk ? "- **Перевірка в адмінці:** \n- **SLA:** \n- **Ескалація:** Ні (L1)" : ""
+    });
   }
+  const useUk = isUsingUkOverlay();
   flowSections.forEach((sec, idx) => {
     const card = document.createElement("div");
     card.className = "sop-sec-card";
@@ -2806,9 +3021,17 @@ function renderFlowSectionBlocks() {
     num.className = "pill";
     num.textContent = `#${idx + 1}`;
     const inp = document.createElement("input");
-    inp.value = sec.title;
-    inp.placeholder = currentLang === "uk" ? "Назва розділу (напр. Відхилений депозит карткою)" : "Section title (e.g. Card Deposit Declined)";
-    inp.addEventListener("input", () => { sec.title = inp.value; markFlowDirty(); });
+    inp.value = useUk ? (sec.titleUk || sec.title || "") : (sec.title || "");
+    inp.placeholder = flowEditLang === "uk" ? "Назва розділу (напр. Відхилений депозит карткою)" : "Section title (e.g. Card Deposit Declined)";
+    inp.addEventListener("input", () => {
+      if (useUk) {
+        sec.titleUk = inp.value;
+        if (!sec.title) sec.title = inp.value;
+      } else {
+        sec.title = inp.value;
+      }
+      markFlowDirty();
+    });
 
     const acts = document.createElement("div");
     acts.className = "wiz-mini-acts";
@@ -2817,23 +3040,50 @@ function renderFlowSectionBlocks() {
       b.type = "button"; b.className = "btn sm " + cls; b.textContent = label; b.title = tip;
       b.addEventListener("click", fn); return b;
     };
+    if (useUk && !sec.titleUk && !sec.bodyUk && sec.title) {
+      const badge = document.createElement("span");
+      badge.className = "pill warn";
+      badge.textContent = "EN → UA";
+      badge.title = currentLang === "uk" ? "Ще не перекладено українською — редагуй вручну або натисни AI Переклад" : "Not translated yet — edit directly or click AI Translate";
+      acts.appendChild(badge);
+    }
     acts.appendChild(mkBtn("↑", "Move up", "", () => moveFlowSection(idx, -1)));
     acts.appendChild(mkBtn("↓", "Move down", "", () => moveFlowSection(idx, 1)));
-    acts.appendChild(mkBtn("⧉", "Duplicate", "", () => { flowSections.splice(idx + 1, 0, { title: sec.title + " (Copy)", body: sec.body }); markFlowDirty(); renderFlowSectionBlocks(); }));
+    acts.appendChild(mkBtn("⧉", "Duplicate", "", () => {
+      const copy = { ...sec, origEnTitle: "", title: (sec.title || "Section") + " (Copy)", titleUk: sec.titleUk ? sec.titleUk + " (Копія)" : "" };
+      flowSections.splice(idx + 1, 0, copy);
+      markFlowDirty(); renderFlowSectionBlocks();
+    }));
     acts.appendChild(mkBtn("×", "Delete section", "danger", () => { flowSections.splice(idx, 1); markFlowDirty(); renderFlowSectionBlocks(); }));
 
     head.appendChild(num); head.appendChild(inp); head.appendChild(acts);
     card.appendChild(head);
 
+    if (useUk && sec.title && sec.titleUk && sec.title !== sec.titleUk) {
+      const enSub = document.createElement("div");
+      enSub.style.cssText = "font-size:0.72rem;color:var(--muted);margin:-4px 0 6px";
+      enSub.textContent = `EN: ${sec.title}`;
+      card.appendChild(enSub);
+    }
+
     const tb = document.createElement("div");
     tb.className = "toolbar";
     const ta = document.createElement("textarea");
-    ta.rows = Math.max(4, Math.min(10, (sec.body.split("\n").length || 3) + 1));
+    const activeBody = useUk ? (sec.bodyUk || sec.body || "") : (sec.body || "");
+    ta.rows = Math.max(4, Math.min(12, (activeBody.split("\n").length || 3) + 1));
     ta.style.width = "100%";
     ta.style.fontSize = "0.83rem";
-    ta.value = sec.body;
-    ta.placeholder = currentLang === "uk" ? "Пункти перевірки, SLA, умови ескалації..." : "Admin checks, SLA, rules, escalation steps...";
-    ta.addEventListener("input", () => { sec.body = ta.value; markFlowDirty(); });
+    ta.value = activeBody;
+    ta.placeholder = flowEditLang === "uk" ? "Пункти перевірки, SLA, умови ескалації..." : "Admin checks, SLA, rules, escalation steps...";
+    ta.addEventListener("input", () => {
+      if (useUk) {
+        sec.bodyUk = ta.value;
+        if (!sec.body) sec.body = ta.value;
+      } else {
+        sec.body = ta.value;
+      }
+      markFlowDirty();
+    });
 
     const addChip = (label, snippet) => {
       const b = document.createElement("button");
@@ -2842,15 +3092,16 @@ function renderFlowSectionBlocks() {
         const pos = ta.selectionStart || ta.value.length;
         const prefix = ta.value && !ta.value.endsWith("\n") && pos === ta.value.length ? "\n" : "";
         ta.value = ta.value.slice(0, pos) + prefix + snippet + ta.value.slice(pos);
-        sec.body = ta.value;
+        if (useUk) sec.bodyUk = ta.value; else sec.body = ta.value;
         markFlowDirty();
         ta.focus();
       });
       tb.appendChild(b);
     };
-    addChip(t("tb_check"), "- **Check in Admin:** ");
-    addChip(t("tb_sla"), "- **SLA:** ");
-    addChip(t("tb_esc"), "- **Escalation:** Yes — Department (required fields)");
+    const isUkUi = flowEditLang === "uk";
+    addChip(t("tb_check"), isUkUi ? "- **Перевірка в адмінці:** " : "- **Check in Admin:** ");
+    addChip(t("tb_sla"), isUkUi ? "- **SLA / Терміни:** " : "- **SLA:** ");
+    addChip(t("tb_esc"), isUkUi ? "- **Ескалація:** Так — Відділ (обов'язкові поля)" : "- **Escalation:** Yes — Department (required fields)");
 
     card.appendChild(tb);
     card.appendChild(ta);
@@ -2859,7 +3110,14 @@ function renderFlowSectionBlocks() {
 }
 
 function addFlowSectionBlock() {
-  flowSections.push({ title: currentLang === "uk" ? "Новий розділ" : "New Section", body: "- **Check in Admin:** \n- **Resolution (L1):** \n- **Escalation:** " });
+  const isUk = flowEditLang === "uk";
+  flowSections.push({
+    origEnTitle: "",
+    title: isUk ? "Новий розділ" : "New Section",
+    body: isUk ? "- **Перевірка в адмінці:** \n- **Вирішення (L1):** \n- **Ескалація:** " : "- **Check in Admin:** \n- **Resolution (L1):** \n- **Escalation:** ",
+    titleUk: isUk ? "Новий розділ" : "",
+    bodyUk: isUk ? "- **Перевірка в адмінці:** \n- **Вирішення (L1):** \n- **Ескалація:** " : ""
+  });
   markFlowDirty();
   renderFlowSectionBlocks();
 }
@@ -2875,23 +3133,26 @@ function moveFlowSection(idx, delta) {
 function renderFlowPreview() {
   const grid = document.getElementById("flowPreviewGrid");
   grid.innerHTML = "";
-  const tag = document.getElementById("edFlowTag").value.trim() || "General";
+  const rawTag = document.getElementById("edFlowTag").value.trim() || "General";
+  const ukTags = (state.ukPack && state.ukPack.flowTagsUk) || {};
+  const tag = flowEditLang === "uk" ? (ukTags[rawTag] || rawTag) : rawTag;
+  const useUk = isUsingUkOverlay();
   flowSections.forEach(s => {
     const div = document.createElement("div");
     div.className = "flow-item";
-    const cleanBody = (s.body || "").replace(/\*\*(.+?)\*\*/g, "$1");
-    div.innerHTML = `<div><div class="item-head"><span class="item-title">${escapeHtml(s.title || "Untitled")}</span><span class="pill">${escapeHtml(tag)}</span></div><div class="flow-body" style="margin-top:8px">${escapeHtml(cleanBody)}</div></div>`;
+    const sTitle = (useUk ? (s.titleUk || s.title) : s.title) || "Untitled";
+    const sBody = (useUk ? (s.bodyUk || s.body) : s.body) || "";
+    const cleanBody = sBody.replace(/\*\*(.+?)\*\*/g, "$1");
+    div.innerHTML = `<div><div class="item-head"><span class="item-title">${escapeHtml(sTitle)}</span><span class="pill">${escapeHtml(tag)}</span></div><div class="flow-body" style="margin-top:8px">${escapeHtml(cleanBody)}</div></div>`;
     grid.appendChild(div);
   });
 }
 
 function setFlowEditMode(mode) {
   if (flowEditMode === "blocks" && mode !== "blocks") {
-    document.getElementById("edFlowBody").value = serializeSectionsToMarkdown();
+    document.getElementById("edFlowBody").value = serializeSectionsToMarkdown(isUsingUkOverlay());
   } else if (flowEditMode === "raw" && mode !== "raw") {
-    const parsed = parseMarkdownToSections(document.getElementById("edFlowBody").value, document.getElementById("edFlowTitle").value.trim());
-    flowIntroNote = parsed.intro;
-    flowSections = parsed.sections;
+    syncRawIntoSections();
   }
   flowEditMode = mode;
   document.querySelectorAll("#flowModeGroup [data-fmode]").forEach(b => b.classList.toggle("active", b.dataset.fmode === mode));
@@ -2899,11 +3160,13 @@ function setFlowEditMode(mode) {
   document.getElementById("flowRawWrap").classList.toggle("hidden", mode !== "raw");
   document.getElementById("flowPreviewWrap").classList.toggle("hidden", mode !== "preview");
   if (mode === "blocks") renderFlowSectionBlocks();
+  if (mode === "raw") document.getElementById("edFlowBody").value = serializeSectionsToMarkdown(isUsingUkOverlay());
   if (mode === "preview") renderFlowPreview();
 }
 
 function applyFlowTemplate(kind) {
-  const tpls = {
+  const uk = currentLang === "uk";
+  const tplsEn = {
     payment: {
       title: "Custom Payment SOP", tag: "Payments & Banking", file: "custom_payments.md",
       sections: [
@@ -2932,16 +3195,416 @@ function applyFlowTemplate(kind) {
       ]
     }
   };
-  const tpl = tpls[kind]; if (!tpl) return;
+  const tplsUk = {
+    payment: {
+      title: "Власний SOP — Платежі", tag: "Payments & Banking", file: "custom_payments_ua.md",
+      sections: [
+        { title: "Перевірка зниклого депозиту", body: "- **Перевірка в адмінці:** Статус PSP (Pending / Failed / Settled) і метод оплати.\n- **SLA:** 15–30 хв для електронних гаманців, 1–3 робочі дні для SEPA.\n- **Ескалація:** Payments & Finance L2 — додати повну квитанцію з сумою, датою та ID транзакції." },
+        { title: "Затримка виведення та запит ARN", body: "- **Перевірка в адмінці:** Перевір час статусу Approved/Sent, виключивши вихідні та свята.\n- **Ескалація:** Запитай ARN у Payments L2, якщо минуло >5 повних робочих днів." }
+      ]
+    },
+    kyc: {
+      title: "Власний SOP — KYC та Верифікація", tag: "KYC & Compliance", file: "custom_kyc_ua.md",
+      sections: [
+        { title: "Необхідні документи", body: "- **Документ із фото:** Паспорт, ID-картка або водійське посвідчення (видно всі 4 кути).\n- **Підтвердження адреси:** Комунальний рахунок або банківська виписка не старіша 3 місяців.\n- **SLA:** Перевірка до 24–48 годин." },
+        { title: "Причини відхилення", body: "- **Перевірка в адмінці:** Перевір точну причину (розмито, обрізано, прострочено, не закритий CVV).\n- **Ескалація:** KYC & Verification лише якщо заявка висить >48 годин." }
+      ]
+    },
+    bonus: {
+      title: "Власний SOP — Бонуси та Промо", tag: "Bonuses & VIP", file: "custom_bonuses_ua.md",
+      sections: [
+        { title: "Умови нарахування бонусу", body: "- **Перевірка в адмінці:** Мінімальний депозит, дозволений метод оплати (перевір виключення Skrill/Neteller) та активація промо.\n- **Max Bet:** Суворо контролюй максимальну ставку на спін під час відіграшу." },
+        { title: "Ліміт Max Cashout", body: "- **Правило:** Система автоматично обмежує конвертований виграш опублікованим лімітом Max Cashout.\n- **Ескалація:** Ні (L1) — ввічливо поясни правила акції." }
+      ]
+    },
+    game: {
+      title: "Власний SOP — Ігри та Провайдери", tag: "Games & Sportsbook", file: "custom_games_ua.md",
+      sections: [
+        { title: "Завислий раунд / Обрив зв'язку", body: "- **Перевірка в адмінці:** Статус у Round History (Open чи Settled), Round ID, ставка та виграш.\n- **Кроки L1:** Закрити гру, зачекати 2–5 хв, почистити кеш, відкрити той самий слот.\n- **Ескалація:** Game Providers L2 якщо раунд завис >15 хв (вказати гру, провайдера, Round ID, час UTC)." }
+      ]
+    }
+  };
+  const tpl = (uk ? tplsUk : tplsEn)[kind]; if (!tpl) return;
   document.getElementById("edFlowTitle").value = tpl.title;
   document.getElementById("edFlowTag").value = tpl.tag;
   document.getElementById("edFlowFile").value = tpl.file;
   flowIntroNote = "";
-  flowSections = tpl.sections.map(s => ({ ...s }));
-  document.getElementById("edFlowBody").value = serializeSectionsToMarkdown();
+  flowIsNativeUk = uk;
+  flowEditLang = uk ? "uk" : "en";
+  flowSections = tpl.sections.map(s => ({ origEnTitle: s.title, title: s.title, body: s.body, titleUk: uk ? s.title : "", bodyUk: uk ? s.body : "" }));
+  document.getElementById("edFlowBody").value = serializeSectionsToMarkdown(false);
+  updateFlowLangUI();
   markFlowDirty(true);
   setFlowEditMode("blocks");
-  toast(currentLang === "uk" ? "✓ Шаблон завантажено!" : "✓ Template loaded!");
+  toast(uk ? "✓ Шаблон завантажено!" : "✓ Template loaded!");
+}
+
+// ==================== CONFLUENCE HTML / FILE IMPORTER ====================
+function htmlToSopDocument(htmlString, fallbackTitle = "Imported Confluence SOP") {
+  let cleanHtml = String(htmlString || "");
+  if (cleanHtml.includes("=3D") || /Content-Transfer-Encoding:\s*quoted-printable/i.test(cleanHtml.slice(0, 2500))) {
+    const startIdx = cleanHtml.search(/<(?:!doctype\s+html|html|body|div)\b/i);
+    if (startIdx >= 0) cleanHtml = cleanHtml.slice(startIdx);
+    cleanHtml = cleanHtml.replace(/=\r?\n/g, "").replace(/=([0-9A-Fa-f]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+    cleanHtml = cleanHtml.replace(/\r?\n------=_Part_[\s\S]*$/i, "");
+  }
+
+  const doc = new DOMParser().parseFromString(cleanHtml, "text/html");
+  const removeSel = "script,style,nav,header,footer,aside,noscript,svg,button,.page-metadata,.ia-splitter-left,.breadcrumb,.comments-section,.likes-and-labels,.toc-macro,.aui-header,#header,#footer";
+  doc.querySelectorAll(removeSel).forEach(el => el.remove());
+
+  const root = doc.querySelector("#main-content, .wiki-content, article, main") || doc.body;
+  let docTitle = "";
+  const titleEl = doc.querySelector("title");
+  const h1El = root.querySelector("h1");
+  if (h1El && h1El.textContent.trim()) {
+    docTitle = h1El.textContent.replace(/\s+/g, " ").trim();
+    h1El.remove();
+  } else if (titleEl && titleEl.textContent.trim()) {
+    docTitle = titleEl.textContent.replace(/\s+[-|]\s+(?:Confluence|Atlassian).*$/i, "").trim();
+  }
+  if (!docTitle) docTitle = fallbackTitle;
+
+  const lines = [];
+  function inlineText(node) {
+    if (!node) return "";
+    if (node.nodeType === 3) return node.nodeValue || "";
+    if (node.nodeType !== 1) return "";
+    const tag = node.tagName.toLowerCase();
+    if (tag === "br") return "\n";
+    const inner = [...node.childNodes].map(inlineText).join("");
+    if (tag === "strong" || tag === "b") {
+      const t = inner.trim();
+      return t ? `**${t}**` : "";
+    }
+    if (tag === "code") {
+      const t = inner.trim();
+      return t ? `\`${t}\`` : "";
+    }
+    return inner;
+  }
+
+  function convertTable(tbl) {
+    const rows = [];
+    tbl.querySelectorAll("tr").forEach(tr => {
+      const cells = [...tr.children]
+        .filter(c => c.tagName === "TD" || c.tagName === "TH")
+        .map(c => c.textContent.replace(/\s+/g, " ").trim().replace(/\|/g, "\\|"));
+      if (cells.some(Boolean)) rows.push(cells);
+    });
+    if (!rows.length) return;
+    const maxCols = Math.max(...rows.map(r => r.length));
+    const norm = rows.map(r => [...r, ...Array(maxCols - r.length).fill("")]);
+    lines.push("", "| " + norm[0].join(" | ") + " |");
+    lines.push("| " + Array(maxCols).fill("---").join(" | ") + " |");
+    norm.slice(1).forEach(r => lines.push("| " + r.join(" | ") + " |"));
+    lines.push("");
+  }
+
+  function walk(node, listDepth = 0) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      const txt = node.nodeValue.replace(/\s+/g, " ").trim();
+      if (txt) lines.push(txt);
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const tag = node.tagName.toLowerCase();
+    const cls = (node.className && typeof node.className === "string") ? node.className.toLowerCase() : "";
+
+    if (tag === "h1" || tag === "h2") {
+      const h = node.textContent.replace(/\s+/g, " ").trim();
+      if (h) lines.push("", `## ${h}`);
+      return;
+    }
+    if (tag === "h3" || tag === "h4") {
+      const h = node.textContent.replace(/\s+/g, " ").trim();
+      if (h) lines.push("", `### ${h}`);
+      return;
+    }
+    if (tag === "table") { convertTable(node); return; }
+    if (tag === "ul" || tag === "ol") {
+      [...node.children].forEach(ch => walk(ch, listDepth + 1));
+      return;
+    }
+    if (tag === "li") {
+      const subLists = [...node.children].filter(c => c.tagName === "UL" || c.tagName === "OL");
+      const ownParts = [...node.childNodes].filter(c => !(c.nodeType === 1 && (c.tagName === "UL" || c.tagName === "OL"))).map(inlineText).join("");
+      const clean = ownParts.replace(/[ \t]+/g, " ").replace(/\n+/g, " ").trim();
+      if (clean) lines.push(`${"  ".repeat(Math.max(0, listDepth - 1))}- ${clean}`);
+      subLists.forEach(sl => walk(sl, listDepth));
+      return;
+    }
+    if (cls.includes("confluence-information-macro") || cls.includes("ak-editor-panel")) {
+      const label = cls.includes("warning") ? "Warning" : (cls.includes("note") || cls.includes("tip") ? "Note" : "Info");
+      const txt = node.textContent.replace(/\s+/g, " ").trim();
+      if (txt) lines.push(`- **${label}:** ${txt}`);
+      return;
+    }
+    if (tag === "p" || tag === "blockquote") {
+      const txt = inlineText(node).replace(/[ \t]+/g, " ").trim();
+      if (txt) lines.push(txt);
+      return;
+    }
+    if (tag === "pre") {
+      const txt = node.textContent.trim();
+      if (txt) lines.push("```", txt, "```");
+      return;
+    }
+    if (tag === "hr") { lines.push("---"); return; }
+    [...node.childNodes].forEach(ch => walk(ch, listDepth));
+  }
+
+  [...root.childNodes].forEach(ch => walk(ch, 0));
+  let bodyMd = lines.join("\n").replace(/\*\*\s*\*\*/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  if (!bodyMd) bodyMd = (root.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
+  if (!/^##\s+/m.test(bodyMd)) bodyMd = `## 1. ${docTitle}\n${bodyMd}`;
+
+  return {
+    title: docTitle,
+    tag: hasCyrillic(docTitle) ? "Імпортовано" : "Imported",
+    fileName: slugifyFileName(docTitle),
+    content: `# ${docTitle}\n\n${bodyMd}\n`
+  };
+}
+
+function importParsedSop(docObj, sourceLabel = "Confluence") {
+  const appendMode = document.getElementById("importAppendChk") && document.getElementById("importAppendChk").checked;
+  const raw = String(docObj.content || "").replace(/<!--\s*tag:.*?-->\s*/g, "").trim();
+  const parsed = parseMarkdownToSections(raw, docObj.title || "Imported SOP");
+  if (!parsed.sections.length) {
+    toast(currentLang === "uk" ? "Не знайдено тексту для імпорту." : "No importable content found.");
+    return;
+  }
+  const importedIsUk = hasCyrillic(raw);
+
+  if (appendMode && flowSections.length) {
+    parsed.sections.forEach(s => {
+      if (isUsingUkOverlay()) {
+        flowSections.push({ origEnTitle: s.title, title: s.title, body: s.body, titleUk: s.title, bodyUk: s.body });
+      } else {
+        flowSections.push(s);
+      }
+    });
+  } else {
+    document.getElementById("edFlowTitle").value = docObj.title || "Imported SOP";
+    document.getElementById("edFlowTag").value = docObj.tag || "Imported";
+    document.getElementById("edFlowFile").value = docObj.fileName || slugifyFileName(docObj.title || "imported_sop");
+    flowIntroNote = parsed.intro;
+    flowIsNativeUk = importedIsUk;
+    flowEditLang = importedIsUk ? "uk" : "en";
+    flowSections = parsed.sections.map(s => ({
+      origEnTitle: s.title,
+      title: s.title,
+      body: s.body,
+      titleUk: importedIsUk ? s.title : "",
+      bodyUk: importedIsUk ? s.body : ""
+    }));
+  }
+
+  document.getElementById("edFlowBody").value = serializeSectionsToMarkdown(isUsingUkOverlay());
+  updateFlowLangUI();
+  markFlowDirty(true);
+  setFlowEditMode("blocks");
+  const count = parsed.sections.length;
+  toast(currentLang === "uk"
+    ? `✓ Імпортовано з ${sourceLabel} (${count} розд.)! Натисни 💾 Зберегти.`
+    : `✓ Imported from ${sourceLabel} (${count} sections)! Click 💾 Save.`);
+}
+
+async function pasteConfluenceFromClipboard() {
+  const box = document.getElementById("confluencePasteArea");
+  try {
+    if (navigator.clipboard && navigator.clipboard.read) {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        if (item.types.includes("text/html")) {
+          const blob = await item.getType("text/html");
+          const html = await blob.text();
+          if (html && html.trim()) {
+            importParsedSop(htmlToSopDocument(html, currentLang === "uk" ? "Сторінка Confluence" : "Confluence Page"), "Confluence");
+            if (box) box.innerHTML = "";
+            return;
+          }
+        }
+        if (item.types.includes("text/plain")) {
+          const blob = await item.getType("text/plain");
+          const txt = await blob.text();
+          if (txt && txt.trim()) {
+            const firstLine = txt.trim().split(/\r?\n/)[0].replace(/^#+\s*/, "").slice(0, 80) || "Confluence Page";
+            importParsedSop({ title: firstLine, tag: "Imported", fileName: slugifyFileName(firstLine), content: txt }, "Clipboard");
+            if (box) box.innerHTML = "";
+            return;
+          }
+        }
+      }
+    }
+  } catch (_) {}
+  if (box) {
+    box.focus();
+    toast(currentLang === "uk" ? "Натисни Ctrl+V у зеленому полі вставки!" : "Press Ctrl+V inside the green paste box!");
+  }
+}
+
+async function runFlowAiHelper(mode) {
+  const apiKey = getGeminiKey();
+  const model = getGeminiModel();
+  if (!apiKey && !hasEnvGeminiKey) {
+    document.getElementById("parserDrawer").classList.remove("hidden");
+    document.getElementById("aiSettingsBar").classList.remove("hidden");
+    toast(t("ai_no_key"));
+    return;
+  }
+  if (flowEditMode === "raw") syncRawIntoSections();
+  if (!flowSections.length) {
+    toast(currentLang === "uk" ? "Спочатку додай або встав текст SOP." : "Add or paste SOP content first.");
+    return;
+  }
+
+  let action = "structure";
+  let sourceUseUk = isUsingUkOverlay();
+  if (mode === "translate") {
+    if (flowEditLang === "uk") {
+      // Translate UA -> EN (or if UA is empty on an EN file, translate EN -> UA!)
+      const hasUkText = flowIsNativeUk || flowSections.some(s => (s.bodyUk || "").trim());
+      if (hasUkText) { action = "translate_en"; sourceUseUk = !flowIsNativeUk; }
+      else { action = "translate_uk"; sourceUseUk = false; }
+    } else {
+      action = "translate_uk";
+      sourceUseUk = false;
+    }
+  }
+
+  const title = document.getElementById("edFlowTitle").value.trim() || "Support SOP";
+  const payloadSections = flowSections.map(s => ({
+    title: (sourceUseUk ? (s.titleUk || s.title) : s.title) || "Section",
+    body: (sourceUseUk ? (s.bodyUk || s.body) : s.body) || ""
+  }));
+
+  const hint = document.getElementById("flowLangHint");
+  const btnS = document.getElementById("btnFlowAiStructure");
+  const btnT = document.getElementById("btnFlowAiTranslate");
+  if (btnS) btnS.disabled = true;
+  if (btnT) btnT.disabled = true;
+  if (hint) {
+    hint.textContent = currentLang === "uk"
+      ? `✨ Gemini (${model}) обробляє ${payloadSections.length} розд....`
+      : `✨ Gemini (${model}) is processing ${payloadSections.length} sections...`;
+    hint.classList.remove("hidden", "err");
+  }
+
+  try {
+    let result = null;
+    if (STUDIO_MODE) {
+      const res = await fetch("/api/gemini/flow-helper", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apiKey, model, action, title, sections: payloadSections })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "AI flow helper error");
+      result = data.result;
+    } else {
+      const instr = action === "translate_uk"
+        ? "Translate this Support SOP into natural, clear Ukrainian for support agents. Preserve markdown formatting and exact section count/order."
+        : (action === "translate_en"
+          ? "Translate this Support SOP into natural, clear English for support agents. Preserve markdown formatting and exact section count/order."
+          : "Restructure and clean this raw Support SOP into crisp section cards in the SAME language. Preserve every rule, limit, SLA, and escalation.");
+      const sysPrompt = `${instr}\nReturn ONLY valid JSON: { "title": "...", "sections": [{ "title": "...", "body": "..." }] }`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents: [{ role: "user", parts: [{ text: JSON.stringify({ title, sections: payloadSections }) }] }],
+          generationConfig: { temperature: 0.2, responseMimeType: "application/json" }
+        })
+      });
+      const raw = await res.json();
+      if (!res.ok) throw new Error((raw.error && raw.error.message) || `HTTP ${res.status}`);
+      let txt = ((raw.candidates && raw.candidates[0] && raw.candidates[0].content && raw.candidates[0].content.parts) || []).map(p => p.text || "").join("").trim();
+      txt = txt.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
+      result = JSON.parse(txt);
+    }
+
+    const outSecs = Array.isArray(result.sections) ? result.sections : [];
+    if (!outSecs.length) throw new Error("Empty sections returned.");
+
+    if (action === "translate_uk") {
+      if (flowIsNativeUk) {
+        flowSections = outSecs.map(s => ({ origEnTitle: s.title, title: s.title, body: s.body, titleUk: s.title, bodyUk: s.body }));
+      } else {
+        outSecs.forEach((os, i) => {
+          if (flowSections[i]) {
+            flowSections[i].titleUk = os.title || flowSections[i].title;
+            flowSections[i].bodyUk = os.body || "";
+          } else {
+            flowSections.push({ origEnTitle: os.title, title: os.title, body: os.body, titleUk: os.title, bodyUk: os.body });
+          }
+        });
+      }
+      flowEditLang = "uk";
+      toast(currentLang === "uk" ? "✓ Перекладено українською! Перевір і натисни 💾 Зберегти." : "✓ Translated to Ukrainian! Review & click 💾 Save.");
+    } else if (action === "translate_en") {
+      if (flowIsNativeUk) {
+        // Turn native UA flow into bilingual EN + UA preserving UA in titleUk/bodyUk!
+        const oldUa = flowSections.map(s => ({ t: s.title, b: s.body }));
+        flowIsNativeUk = false;
+        flowSections = outSecs.map((os, i) => ({
+          origEnTitle: os.title,
+          title: os.title,
+          body: os.body,
+          titleUk: (oldUa[i] && oldUa[i].t) || "",
+          bodyUk: (oldUa[i] && oldUa[i].b) || ""
+        }));
+        if (result.title) document.getElementById("edFlowTitle").value = result.title;
+      } else {
+        outSecs.forEach((os, i) => {
+          if (flowSections[i]) {
+            flowSections[i].title = os.title || flowSections[i].title;
+            flowSections[i].body = os.body || "";
+          } else {
+            flowSections.push({ origEnTitle: os.title, title: os.title, body: os.body, titleUk: "", bodyUk: "" });
+          }
+        });
+      }
+      flowEditLang = "en";
+      toast(currentLang === "uk" ? "✓ Перекладено англійською! Перевір і натисни 💾 Зберегти." : "✓ Translated to English! Review & click 💾 Save.");
+    } else {
+      // Structure / clean up in active language
+      if (isUsingUkOverlay()) {
+        outSecs.forEach((os, i) => {
+          if (flowSections[i]) { flowSections[i].titleUk = os.title; flowSections[i].bodyUk = os.body; }
+          else flowSections.push({ origEnTitle: os.title, title: os.title, body: os.body, titleUk: os.title, bodyUk: os.body });
+        });
+        flowSections.length = outSecs.length;
+      } else {
+        flowSections = outSecs.map(os => ({
+          origEnTitle: os.title, title: os.title, body: os.body,
+          titleUk: flowIsNativeUk ? os.title : "",
+          bodyUk: flowIsNativeUk ? os.body : ""
+        }));
+        if (result.title) document.getElementById("edFlowTitle").value = result.title;
+      }
+      toast(currentLang === "uk" ? "✓ SOP структуровано через AI!" : "✓ SOP structured with AI!");
+    }
+
+    document.getElementById("edFlowBody").value = serializeSectionsToMarkdown(isUsingUkOverlay());
+    markFlowDirty(true);
+    updateFlowLangUI();
+    if (flowEditMode === "blocks") renderFlowSectionBlocks();
+    if (flowEditMode === "preview") renderFlowPreview();
+  } catch (err) {
+    if (hint) {
+      hint.textContent = "⚠ " + err.message;
+      hint.classList.remove("hidden");
+      hint.classList.add("err");
+    }
+  } finally {
+    if (btnS) btnS.disabled = false;
+    if (btnT) btnT.disabled = false;
+  }
 }
 
 function renderStudioFlows() {
@@ -2949,12 +3612,19 @@ function renderStudioFlows() {
   const filterQ = (document.getElementById("studioFlowFilter") ? document.getElementById("studioFlowFilter").value : "").trim().toLowerCase();
   list.innerHTML = "";
   const activeFile = document.getElementById("edFlowFile").value.trim();
-  const files = (state.flowFiles || []).filter(f => !filterQ || (f.title + " " + f.fileName + " " + f.tag).toLowerCase().includes(filterQ));
+  const ukTags = (state.ukPack && state.ukPack.flowTagsUk) || {};
+  const ukFlows = (state.ukPack && state.ukPack.flowsUk) || {};
+  const files = (state.flowFiles || []).filter(f => {
+    const tagUk = ukTags[f.tag] || "";
+    return !filterQ || (f.title + " " + f.fileName + " " + f.tag + " " + tagUk).toLowerCase().includes(filterQ);
+  });
   files.forEach(file => {
     const btn = document.createElement("button");
     btn.className = "wiz-opt" + (file.fileName === activeFile ? " selected" : "");
-    const secCount = (file.sections || []).length;
-    btn.innerHTML = `<span>📄 ${escapeHtml(file.title)}<br><small style="color:var(--muted);font-weight:400">${escapeHtml(file.fileName)} · ${secCount} sec</small></span><span class="pill">${escapeHtml(file.tag)}</span>`;
+    const secs = file.sections || [];
+    const hasUk = hasCyrillic(file.content || "") || secs.some(s => ukFlows[s]);
+    const tagDisp = currentLang === "uk" ? (ukTags[file.tag] || file.tag) : file.tag;
+    btn.innerHTML = `<span>📄 ${escapeHtml(file.title)}<br><small style="color:var(--muted);font-weight:400">${escapeHtml(file.fileName)} · ${secs.length} sec ${hasUk ? "· 🇺🇦" : ""}</small></span><span class="pill">${escapeHtml(tagDisp)}</span>`;
     btn.addEventListener("click", () => selectStudioFlow(file.fileName));
     list.appendChild(btn);
   });
@@ -2970,10 +3640,14 @@ function selectStudioFlow(fileName) {
   document.getElementById("edFlowTag").value = file.tag || "General";
   document.getElementById("edFlowFile").value = file.fileName || "";
   const raw = (file.content || "").replace(/<!--\s*tag:.*?-->\s*/g, "").trim();
-  document.getElementById("edFlowBody").value = raw;
   const parsed = parseMarkdownToSections(raw, file.title);
   flowIntroNote = parsed.intro;
   flowSections = parsed.sections;
+  flowIsNativeUk = hasCyrillic(raw);
+  const hasAnyUkOverlay = flowSections.some(s => s.titleUk || s.bodyUk);
+  flowEditLang = (flowIsNativeUk || (currentLang === "uk" && hasAnyUkOverlay)) ? "uk" : "en";
+  document.getElementById("edFlowBody").value = serializeSectionsToMarkdown(isUsingUkOverlay());
+  updateFlowLangUI();
   markFlowDirty(false);
   if (flowEditMode === "blocks") renderFlowSectionBlocks();
   if (flowEditMode === "preview") renderFlowPreview();
@@ -2982,8 +3656,18 @@ function selectStudioFlow(fileName) {
 
 function newFlowEditor() {
   ["edFlowTitle","edFlowTag","edFlowFile","edFlowBody"].forEach(id => document.getElementById(id).value = "");
+  const isUk = currentLang === "uk";
   flowIntroNote = "";
-  flowSections = [{ title: currentLang === "uk" ? "1. Основне правило" : "1. Main Rule", body: "- **Check in Admin:** \n- **SLA:** \n- **Escalation:** " }];
+  flowIsNativeUk = isUk;
+  flowEditLang = isUk ? "uk" : "en";
+  flowSections = [{
+    origEnTitle: "",
+    title: isUk ? "1. Основне правило" : "1. Main Rule",
+    body: isUk ? "- **Перевірка в адмінці:** \n- **SLA:** \n- **Ескалація:** " : "- **Check in Admin:** \n- **SLA:** \n- **Escalation:** ",
+    titleUk: isUk ? "1. Основне правило" : "",
+    bodyUk: isUk ? "- **Перевірка в адмінці:** \n- **SLA:** \n- **Ескалація:** " : ""
+  }];
+  updateFlowLangUI();
   markFlowDirty(true);
   setFlowEditMode("blocks");
   renderStudioFlows();
@@ -3000,22 +3684,61 @@ function insertFlowSnippet(snippet) {
 function handleFlowFilePick(e) { const file = e.target.files[0]; if (file) loadDroppedFlowFile(file); e.target.value = ""; }
 
 function loadDroppedFlowFile(file) {
+  const lowerName = file.name.toLowerCase();
+  const baseName = file.name.replace(/\.(txt|md|markdown|html|htm|docx|doc)$/i, "");
+  const fallbackTitle = baseName.replace(/[_-]+/g, " ").trim() || "Imported SOP";
+
+  // Binary .docx (or .doc in Studio Mode) -> send to zero-dependency Python parser
+  if (lowerName.endsWith(".docx") || (lowerName.endsWith(".doc") && STUDIO_MODE)) {
+    if (!STUDIO_MODE && lowerName.endsWith(".docx")) {
+      toast(currentLang === "uk"
+        ? "Для .docx запусти start.bat (Студія) — або просто скопіюй текст і встав через Ctrl+V зліва!"
+        : "Launch start.bat (Studio Mode) for .docx files — or copy-paste directly into the left box!");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || "");
+      const b64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+      try {
+        const res = await fetch("/api/flow/import-file", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fileName: file.name, base64Data: b64 })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) { toast("⚠ " + (data.error || "Import failed")); return; }
+        importParsedSop(data, file.name);
+      } catch (err) {
+        toast("⚠ " + err.message);
+      }
+    };
+    reader.readAsDataURL(file);
+    return;
+  }
+
+  // HTML / Confluence HTML / Offline .doc -> parse natively in browser DOMParser
+  if (lowerName.endsWith(".html") || lowerName.endsWith(".htm") || lowerName.endsWith(".doc")) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parsed = htmlToSopDocument(String(reader.result || ""), fallbackTitle);
+      importParsedSop(parsed, file.name);
+    };
+    reader.readAsText(file);
+    return;
+  }
+
+  // Plain text / Markdown
   const reader = new FileReader();
   reader.onload = () => {
     const raw = String(reader.result || "").trim();
-    const baseName = file.name.replace(/\.(txt|md|markdown)$/i, "");
-    const title = baseName.replace(/[_-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-    document.getElementById("edFlowTitle").value = title;
-    document.getElementById("edFlowTag").value = title.split(" ")[0] || "General";
-    document.getElementById("edFlowFile").value = baseName.toLowerCase().replace(/[^a-z0-9_-]+/g, "_") + ".md";
-    document.getElementById("edFlowBody").value = raw;
-    const parsed = parseMarkdownToSections(raw, title);
-    flowIntroNote = parsed.intro;
-    flowSections = parsed.sections;
-    markFlowDirty(true);
-    if (flowEditMode === "blocks") renderFlowSectionBlocks();
-    if (flowEditMode === "preview") renderFlowPreview();
-    toast(`Loaded "${file.name}"!`);
+    const title = fallbackTitle.replace(/\b\w/g, c => c.toUpperCase());
+    importParsedSop({
+      title,
+      tag: title.split(" ")[0] || "General",
+      fileName: slugifyFileName(baseName),
+      content: raw
+    }, file.name);
   };
   reader.readAsText(file);
 }
@@ -3024,26 +3747,69 @@ async function saveCurrentFlow() {
   const title = document.getElementById("edFlowTitle").value.trim();
   const tag = document.getElementById("edFlowTag").value.trim() || "General";
   const fileName = document.getElementById("edFlowFile").value.trim();
-  if (flowEditMode === "blocks" || flowEditMode === "preview") {
-    document.getElementById("edFlowBody").value = serializeSectionsToMarkdown();
+  if (flowEditMode === "raw") {
+    syncRawIntoSections();
   }
-  const content = document.getElementById("edFlowBody").value.trim();
-  if (!content) { toast("Content cannot be empty!"); return; }
+  const enMarkdown = serializeSectionsToMarkdown(false);
+  document.getElementById("edFlowBody").value = serializeSectionsToMarkdown(isUsingUkOverlay());
+  if (!enMarkdown.trim()) { toast("Content cannot be empty!"); return; }
+
+  // Build Ukrainian overlay dictionary for flows/uk_pack.json
+  const ukEntries = {};
+  if (!flowIsNativeUk) {
+    flowSections.forEach(s => {
+      const enKey = (s.title || s.origEnTitle || "").trim();
+      if (enKey && (s.titleUk || s.bodyUk)) {
+        ukEntries[enKey] = {
+          titleUk: (s.titleUk || enKey).trim(),
+          bodyUk: (s.bodyUk || s.body || "").trim()
+        };
+      }
+    });
+  }
 
   if (STUDIO_MODE) {
-    const res = await fetch("/api/flow/save", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ fileName, title, tag, content }) });
+    const res = await fetch("/api/flow/save", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        fileName,
+        title,
+        tag,
+        content: enMarkdown,
+        ukEntries: Object.keys(ukEntries).length ? ukEntries : undefined
+      })
+    });
     const data = await res.json();
     if (!res.ok) { toast(data.error || "Error"); return; }
+    const keepLang = flowEditLang;
     applyServerState(data);
     markFlowDirty(false);
-    if (data.savedFile) selectStudioFlow(data.savedFile);
+    if (data.savedFile) {
+      selectStudioFlow(data.savedFile);
+      if (keepLang !== flowEditLang) setFlowEditLang(keepLang);
+    }
     toast(t("t_synced"));
   } else {
-    const safeName = (fileName || title || "custom_flow").toLowerCase().replace(/[^a-z0-9_-]+/g, "_") + ".md";
+    const safeName = slugifyFileName(fileName || title || "custom_flow");
+    state.ukPack = state.ukPack || { macroCatsUk: {}, flowTagsUk: {}, macrosUk: {}, flowsUk: {} };
+    state.ukPack.flowsUk = state.ukPack.flowsUk || {};
+    Object.assign(state.ukPack.flowsUk, ukEntries);
+
     state.flows = state.flows.filter(f => f.fileName !== safeName);
-    flowSections.forEach((s, i) => state.flows.unshift({ id: "cf_" + Date.now() + "_" + i, tag, source: "flows/" + safeName, fileName: safeName, title: s.title || title || safeName, body: s.body }));
+    flowSections.forEach((s, i) => state.flows.unshift({
+      id: "cf_" + Date.now() + "_" + i,
+      tag,
+      tagUk: (state.ukPack.flowTagsUk && state.ukPack.flowTagsUk[tag]) || tag,
+      source: "flows/" + safeName,
+      fileName: safeName,
+      title: s.title || title || safeName,
+      body: s.body,
+      titleUk: s.titleUk || undefined,
+      bodyUk: s.bodyUk || undefined
+    }));
     state.flowFiles = state.flowFiles.filter(f => f.fileName !== safeName);
-    state.flowFiles.unshift({ fileName: safeName, title: title || safeName, tag, sections: flowSections.map(s => s.title), content });
+    state.flowFiles.unshift({ fileName: safeName, title: title || safeName, tag, sections: flowSections.map(s => s.title), content: enMarkdown });
     markFlowDirty(false);
     saveOfflineState(); renderAll(); toast("Saved locally!");
   }
@@ -3063,10 +3829,11 @@ async function deleteCurrentFlow() {
 }
 
 function downloadCurrentFlowMd() {
+  if (flowEditMode === "raw") syncRawIntoSections();
   const title = document.getElementById("edFlowTitle").value.trim() || "custom_flow";
   const tag = document.getElementById("edFlowTag").value.trim() || "General";
-  const fn = document.getElementById("edFlowFile").value.trim() || title.toLowerCase().replace(/[^a-z0-9_-]+/g, "_") + ".md";
-  const body = document.getElementById("edFlowBody").value.trim();
+  const fn = document.getElementById("edFlowFile").value.trim() || slugifyFileName(title);
+  const body = serializeSectionsToMarkdown(isUsingUkOverlay()).trim();
   triggerDownload(fn.endsWith(".md") ? fn : fn + ".md", `<!-- tag: ${tag} -->\n` + (body.startsWith("# ") ? body : `# ${title}\n\n${body}`) + "\n", "text/markdown");
 }
 
@@ -3772,6 +4539,23 @@ const dz = document.getElementById("dropZone");
 ["dragenter","dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("dragover"); }));
 ["dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("dragover"); }));
 dz.addEventListener("drop", e => { const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (file) loadDroppedFlowFile(file); });
+
+// Instant rich HTML paste from Confluence / Notion / Word
+const confPasteEl = document.getElementById("confluencePasteArea");
+if (confPasteEl) {
+  confPasteEl.addEventListener("paste", e => {
+    e.preventDefault();
+    const html = e.clipboardData && e.clipboardData.getData("text/html");
+    const plain = e.clipboardData && e.clipboardData.getData("text/plain");
+    if (html && html.trim()) {
+      importParsedSop(htmlToSopDocument(html, currentLang === "uk" ? "Сторінка Confluence" : "Confluence Page"), "Confluence");
+    } else if (plain && plain.trim()) {
+      const firstLine = plain.trim().split(/\r?\n/)[0].replace(/^#+\s*/, "").slice(0, 80) || "Confluence Page";
+      importParsedSop({ title: firstLine, tag: hasCyrillic(firstLine) ? "Імпортовано" : "Imported", fileName: slugifyFileName(firstLine), content: plain }, "Clipboard");
+    }
+    confPasteEl.innerHTML = "";
+  });
+}
 
 document.addEventListener("keydown", e => {
   if (e.key === "/" && !["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) { e.preventDefault(); document.getElementById("globalSearch").focus(); }

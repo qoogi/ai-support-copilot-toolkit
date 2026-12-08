@@ -20,8 +20,9 @@ A zero-dependency **Customer Support Operations Toolkit** built for everyday onl
 ## What's Inside
 
 - **Visual Knowledge Base Studio (`start.bat` / `python app.py`)**
-  - **Drag & Drop SOP Importer:** drop any `.txt` or `.md` guideline file straight into the browser (or paste plain text), pick a category tag, and save — automatically formats the file into `flows/`, updates `flows/INDEX.md`, and syncs everything.
-  - **Visual Flow Wizard Builder:** add and edit 3-click decision trees (`Category → Scenario → Condition`, checklists, replies, escalation templates) using simple forms — zero raw JSON editing.
+  - **Confluence Copy-Paste & File Importer (`.html`, `.docx`, `.doc`, `.md`, `.txt`):** copy any **Confluence** (or Notion / Word) page with `Ctrl+C` and paste (`Ctrl+V`) straight into the Studio — or drop an exported Confluence **HTML / Word (`.docx` / `.doc`)** file. Headings, bullet lists, Markdown tables, and Confluence Info/Warning callout panels automatically convert into editable Visual Section Block cards (with optional *Append to current SOP* mode and automatic Cyrillic→Latin filename transliteration).
+  - **Bilingual `🇬🇧 EN | 🇺🇦 UA` SOP Editor + 1-Click AI Translate / Structure:** edit existing SOP flows directly in **Ukrainian** (persisted cleanly into `flows/uk_pack.json`) or write brand-new SOPs natively in Ukrainian — zero English required! Includes 1-click **`✨ AI Structure`** (cleans raw pasted Confluence dumps into structured SOP cards) and **`🌐 AI Translate (EN↔UA)`** powered by Gemini.
+  - **Visual Flow Wizard Builder:** add, rename, duplicate, reorder (`↑ / ↓`), and translate 3-click decision trees (`Category → Scenario → Condition`, checklists, replies, escalation templates) using simple forms — zero raw JSON editing.
   - **Visual Macro & Hotkey Editor:** create reply templates with clickable variable chips (`{METHOD}`, `{AMOUNT}`, `{CURRENCY}`, `{TIME}`, plus `{COIN}` / `{NETWORK}` in Crypto mode) and text-expander triggers (`;hi`, `;wait`, `;arn`, `;kyc`, `;selfex`, etc.).
   - **1-Click Exports:** download fresh AutoHotkey v2 (`.ahk`), Espanso (`.yml`), and LLM system prompt (`.txt`) files right from the UI.
 - **Live-Shift Support Cockpit (`cockpit/index.html`)**

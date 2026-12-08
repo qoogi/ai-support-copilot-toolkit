@@ -1,6 +1,6 @@
 ; =====================================================================
 ; AI Support Copilot — Text Expander (AutoHotkey v2)
-; Auto-generated: 2026-12-08 23:07 via scripts/sync.py
+; Auto-generated: 2026-12-08 23:42 via scripts/sync.py
 ; Usage: type trigger (e.g. ;hi) + Space/Enter in any chat tool.
 ; Uses clipboard paste so it works cleanly across all keyboard layouts.
 ; Hotkey: Ctrl+Alt+R reloads this script.
