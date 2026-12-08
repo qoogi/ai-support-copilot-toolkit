@@ -4,6 +4,17 @@ A zero-dependency **Customer Support Operations Toolkit** built for everyday onl
 
 > **Classic Online Casino First + Optional Crypto Add-on:** Focused out of the box on mainstream online casino support (Cards, E-Wallets, SEPA/Bank Transfers, KYC/SoF, Bonuses, Live Casino, Sportsbook, Responsible Gaming, and General Account flows), with a **1-click `₿ Crypto: ON / OFF` toggle** in the header for teams that also support crypto payments.
 
+## Screenshots
+
+### 1. Flow Wizard — 3-Click Decision Tree (Dark Mode, EN)
+![Flow Wizard — 3-Click Decision Tree](docs/screenshots/01_flow_wizard_dark.png)
+
+### 2. Visual Knowledge Base Studio — Drag & Drop SOP Editor (No Code Needed)
+![Visual Knowledge Base Studio](docs/screenshots/02_visual_studio_dark.png)
+
+### 3. Tools, Offline Message Parser & Escalations (Light Mode, UA Localization, Optional Crypto ON)
+![Tools, Message Parser and Escalation Builder](docs/screenshots/03_tools_ua_light.png)
+
 ## What's Inside
 
 - **Visual Knowledge Base Studio (`start.bat` / `python app.py`)**

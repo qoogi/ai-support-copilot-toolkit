@@ -241,8 +241,9 @@
     border-color: var(--border-strong);
     box-shadow: var(--shadow-sm);
   }
+  body.light .tab-group .btn.active { color: var(--accent); }
   .tab-group .btn.studio-tab { color: var(--green); }
-  .tab-group .btn.studio-tab.active { background: var(--green-bg); color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+  .tab-group .btn.studio-tab.active, body.light .tab-group .btn.studio-tab.active { background: var(--green-bg); color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
   .tab-cnt {
     font-size: 0.68rem;
     padding: 1px 6px;
