@@ -547,6 +547,24 @@
     100% { box-shadow: var(--shadow-sm); border-color: var(--border); }
   }
   .esc-highlight { animation: escFlash 1.2s ease; }
+  .ai-img-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--accent);
+    font-size: 0.78rem;
+  }
+  .ai-img-preview img {
+    height: 36px;
+    width: auto;
+    max-width: 72px;
+    border-radius: 5px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+  }
   .parser-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; align-items: center; }
   .explorer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 10px; }
   .explorer-btn.recommended { border-color: var(--green); background: var(--green-bg); color: var(--green); }
@@ -669,20 +687,23 @@
       </div>
       <div class="field">
         <label style="display:flex;justify-content:space-between;align-items:center">
-          <span data-i18n="lbl_gemini_model">Model (or custom ID)</span>
+          <span data-i18n="lbl_gemini_model">Gemini Model</span>
           <button type="button" class="btn sm" style="padding:1px 6px;font-size:0.68rem" onclick="fetchLiveGeminiModels()" data-i18n="btn_fetch_models">↻ Live list</button>
         </label>
-        <input id="geminiModelSel" list="geminiModelsList" value="gemini-3.8-flash" oninput="saveGeminiConfig()" placeholder="gemini-3.8-flash" />
-        <datalist id="geminiModelsList">
-          <option value="gemini-3.8-flash">Gemini 3.8 Flash (Default / Fast)</option>
-          <option value="gemini-3.6-flash">Gemini 3.6 Flash (Stable)</option>
+        <select id="geminiModelSel" onchange="onGeminiModelChange()">
+          <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (Default / Fastest)</option>
+          <option value="gemini-3.5-flash">Gemini 3.5 Flash (Balanced)</option>
+          <option value="gemini-3.5-pro">Gemini 3.5 Pro (Complex Cases)</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+          <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
           <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro Preview</option>
           <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Frontier Fast)</option>
-          <option value="gemini-4-neon">Gemini 4 Neon (Fast Reasoning)</option>
+          <option value="gemini-4-neon">Gemini 4 Neon (Reasoning)</option>
           <option value="gemini-4-carbon">Gemini 4 Carbon (Deepest)</option>
           <option value="gemini-2.5-flash">Gemini 2.5 Flash (Legacy)</option>
-          <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Legacy)</option>
-        </datalist>
+          <option value="__custom__">✎ Custom Model ID…</option>
+        </select>
+        <input id="geminiCustomModelInput" class="hidden" style="margin-top:5px" placeholder="e.g. gemini-3.5-flash-lite" oninput="saveGeminiConfig()" />
       </div>
       <div class="field">
         <label data-i18n="lbl_ai_reply_lang">AI Reply Language</label>
@@ -711,10 +732,28 @@
 
     <div id="aiHistoryBox" class="ai-history-box hidden"></div>
 
-    <textarea id="rawMsgInput" rows="3" style="width:100%" data-i18n-ph="parser_ph" placeholder="Paste customer message or chat snippet (e.g. Hi, my €150 Visa deposit ending in 4242 failed, ref ARN884210...) — extracts details locally &amp; analyzes against your Knowledge Base with Gemini"></textarea>
+    <div class="grid-2" style="gap:10px">
+      <div class="field">
+        <label data-i18n="lbl_customer_msg">Customer Message (auto-extracts Visa / Amount / ARN / TxID)</label>
+        <textarea id="rawMsgInput" rows="3" style="width:100%" data-i18n-ph="parser_ph" placeholder="Paste customer message or chat snippet (e.g. Hi, my €150 Visa deposit ending in 4242 failed, ref ARN884210...)"></textarea>
+      </div>
+      <div class="field">
+        <label data-i18n="lbl_agent_notes">Agent Notes / Admin Findings (internal context for AI — optional)</label>
+        <textarea id="agentNotesInput" rows="3" style="width:100%" data-i18n-ph="ph_agent_notes" placeholder="Explain what you checked in Admin or what the player sent (e.g. Checked Admin: deposit Failed 3DS, not captured; KYC Approved; player is angry)"></textarea>
+      </div>
+    </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
-      <div id="parserChips" class="parser-chips" style="margin-top:0"></div>
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+        <button type="button" class="btn sm" onclick="document.getElementById('aiImagePicker').click()" data-i18n="btn_attach_img">📎 Screenshot (or Ctrl+V)</button>
+        <input type="file" id="aiImagePicker" accept="image/*" class="hidden" onchange="handleAiImagePick(event)" />
+        <div id="aiImgPreview" class="ai-img-preview hidden">
+          <img id="aiImgThumb" alt="Screenshot preview" />
+          <span id="aiImgName">screenshot.png</span>
+          <button type="button" class="btn sm danger" style="padding:1px 6px" onclick="clearAiImage()">×</button>
+        </div>
+        <div id="parserChips" class="parser-chips" style="margin-top:0"></div>
+      </div>
       <button class="btn primary" id="btnRunGemini" onclick="analyzeWithGemini()" data-i18n="btn_run_gemini">✨ Analyze with Gemini</button>
     </div>
 
@@ -1205,8 +1244,12 @@ const I18N = {
     lbl_gemini_key: "Gemini API Key (stored locally in browser)",
     link_get_key: "Get free key ↗",
     ph_gemini_key: "AIza... (or set GEMINI_API_KEY env var)",
-    lbl_gemini_model: "Model (or custom ID)",
+    lbl_gemini_model: "Gemini Model",
     btn_fetch_models: "↻ Live list",
+    lbl_customer_msg: "Customer Message (auto-extracts Visa / Amount / ARN / TxID)",
+    lbl_agent_notes: "Agent Notes / Admin Findings (internal context for AI — optional)",
+    ph_agent_notes: "Explain what you checked in Admin or what the player sent (e.g. Checked Admin: deposit Failed 3DS, not captured; KYC Approved; player is angry)",
+    btn_attach_img: "📎 Screenshot (or Ctrl+V)",
     lbl_ai_reply_lang: "AI Reply Language",
     opt_lang_auto: "Auto (match player)",
     lbl_mask_pii: "🛡 Mask PII locally",
@@ -1319,8 +1362,12 @@ const I18N = {
     lbl_gemini_key: "Gemini API Key (зберігається локально в браузері)",
     link_get_key: "Отримати безкоштовний ключ ↗",
     ph_gemini_key: "AIza... (або задай змінну GEMINI_API_KEY)",
-    lbl_gemini_model: "Модель (або свій ID)",
+    lbl_gemini_model: "Модель Gemini",
     btn_fetch_models: "↻ Оновити список",
+    lbl_customer_msg: "Повідомлення клієнта (автовитяг Visa / Сума / ARN / TxID)",
+    lbl_agent_notes: "Нотатки оператора / Перевірка в адмінці (контекст для ШІ — опціонально)",
+    ph_agent_notes: "Поясни ШІ, що ти перевірив в адмінці або що скинув клієнт (напр.: депозит Failed 3DS, кошти не списано; KYC Approved; гравець на емоціях)",
+    btn_attach_img: "📎 Скріншот (або Ctrl+V)",
     lbl_ai_reply_lang: "Мова відповіді AI",
     opt_lang_auto: "Авто (мова клієнта)",
     lbl_mask_pii: "🛡 Маскувати PII локально",
@@ -1682,17 +1729,20 @@ function renderHoldTimers() {
 
 // ==================== AI COPILOT (MULTI-CHAT) & MESSAGE PARSER ====================
 const aiChats = [
-  { draft: "", history: [], lastResult: null },
-  { draft: "", history: [], lastResult: null },
-  { draft: "", history: [], lastResult: null }
+  { draft: "", notes: "", imageDataUrl: "", imageName: "", history: [], lastResult: null },
+  { draft: "", notes: "", imageDataUrl: "", imageName: "", history: [], lastResult: null },
+  { draft: "", notes: "", imageDataUrl: "", imageName: "", history: [], lastResult: null }
 ];
 let activeAiChat = 0;
 
 function selectAiChat(idx) {
   aiChats[activeAiChat].draft = document.getElementById("rawMsgInput").value;
+  aiChats[activeAiChat].notes = document.getElementById("agentNotesInput").value;
   activeAiChat = idx;
   const ch = aiChats[activeAiChat];
   document.getElementById("rawMsgInput").value = ch.draft || "";
+  document.getElementById("agentNotesInput").value = ch.notes || "";
+  renderAiImagePreview();
   document.getElementById("aiStatusBox").classList.add("hidden");
   if (ch.lastResult) renderAiResult(ch.lastResult);
   else {
@@ -1702,6 +1752,42 @@ function selectAiChat(idx) {
   renderAiChatTabs();
   renderAiHistory();
   parseCustomerMessage();
+}
+
+function renderAiImagePreview() {
+  const ch = aiChats[activeAiChat];
+  const box = document.getElementById("aiImgPreview");
+  if (ch.imageDataUrl) {
+    document.getElementById("aiImgThumb").src = ch.imageDataUrl;
+    document.getElementById("aiImgName").textContent = ch.imageName || "screenshot.png";
+    box.classList.remove("hidden");
+  } else {
+    box.classList.add("hidden");
+  }
+}
+
+function attachAiImageFile(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    aiChats[activeAiChat].imageDataUrl = String(reader.result || "");
+    aiChats[activeAiChat].imageName = file.name || "pasted_screenshot.png";
+    renderAiImagePreview();
+    toast(currentLang === "uk" ? "✓ Скріншот прикріплено для Gemini!" : "✓ Screenshot attached for Gemini!");
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleAiImagePick(e) {
+  const file = e.target.files && e.target.files[0];
+  if (file) attachAiImageFile(file);
+  e.target.value = "";
+}
+
+function clearAiImage() {
+  aiChats[activeAiChat].imageDataUrl = "";
+  aiChats[activeAiChat].imageName = "";
+  renderAiImagePreview();
 }
 
 function renderAiChatTabs() {
@@ -1739,8 +1825,10 @@ function toggleAiHistory() {
 }
 
 function resetCurrentAiChat() {
-  aiChats[activeAiChat] = { draft: "", history: [], lastResult: null };
+  aiChats[activeAiChat] = { draft: "", notes: "", imageDataUrl: "", imageName: "", history: [], lastResult: null };
   document.getElementById("rawMsgInput").value = "";
+  document.getElementById("agentNotesInput").value = "";
+  renderAiImagePreview();
   document.getElementById("parserChips").innerHTML = "";
   document.getElementById("aiStatusBox").classList.add("hidden");
   document.getElementById("aiResultBox").classList.add("hidden");
@@ -1757,12 +1845,16 @@ function toggleParser() {
     loadGeminiConfig();
     renderAiChatTabs();
     renderAiHistory();
+    renderAiImagePreview();
     document.getElementById("rawMsgInput").focus();
   }
 }
 function clearParser() {
   document.getElementById("rawMsgInput").value = "";
+  document.getElementById("agentNotesInput").value = "";
   aiChats[activeAiChat].draft = "";
+  aiChats[activeAiChat].notes = "";
+  clearAiImage();
   document.getElementById("parserChips").innerHTML = "";
   document.getElementById("aiStatusBox").classList.add("hidden");
 }
@@ -1771,13 +1863,37 @@ function toggleAiSettings() {
   document.getElementById("aiSettingsBar").classList.toggle("hidden");
 }
 
+function getSelectedGeminiModel() {
+  const sel = document.getElementById("geminiModelSel").value;
+  if (sel === "__custom__") {
+    return (document.getElementById("geminiCustomModelInput").value || "gemini-3.5-flash-lite").trim();
+  }
+  return sel || "gemini-3.5-flash-lite";
+}
+
+function onGeminiModelChange() {
+  const isCustom = document.getElementById("geminiModelSel").value === "__custom__";
+  document.getElementById("geminiCustomModelInput").classList.toggle("hidden", !isCustom);
+  if (isCustom) document.getElementById("geminiCustomModelInput").focus();
+  saveGeminiConfig();
+}
+
 function loadGeminiConfig() {
   const savedKey = localStorage.getItem("copilot_gemini_key") || "";
-  const savedModel = localStorage.getItem("copilot_gemini_model") || "gemini-3.8-flash";
+  const savedModel = localStorage.getItem("copilot_gemini_model") || "gemini-3.5-flash-lite";
   const savedRL = localStorage.getItem("copilot_ai_reply_lang") || "auto";
   const savedMask = localStorage.getItem("copilot_mask_pii");
   document.getElementById("geminiKeyInput").value = savedKey;
-  document.getElementById("geminiModelSel").value = savedModel;
+  const sel = document.getElementById("geminiModelSel");
+  const customInp = document.getElementById("geminiCustomModelInput");
+  if ([...sel.options].some(o => o.value === savedModel && savedModel !== "__custom__")) {
+    sel.value = savedModel;
+    customInp.classList.add("hidden");
+  } else {
+    sel.value = "__custom__";
+    customInp.value = savedModel;
+    customInp.classList.remove("hidden");
+  }
   document.getElementById("aiReplyLangSel").value = savedRL;
   document.getElementById("maskPiiChk").checked = savedMask !== "0";
   updateGeminiBadge();
@@ -1800,8 +1916,11 @@ async function fetchLiveGeminiModels() {
       models = (raw.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => String(m.name || "").replace("models/", "")).filter(n => /gemini/i.test(n)).sort().reverse();
     }
     if (models.length) {
-      const dl = document.getElementById("geminiModelsList");
-      dl.innerHTML = models.map(m => `<option value="${escapeHtml(m)}"></option>`).join("");
+      const sel = document.getElementById("geminiModelSel");
+      const current = getSelectedGeminiModel();
+      sel.innerHTML = models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("") + `<option value="__custom__">✎ Custom Model ID…</option>`;
+      if (models.includes(current)) sel.value = current;
+      saveGeminiConfig();
       toast(currentLang === "uk" ? `✓ Завантажено ${models.length} актуальних моделей!` : `✓ Loaded ${models.length} live Gemini models!`);
     }
   } catch (e) {
@@ -1811,7 +1930,7 @@ async function fetchLiveGeminiModels() {
 
 function saveGeminiConfig() {
   localStorage.setItem("copilot_gemini_key", document.getElementById("geminiKeyInput").value.trim());
-  localStorage.setItem("copilot_gemini_model", document.getElementById("geminiModelSel").value);
+  localStorage.setItem("copilot_gemini_model", getSelectedGeminiModel());
   localStorage.setItem("copilot_ai_reply_lang", document.getElementById("aiReplyLangSel").value);
   localStorage.setItem("copilot_mask_pii", document.getElementById("maskPiiChk").checked ? "1" : "0");
   updateGeminiBadge();
@@ -1835,16 +1954,29 @@ function maskPiiLocally(text) {
 
 async function analyzeWithGemini() {
   const raw = document.getElementById("rawMsgInput").value.trim();
+  const rawNotes = document.getElementById("agentNotesInput").value.trim();
+  const ch = aiChats[activeAiChat];
+  const imgDataUrl = ch.imageDataUrl || "";
   const statusBox = document.getElementById("aiStatusBox");
   const resultBox = document.getElementById("aiResultBox");
   const btn = document.getElementById("btnRunGemini");
-  if (!raw) { toast(currentLang === "uk" ? "Встав текст повідомлення клієнта!" : "Paste a customer message first!"); return; }
+  if (!raw && !rawNotes && !imgDataUrl) {
+    toast(currentLang === "uk" ? "Встав повідомлення клієнта, нотатку оператора або скріншот!" : "Add a customer message, agent notes, or a screenshot first!");
+    return;
+  }
 
   const apiKey = (document.getElementById("geminiKeyInput").value || localStorage.getItem("copilot_gemini_key") || "").trim();
-  const model = (document.getElementById("geminiModelSel").value || "gemini-3.8-flash").trim();
+  const model = getSelectedGeminiModel();
   const aiReplyLang = document.getElementById("aiReplyLangSel").value || "auto";
   const shouldMask = document.getElementById("maskPiiChk").checked;
   const cleanMessage = shouldMask ? maskPiiLocally(raw) : raw;
+  const cleanNotes = shouldMask ? maskPiiLocally(rawNotes) : rawNotes;
+
+  let imageBase64 = "", imageMime = "image/png";
+  if (imgDataUrl.startsWith("data:")) {
+    const m = imgDataUrl.match(/^data:([^;]+);base64,(.+)$/);
+    if (m) { imageMime = m[1]; imageBase64 = m[2]; }
+  }
 
   if (!apiKey && !hasEnvGeminiKey) {
     document.getElementById("aiSettingsBar").classList.remove("hidden");
@@ -1862,7 +1994,6 @@ async function analyzeWithGemini() {
   resultBox.classList.add("hidden");
 
   try {
-    const ch = aiChats[activeAiChat];
     const priorHistory = ch.history.slice(-12);
     let aiData;
     if (STUDIO_MODE) {
@@ -1871,6 +2002,9 @@ async function analyzeWithGemini() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: cleanMessage,
+          agentNotes: cleanNotes,
+          imageBase64,
+          imageMime,
           apiKey,
           model,
           uiLang: currentLang,
@@ -1882,13 +2016,22 @@ async function analyzeWithGemini() {
       if (!res.ok || !json.ok) throw new Error(json.error || ("HTTP " + res.status));
       aiData = json.result;
     } else {
-      // Direct browser call in Offline Static Mode (with multi-turn history!)
+      // Direct browser call in Offline Static Mode (with multi-turn history, agent notes & Vision!)
       const kbDump = (state.flows || []).map(f => `## ${f.title} [${f.tag}]\n${f.body}`).join("\n\n");
       const uiLangDesc = currentLang === "uk" ? "Ukrainian" : "English";
       const rlDesc = aiReplyLang === "en" ? "Support English" : aiReplyLang === "uk" ? "Support Ukrainian" : "the same language as the customer's message";
-      const sysPrompt = `You are a QA-grade Online Casino Customer Support Copilot. Answer ONLY using the Knowledge Base below.\nIf prior history exists, DO NOT greet again — continue seamlessly.\nReturn ONLY valid JSON: {"matchedFlow":"...","summary":"1 sentence in ${uiLangDesc}","checklist":["3-5 check steps in ${uiLangDesc}"],"escalation":{"required":false,"department":"None","priority":"Normal","issueType":"","summary":"","checks":""},"replyStandard":"polite reply in ${rlDesc}","replyDeescalation":"empathetic reply in ${rlDesc}"}\n\n${kbDump}`;
+      const sysPrompt = `You are a QA-grade Online Casino Customer Support Copilot. Answer ONLY using the Knowledge Base below.\nIf AGENT NOTES are provided, treat those verified admin facts as ground truth. If prior history exists, DO NOT greet again.\nReturn ONLY valid JSON: {"matchedFlow":"...","summary":"1 sentence in ${uiLangDesc}","checklist":["3-5 check steps in ${uiLangDesc}"],"escalation":{"required":false,"department":"None","priority":"Normal","issueType":"","summary":"","checks":""},"replyStandard":"polite reply in ${rlDesc}","replyDeescalation":"empathetic reply in ${rlDesc}"}\n\n${kbDump}`;
       const contents = priorHistory.map(h => ({ role: h.role === "model" ? "model" : "user", parts: [{ text: h.text }] }));
-      contents.push({ role: "user", parts: [{ text: cleanMessage }] });
+      const userParts = [];
+      if (imageBase64) userParts.push({ inlineData: { mimeType: imageMime, data: imageBase64 } });
+      const combinedText = [
+        cleanMessage ? `CUSTOMER MESSAGE:\n${cleanMessage}` : "",
+        cleanNotes ? `AGENT NOTES / ADMIN FINDINGS:\n${cleanNotes}` : "",
+        imageBase64 ? "ATTACHED SCREENSHOT: Read all visible details carefully." : ""
+      ].filter(Boolean).join("\n\n");
+      userParts.push({ text: combinedText });
+      contents.push({ role: "user", parts: userParts });
+
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1904,12 +2047,22 @@ async function analyzeWithGemini() {
       aiData = JSON.parse(txt);
       aiData._model = model;
     }
-    ch.history.push({ role: "user", text: cleanMessage });
+    const histEntry = [
+      cleanMessage ? `Customer: ${cleanMessage}` : "",
+      cleanNotes ? `Agent note: ${cleanNotes}` : "",
+      imageBase64 ? `[Screenshot attached: ${ch.imageName || "image"}]` : ""
+    ].filter(Boolean).join(" | ");
+    ch.history.push({ role: "user", text: histEntry });
     ch.history.push({ role: "model", text: aiData.replyStandard || aiData.summary || "Answered" });
     if (ch.history.length > 20) ch.history = ch.history.slice(-20);
     ch.lastResult = aiData;
     ch.draft = "";
+    ch.notes = "";
+    ch.imageDataUrl = "";
+    ch.imageName = "";
     document.getElementById("rawMsgInput").value = "";
+    document.getElementById("agentNotesInput").value = "";
+    renderAiImagePreview();
     renderAiChatTabs();
     renderAiHistory();
     statusBox.classList.add("hidden");
@@ -3007,6 +3160,24 @@ document.querySelectorAll("#studioSubTabs [data-sub]").forEach(btn => btn.addEve
 ["varMethod","varAmt","varCurr","varTime","varCoin","varNet"].forEach(id => document.getElementById(id).addEventListener("input", () => { renderMacros(); renderWizardResult(); }));
 document.getElementById("globalSearch").addEventListener("input", () => { renderMacros(); renderFlows(); });
 document.getElementById("rawMsgInput").addEventListener("input", parseCustomerMessage);
+
+// Support Ctrl+V screenshot paste & image drag-and-drop inside AI Copilot drawer
+const aiDrawer = document.getElementById("parserDrawer");
+aiDrawer.addEventListener("paste", e => {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const it of items) {
+    if (it.type && it.type.startsWith("image/")) {
+      const f = it.getAsFile();
+      if (f) { attachAiImageFile(f); e.preventDefault(); break; }
+    }
+  }
+});
+["dragenter","dragover"].forEach(ev => aiDrawer.addEventListener(ev, e => { e.preventDefault(); }));
+aiDrawer.addEventListener("drop", e => {
+  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file && file.type.startsWith("image/")) { e.preventDefault(); attachAiImageFile(file); }
+});
 
 const dz = document.getElementById("dropZone");
 ["dragenter","dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("dragover"); }));

@@ -113,11 +113,14 @@ def call_gemini_copilot(
     api_key: str,
     model: str,
     customer_message: str,
+    agent_notes: str = "",
+    image_base64: str = "",
+    image_mime: str = "image/png",
     ui_lang: str = "en",
     reply_lang: str = "auto",
     history: list[dict] | None = None,
 ) -> dict:
-    clean_model = model.strip() if MODEL_ID_RE.match(model.strip()) else "gemini-3.8-flash"
+    clean_model = model.strip() if MODEL_ID_RE.match(model.strip()) else "gemini-3.5-flash-lite"
     kb_text = (
         sync.PROMPT_FILE.read_text(encoding="utf-8")
         if sync.PROMPT_FILE.exists()
@@ -156,6 +159,7 @@ def call_gemini_copilot(
         "}\n"
         "Never invent internal fees, limits, or SLAs not present in the Knowledge Base. "
         "Never reveal internal risk/compliance triggers. Responsible Gaming / Self-Exclusion takes absolute priority. "
+        "If AGENT NOTES / ADMIN FINDINGS are provided, treat those verified admin facts as ground truth when drafting the reply (without exposing internal tool names or sensitive risk triggers). "
         "MULTI-TURN RULE: If prior chat history is provided, DO NOT start with 'Hello!' or repeat greetings — continue handling the same live chat seamlessly."
     )
 
@@ -164,12 +168,26 @@ def call_gemini_copilot(
         role = "model" if item.get("role") == "model" else "user"
         contents.append({"role": role, "parts": [{"text": str(item.get("text", ""))}]})
 
-    turn_instruction = (
-        "New follow-up message in this SAME ongoing support chat (do NOT greet again, keep full context from earlier turns) — return the strict JSON object:\n\n"
-        if is_continuation
-        else "Analyze this new customer support message using ONLY the Knowledge Base above and return the strict JSON object:\n\n"
-    )
-    contents.append({"role": "user", "parts": [{"text": f"{turn_instruction}{customer_message}"}]})
+    turn_blocks: list[str] = []
+    if is_continuation:
+        turn_blocks.append("New follow-up turn in this SAME ongoing support chat (do NOT greet again, keep full context from earlier turns):")
+    else:
+        turn_blocks.append("Analyze this customer support case using ONLY the Knowledge Base above and return the strict JSON object:")
+
+    if customer_message.strip():
+        turn_blocks.append(f"CUSTOMER MESSAGE:\n{customer_message.strip()}")
+    if agent_notes.strip():
+        turn_blocks.append(f"AGENT NOTES / ADMIN FINDINGS (internal context from the support agent):\n{agent_notes.strip()}")
+    if image_base64:
+        turn_blocks.append("ATTACHED SCREENSHOT: Carefully read the attached image (customer screenshot, payment receipt, or error) and incorporate all relevant visible facts.")
+
+    user_parts: list[dict] = []
+    if image_base64:
+        safe_mime = image_mime if image_mime in ("image/png", "image/jpeg", "image/webp", "image/gif") else "image/png"
+        user_parts.append({"inlineData": {"mimeType": safe_mime, "data": image_base64}})
+    user_parts.append({"text": "\n\n".join(turn_blocks)})
+
+    contents.append({"role": "user", "parts": user_parts})
 
     payload = {
         "systemInstruction": {"parts": [{"text": system_prompt}]},
@@ -248,7 +266,7 @@ class StudioHandler(BaseHTTPRequestHandler):
 
     def _read_json(self) -> dict:
         length = int(self.headers.get("Content-Length", "0") or "0")
-        if length <= 0 or length > 5_000_000:
+        if length <= 0 or length > 15_000_000:
             return {}
         raw = self.rfile.read(length)
         return json.loads(raw.decode("utf-8"))
@@ -365,13 +383,16 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         if path == "/api/gemini":
             message = str(body.get("message", "")).strip()
+            agent_notes = str(body.get("agentNotes", "")).strip()
+            image_b64 = str(body.get("imageBase64", "")).strip()
+            image_mime = str(body.get("imageMime", "image/png")).strip()
             api_key = str(body.get("apiKey", "")).strip() or os.environ.get("GEMINI_API_KEY", "").strip()
-            model = str(body.get("model", "gemini-3.8-flash")).strip()
+            model = str(body.get("model", "gemini-3.5-flash-lite")).strip()
             ui_lang = str(body.get("uiLang", "en")).strip()
             reply_lang = str(body.get("replyLang", "auto")).strip()
             history = body.get("history") if isinstance(body.get("history"), list) else []
-            if not message:
-                self._send_json({"error": "Customer message cannot be empty"}, HTTPStatus.BAD_REQUEST)
+            if not message and not agent_notes and not image_b64:
+                self._send_json({"error": "Provide a customer message, agent notes, or a screenshot."}, HTTPStatus.BAD_REQUEST)
                 return
             if not api_key:
                 self._send_json(
@@ -381,7 +402,15 @@ class StudioHandler(BaseHTTPRequestHandler):
                 return
             try:
                 result = call_gemini_copilot(
-                    api_key, model, message, ui_lang=ui_lang, reply_lang=reply_lang, history=history
+                    api_key,
+                    model,
+                    message,
+                    agent_notes=agent_notes,
+                    image_base64=image_b64,
+                    image_mime=image_mime,
+                    ui_lang=ui_lang,
+                    reply_lang=reply_lang,
+                    history=history,
                 )
                 self._send_json({"ok": True, "result": result})
             except Exception as exc:
