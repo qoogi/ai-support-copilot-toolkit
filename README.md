@@ -1,19 +1,22 @@
 # AI Support Copilot Toolkit — Visual Studio + Offline Support Cockpit
 
-A zero-dependency **Customer Support Operations Toolkit** built for everyday support agents (no coding, Markdown, or JSON knowledge required). Manage your SOPs, 3-click decision trees, and reply macros visually in your browser — and automatically compile everything into four synchronized outputs from a single source of truth.
+A zero-dependency **Customer Support Operations Toolkit** built for everyday online casino & iGaming support agents (no coding, Markdown, or JSON knowledge required). Manage SOPs, 3-click decision trees, and reply macros visually in your browser — and automatically compile everything into four synchronized outputs from a single source of truth.
+
+> **Classic Online Casino First + Optional Crypto Add-on:** Focused out of the box on mainstream online casino support (Cards, E-Wallets, SEPA/Bank Transfers, KYC/SoF, Bonuses, Live Casino, Sportsbook, Responsible Gaming, and General Account flows), with a **1-click `₿ Crypto: ON / OFF` toggle** in the header for teams that also support crypto payments.
 
 ## What's Inside
 
 - **Visual Knowledge Base Studio (`start.bat` / `python app.py`)**
   - **Drag & Drop SOP Importer:** drop any `.txt` or `.md` guideline file straight into the browser (or paste plain text), pick a category tag, and save — automatically formats the file into `flows/`, updates `flows/INDEX.md`, and syncs everything.
   - **Visual Flow Wizard Builder:** add and edit 3-click decision trees (`Category → Scenario → Condition`, checklists, replies, escalation templates) using simple forms — zero raw JSON editing.
-  - **Visual Macro & Hotkey Editor:** create reply templates with clickable variable chips (`{COIN}`, `{NETWORK}`, `{AMOUNT}`, `{TIME}`) and text-expander triggers (`;hi`, `;tx`, `;wait`).
+  - **Visual Macro & Hotkey Editor:** create reply templates with clickable variable chips (`{METHOD}`, `{AMOUNT}`, `{CURRENCY}`, `{TIME}`, plus `{COIN}` / `{NETWORK}` in Crypto mode) and text-expander triggers (`;hi`, `;wait`, `;arn`, `;kyc`, `;selfex`, etc.).
   - **1-Click Exports:** download fresh AutoHotkey v2 (`.ahk`), Espanso (`.yml`), and LLM system prompt (`.txt`) files right from the UI.
 - **Live-Shift Support Cockpit (`cockpit/index.html`)**
-  - **3-Click Flow Wizard** with interactive checklists, SLA/fee badges, Standard + De-escalation replies, and 1-click Escalation Ticket pre-fill.
-  - **Offline Message Parser:** paste a customer message to auto-extract TxID, wallet address, coin, network, and amount locally in the browser (no data leaves your PC).
+  - **Expanded 3-Click Flow Wizard + Quick Jump Search** across 40+ scenarios with interactive checklists, SLA/fee badges, Standard + De-escalation replies, and 1-click Escalation Ticket pre-fill.
+  - **Optional `₿ Crypto` Module Toggle:** keep the workspace clean for classic fiat casinos, or toggle `₿ Crypto: ON` anytime to reveal Crypto flows, Crypto macros, and the Blockchain Explorer Launcher.
+  - **Offline Message Parser:** paste a player message to auto-extract payment method (`Visa`, `Mastercard`, `Skrill`, `Neteller`, `PayPal`, `SEPA`, etc.), amount/currency, last 4 card digits, ARN/Reference IDs, or crypto TxIDs locally in your browser (zero data leaves your PC).
   - **Multi-Chat Hold Timers** (`Chat 1`, `Chat 2`, `Chat 3`) with auto-start when copying Hold macros.
-  - **Blockchain Explorer Launcher**, **7-Department Escalation Ticket Builder**, **Rollover/Wagering & Bonus Max Cashout Calculators**, **UTC ↔ Local Time Converter**, **Restricted GEO Quick-Check (EN + UA)**, Dark/Light themes, and **full EN / UA UI localization**.
+  - **7-Department Escalation Ticket Builder**, **Rollover/Wagering & Bonus Max Cashout Calculators**, **UTC ↔ Local Time Converter**, **Restricted GEO Quick-Check (EN + UA)**, Dark/Light themes, and **full EN / UA UI localization**.
 - **4 Auto-Synced Outputs from One Source of Truth:**
   1. `cockpit/data.js` — Offline Web UI bundle
   2. `hotkeys/support_macros.ahk` — AutoHotkey v2 layout-safe clipboard-paste hotstrings
@@ -41,24 +44,25 @@ data.js   .ahk (AHK v2)   (Espanso YAML)        (LLM Grounding Prompt)
 - **Windows:** double-click **`start.bat`**
 - **macOS / Linux:** run `python3 app.py` (or `./start.sh`)
 
-Your browser opens automatically at `http://127.0.0.1:8765` with **Studio Live (Auto-Sync)** enabled. Open tab **✦ 6. Studio (Add / Edit)** to drag & drop guidelines, add macros, or customize the Flow Wizard visually.
+Your browser opens automatically at `http://127.0.0.1:8765` with **Studio Live** enabled. Open **✦ Studio (Edit)** to drag & drop guidelines, add macros, or customize the Flow Wizard visually.
 
 ### Option 2 — 100% Offline Static Mode *(No Python Required)*
 Simply open `cockpit/index.html` directly in any modern browser. Everything works offline using `cockpit/data.js` + browser `localStorage`, and you can still download generated `.md`, `.json`, `.ahk`, `.yml`, and `.txt` exports right from the Studio tab.
 
-## Included Industry-Standard Demo Kit (iGaming / Crypto Support)
+## Included Industry-Standard Demo Kit (Online Casino + Optional Crypto)
 
-Ships with a ready-to-use, 100% company-agnostic iGaming & Crypto Support starter kit so you can test or adapt the entire workflow immediately:
+Ships with a ready-to-use, 100% company-agnostic Online Casino starter kit so you can test or adapt the entire workflow immediately:
 
-- **6 SOP Knowledge Base Files (`flows/*.md`):**
-  - `deposits_withdrawals.md` — Missing crypto deposits, wrong network, missing Memo/Tag, below minimum, withdrawal phases (review vs blockchain), fiat/card payments
-  - `kyc_compliance.md` — KYC Tiers 1–3 & rejection reasons, AML rollover (1x/3x), Risk Holds & non-disclosure, restricted GEOs/VPN/multi-accounting, lost 2FA, Responsible Gaming / Self-Exclusion
-  - `bonuses_vip.md` — Deposit bonus wagering, max bet, contribution rates, max cashout caps, Free Spins troubleshooting, Cashback/Rakeback/VIP rules
-  - `games_sportsbook.md` — Stuck slot rounds, Provably Fair & RNG, Sportsbook settlement (regular time vs OT, Bet Builder, Cash Out, 48h postponed, Tennis walkover vs retirement, Free Bets)
-  - `escalations.md` — 7-department L2 escalation matrix, formal complaints / ADR procedure, and structured ticket template
-  - `crypto_reference.md` — Confirmations, TxID/Memo basics, and 7 common crypto networks
-- **Expanded Flow Wizard (`flows/wizard.json`):** 6 categories, 11 scenarios, 22 interactive decision-tree conditions with checklists, SLA/fee badges, Standard + De-escalation scripts, and 1-click Escalation Ticket pre-fill.
-- **25 Text-Expander Macros (`macros/tone_of_voice.md`):** organized across 7 categories (`;hi`, `;wait`, `;tx`, `;deppend`, `;wrongnet`, `;wdpend`, `;rollover`, `;fiatpend`, `;kyc`, `;risk`, `;2fa`, `;rg`, `;wager`, `;slot`, `;calm`, `;esc`, etc.) synced to AHK v2 & Espanso.
+- **7 SOP Knowledge Base Files (`flows/*.md`):**
+  - `general_account.md` — Login/password resets, SMS/email OTP issues, profile detail changes, cache/app troubleshooting, duplicate accounts, standard closure vs RG, 3-strike abusive player protocol
+  - `payments_fiat.md` — Card declines (3DS/MCC 7995), Pending Authorization drops, missing E-Wallet deposits (Skrill/Neteller/PayPal), SEPA/Bank transfers, withdrawal phases & ARN tracking, Closed-Loop policy, AML rollover (1x–3x), chargebacks
+  - `kyc_compliance.md` — Standard KYC (ID + PoA + Masked Card/Wallet), rejection reasons, Source of Funds (SoF/EDD), Risk Hold non-disclosure, restricted GEO/VPN, lost 2FA & hacked accounts, Responsible Gaming / Permanent Self-Exclusion
+  - `bonuses_vip.md` — Missing Welcome/Deposit bonuses (opt-in, excluded e-wallets), wagering & Max Bet, Max Cashout caps, Free Spins, Cashback/VIP, No manual L1 goodwill bonuses
+  - `games_sportsbook.md` — Stuck slot rounds, Live Casino disconnects & dealer error reviews, RTP/RNG fairness de-escalation, Sportsbook settlement rules (90 min vs OT, Bet Builder, Cash Out, 48h postponed, Tennis walkover/retirement, Free Bets)
+  - `escalations.md` — 7-department L2 escalation matrix, Formal Complaints / external ADR & GDPR procedures, structured ticket template
+  - `crypto_optional.md` *(Optional Add-on)* — Crypto deposits, wrong network, missing Memo/Tag, below minimum, crypto withdrawals, and network reference
+- **Expanded Flow Wizard (`flows/wizard.json`):** 8 categories (7 Classic Online Casino + 1 Optional Crypto), 18 scenarios, 47 interactive conditions with Quick Jump search, checklists, SLA/fee badges, Standard + De-escalation replies, and 1-click Escalation Ticket pre-fill.
+- **39 Text-Expander Macros (`macros/tone_of_voice.md`):** organized across 9 categories (`;hi`, `;wait`, `;pass`, `;tech`, `;carddec`, `;preauth`, `;ewallet`, `;sepa`, `;wdrev`, `;wdsent`, `;arn`, `;closedloop`, `;rollover`, `;kyc`, `;sof`, `;risk`, `;rg`, `;selfex`, `;bonusmiss`, `;wager`, `;slot`, `;live`, `;rng`, `;adr`, `;abuse`, plus optional `;tx`, `;deppend`, `;wrongnet`, `;belowmin`).
 - **Full Bilingual UI (`EN / UA`):** switch the entire Cockpit & Visual Studio interface between English and Ukrainian on the fly.
 
 ## License

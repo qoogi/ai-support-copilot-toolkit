@@ -1,34 +1,81 @@
-<!-- tag: KYC / Compliance -->
-# KYC, Risk, Security & Responsible Gaming SOP
+<!-- tag: KYC & Compliance -->
+# KYC, Verification, Security & Responsible Gaming SOP
 
-## 1. KYC Verification Tiers & Document Rules
-- **Tier 1 (Identity):** Valid government-issued photo ID (Passport, National ID card, or Driver's License) + liveness selfie.
-- **Tier 2 (Proof of Address):** Recent utility bill, bank statement, or government letter issued within the last 3 months showing full name and residential address.
-- **Tier 3 (Source of Funds / SoF):** Payslips, bank statements, tax returns, or crypto exchange withdrawal history proving lawful origin of funds.
-- **Standard Review SLA:** 24–48 hours. Escalate to **KYC / Compliance** only if pending >72 hours.
-- **Common Rejection Reasons:** Blurry text, glare over photo, cropped corners, expired ID, mismatched name/DOB, or screenshot instead of original photo/PDF.
+> Standard regulatory procedures for licensed online casinos: identity verification, Source of Funds (SoF), compliance holds, account security, and mandatory Responsible Gaming rules.
 
-## 2. AML Rollover Policy
-- **Rule:** To comply with Anti-Money Laundering (AML) regulations, deposited funds must typically be wagered **1x** in Casino games (or **3x** in Sportsbook) before withdrawal is unlocked.
-- **Action:** Check Admin rollover progress, calculate the exact remaining amount, and explain clearly that this is a standard security/AML policy (separate from promotional bonus wagering).
+---
 
-## 3. Risk Holds, Restricted GEOs & VPN Policy
-- **CRITICAL — Non-Disclosure Rule (No Tipping-Off):** NEVER disclose internal anti-fraud flags, risk scores, linked-account evidence, or AML investigation details to a customer. Keep tone completely neutral and professional.
-- **Restricted Jurisdictions:** Customers residing in restricted territories are prohibited from registering or playing. Always verify against the current restricted list before advising on reactivation.
-- **VPN / Proxy Usage:** Bypassing regional blocks via VPN violates Terms of Service and may lead to withdrawal hold, mandatory KYC, or account restriction.
-- **Multi-Accounting:** Strictly 1 account per person, household, email, and wallet. Duplicate accounts are closed and promotional winnings forfeited.
+## Standard KYC Verification Documents
+- **When Triggered:** First withdrawal, cumulative deposit/withdrawal threshold (e.g., €2,000), payment method change, or routine regulatory check.
+- **Three Core Document Types:**
+  1. **Proof of Identity (PoI):** Valid, unexpired Passport, National ID Card (front & back), or Driver's License. All 4 corners visible, high resolution.
+  2. **Proof of Address (PoA):** Utility bill, bank statement, or government tax letter issued within the **last 3 months**, clearly showing full name, residential address, and issue date. Mobile phone bills and screenshots are typically rejected.
+  3. **Proof of Payment (PoP):**
+     - **Bank Card:** Photo of front showing **first 6 and last 4 digits**, cardholder name, and expiry date (**cover middle 6 digits and CVV!**).
+     - **E-Wallet:** Full-screen screenshot showing account holder name, email/ID, and recent deposit to the casino.
+     - **Bank Account:** Official PDF statement showing full name, IBAN/account number, and bank logo.
+- **Review SLA:** Typically **24–48 hours** (up to 72 hours during peak volume).
 
-## 4. Account Security & 2FA Reset
-- **Lost 2FA Device:** Never disable 2FA on L1 without full ownership verification. Confirm the user contacts from their Registered Email Address, collect required identity/selfie verification per SOP, and escalate to **Risk / Security**.
-- **Compromised / Hacked Account:** Immediately flag/suspend withdrawals if unauthorized access is suspected, advise user to change email password and enable 2FA, and escalate urgently to **Risk / Security**.
+---
 
-## 5. Responsible Gaming & Self-Exclusion
-- **Cooling-Off / Temporary Self-Exclusion (24h – 30 days):** Players can activate directly in Account Settings (cannot be lifted early once active).
-- **Permanent Self-Exclusion / Account Closure:** Requires explicit written confirmation from the **Registered Email Address** to official Support email (takes effect within 24 hours; **irreversible**).
-- **CRITICAL Balance Warning:** Always remind the player to withdraw any remaining real-money balance BEFORE permanent self-exclusion/closure, as account login will be disabled.
-- **Help Resources:** Offer supportive, non-judgmental tone and share independent help organizations (Gambling Therapy, Gamblers Anonymous, BeGambleAware, GamStop for UK).
-- **Underage Gambling (<18):** Immediately lock the account and escalate to **Compliance / Risk** — winnings are forfeited per regulatory requirements.
+## Common KYC Rejection Reasons
+- **Top Rejections to Check in Admin:**
+  - Cropped corners or glare/blur hiding text or hologram.
+  - Expired ID or Proof of Address older than **3 months**.
+  - Edited image, black-and-white scan, or mobile screenshot instead of original PDF/photo.
+  - Name or address mismatch between profile and document.
+  - Card middle digits or CVV not properly covered (PCI security) or virtual card missing official bank PDF proof.
+- **L1 Action:** State the exact rejection reason politely and explain how to upload a valid replacement via the secure Verification Portal (never accept sensitive documents over unencrypted chat if a secure portal exists).
 
-## 6. Inactive Accounts & Abusive Behavior
-- **Inactive / Dormant Accounts:** Accounts with 12+ months of no login may be locked for security and incur a monthly maintenance fee per Terms. Reactivation and balance restoration always require **KYC / Compliance** review (never promise direct wallet payout in chat).
-- **Abusive / Profane Language in Chat:** Stay calm and polite. Issue 1 clear polite warning that respectful communication is required; if severe abuse continues, follow internal protocol to close the chat and tag for **Risk / Moderation**.
+---
+
+## Source of Funds (SoF) & Enhanced Due Diligence (EDD)
+- **What It Is:** Mandatory regulatory check (AML / Affordability) triggered at higher deposit/play thresholds to confirm funds come from legitimate sources.
+- **Accepted Documents (Examples):**
+  - Recent 3 months of **Payslips** + matching **Bank Statements** showing salary credits.
+  - **Tax Return / Audited Accounts** (for self-employed/business owners).
+  - **Sale of Property / Inheritance / Investment Dividend** official documentation + bank receipt.
+- **L1 Tone:** Reassure the player this is a standard legal requirement across all licensed casinos, handled confidentially by the Compliance team, and not an accusation. Never promise instant approval.
+- **Escalation:** `KYC & Verification` / `Risk & Compliance`.
+
+---
+
+## Account Under Review / Risk Hold (Strict Non-Disclosure)
+- **CRITICAL RULE:** NEVER reveal internal fraud flags, risk scores, linked accounts, chargeback alerts, or compliance investigation triggers to the player.
+- **Allowed Explanation:** State calmly that the account is currently undergoing a **standard security and compliance review** in line with regulatory obligations and Terms & Conditions.
+- **Action:** Confirm no further action is needed unless the team requests documents via email; reassure them they will be notified by email once complete.
+- **Escalation:** `Risk, Fraud & Compliance` (only if review exceeds standard timeframe or player submits requested follow-up info).
+
+---
+
+## Restricted Jurisdictions, VPN & Geo-Location
+- **Rule:** Players must reside in and access the site from a permitted jurisdiction. Using a VPN, Proxy, or GPS spoofer to bypass geo-restrictions breaches T&Cs.
+- **Check in Admin:** Registration country, IP history, VPN/Proxy detection flags, and Restricted Jurisdictions list (use the GEO Checker tool).
+- **L1 Handling:**
+  - If accidental VPN (player is in a permitted country): ask them to disable VPN/Proxy, clear cookies, and log back in.
+  - If accessing from a restricted jurisdiction: explain the licensing restriction politely without arguing; escalate to `Risk & Compliance` if balance resolution is needed.
+
+---
+
+## Compromised Account & Lost 2FA
+- **Suspected Unauthorized Access (URGENT):**
+  1. Immediately check login IPs, password/email changes, recent bets, and pending withdrawals.
+  2. Temporarily lock/freeze the account or escalate **URGENT** to `Risk, Fraud & Compliance` to halt any pending payout.
+  3. Instruct the player to change their email password immediately and enable 2FA once restored.
+- **Lost 2FA / New Phone:**
+  - Never disable 2FA on L1 without full identity verification.
+  - Request ID + selfie holding a handwritten note with today's date (per verification policy) and escalate to `KYC & Verification`.
+
+---
+
+## Responsible Gaming: Limits, Cooling-Off & Self-Exclusion
+- **HIGHEST PRIORITY COMPLIANCE RULE:**
+  - Any mention of **addiction, problem gambling, losing control, financial distress, or self-exclusion** takes absolute priority over every other policy.
+  - **NEVER** attempt to retain the player, offer cashback/free spins, or ask "are you sure you want to leave?".
+- **Available Safer Gambling Tools:**
+  - **Deposit / Loss / Wager Limits:** Daily, weekly, or monthly caps. Decreases apply **immediately**; increases/removals require a mandatory cooling-off period (typically 24h–7 days).
+  - **Session / Reality Checks:** Pop-up reminders showing time played and net spend.
+  - **Time-Out / Cooling-Off:** Temporary break (24 hours to 6 weeks). Account automatically reopens after expiry.
+  - **Permanent Self-Exclusion:** Immediate, irreversible closure (6 months, 1 year, 5 years, or permanent). Cannot be lifted early under any circumstances. Marketing emails must be suppressed immediately.
+- **Support Resources:** Offer independent help links (e.g., GamCare, BeGambleAware, Gambling Therapy, Gamblers Anonymous).
+- **Escalation:** `VIP & Responsible Gaming` (Priority: **URGENT**) if L1 cannot lock the account directly.
