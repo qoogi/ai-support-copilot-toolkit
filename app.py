@@ -15,15 +15,18 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import re
 import socket
 import sys
 import threading
+import urllib.error
+import urllib.request
 import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -61,23 +64,140 @@ def resolve_flow_path(file_name: str) -> Path | None:
 
 
 def build_state_payload(sync_stats: dict | None = None) -> dict:
+    uk_pack = sync.load_uk_pack(sync.UK_PACK_FILE)
     macros = sync.parse_macros(sync.MACROS_FILE)
     flows = sync.parse_flows(sync.FLOWS_DIR)
+    sync.apply_uk_pack(macros, flows, uk_pack)
     flow_files = sync.list_flow_files(sync.FLOWS_DIR)
     wizard = sync.load_wizard(sync.WIZARD_FILE)
     return {
         "studioMode": True,
+        "hasEnvGeminiKey": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
         "syncedAt": (sync_stats or {}).get("syncedAt", ""),
         "stats": sync_stats,
         "macros": macros,
         "flows": flows,
         "flowFiles": flow_files,
         "wizard": wizard,
+        "ukPack": uk_pack,
         "exports": [
             {"id": key, "exists": path.exists(), "size": path.stat().st_size if path.exists() else 0}
             for key, path in DOWNLOADABLE_EXPORTS.items()
         ],
     }
+
+
+ALLOWED_GEMINI_MODELS = {
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-pro",
+    "gemini-2.0-flash",
+}
+
+
+def call_gemini_copilot(
+    api_key: str,
+    model: str,
+    customer_message: str,
+    ui_lang: str = "en",
+    reply_lang: str = "auto",
+) -> dict:
+    clean_model = model if model in ALLOWED_GEMINI_MODELS else "gemini-2.5-flash"
+    kb_text = (
+        sync.PROMPT_FILE.read_text(encoding="utf-8")
+        if sync.PROMPT_FILE.exists()
+        else "You are a Customer Support Copilot."
+    )
+
+    ui_lang_desc = "Ukrainian" if ui_lang == "uk" else "English"
+    if reply_lang == "en":
+        reply_lang_desc = "natural, polite, empathetic Support English"
+    elif reply_lang == "uk":
+        reply_lang_desc = "natural, polite, empathetic Support Ukrainian"
+    else:
+        reply_lang_desc = "the SAME language as the customer's message (English if English, Ukrainian if Ukrainian, etc.)"
+
+    system_prompt = (
+        f"{kb_text}\n\n"
+        "=== STRICT JSON OUTPUT CONTRACT ===\n"
+        "Return ONLY valid JSON (no markdown fences) matching this exact schema:\n"
+        "{\n"
+        '  "matchedFlow": "Exact SOP section or rule name from the Knowledge Base (or Missing from KB)",\n'
+        f'  "summary": "1 concise sentence summarizing the case in {ui_lang_desc}",\n'
+        f'  "checklist": ["3 to 5 concise Admin/L1 check steps written in {ui_lang_desc}"],\n'
+        '  "escalation": {\n'
+        '    "required": true or false,\n'
+        '    "department": "Exact department name from Escalation Matrix (or None)",\n'
+        '    "priority": "Normal | High | URGENT",\n'
+        '    "issueType": "Short English ticket title",\n'
+        '    "summary": "2-sentence factual English internal summary",\n'
+        '    "checks": "L1 checks completed in English"\n'
+        "  },\n"
+        f'  "replyStandard": "Ready-to-send Option 1 (Clear & Polite) customer reply in {reply_lang_desc} — plain text, no markdown",\n'
+        f'  "replyDeescalation": "Ready-to-send Option 2 (Warmer & Empathetic De-escalation) customer reply in {reply_lang_desc} — plain text, no markdown"\n'
+        "}\n"
+        "Never invent internal fees, limits, or SLAs not present in the Knowledge Base. "
+        "Never reveal internal risk/compliance triggers. Responsible Gaming / Self-Exclusion takes absolute priority."
+    )
+
+    payload = {
+        "systemInstruction": {"parts": [{"text": system_prompt}]},
+        "contents": [
+            {
+                "role": "user",
+                "parts": [
+                    {
+                        "text": (
+                            "Analyze this customer support message using ONLY the Knowledge Base above "
+                            "and return the strict JSON object:\n\n"
+                            f"{customer_message}"
+                        )
+                    }
+                ],
+            }
+        ],
+        "generationConfig": {
+            "temperature": 0.25,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{quote(clean_model, safe='')}:generateContent?key={quote(api_key, safe='')}"
+    )
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        err_body = ""
+        try:
+            err_json = json.loads(e.read().decode("utf-8", errors="ignore"))
+            err_body = err_json.get("error", {}).get("message", "")
+        except Exception:
+            pass
+        raise RuntimeError(f"Gemini API HTTP {e.code}: {err_body or e.reason}") from e
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"Network error contacting Gemini API: {e.reason}") from e
+
+    candidates = raw.get("candidates") or []
+    if not candidates:
+        raise RuntimeError("Gemini returned no candidates (possibly blocked by safety filter).")
+    parts = (candidates[0].get("content") or {}).get("parts") or []
+    text = "".join(p.get("text", "") for p in parts).strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S).strip()
+
+    parsed = json.loads(text)
+    parsed["_model"] = clean_model
+    return parsed
 
 
 def format_flow_markdown(title: str, tag: str, content: str) -> str:
@@ -179,6 +299,28 @@ class StudioHandler(BaseHTTPRequestHandler):
         if path == "/api/sync":
             stats = sync.run_sync()
             self._send_json(build_state_payload(stats))
+            return
+
+        if path == "/api/gemini":
+            message = str(body.get("message", "")).strip()
+            api_key = str(body.get("apiKey", "")).strip() or os.environ.get("GEMINI_API_KEY", "").strip()
+            model = str(body.get("model", "gemini-2.5-flash")).strip()
+            ui_lang = str(body.get("uiLang", "en")).strip()
+            reply_lang = str(body.get("replyLang", "auto")).strip()
+            if not message:
+                self._send_json({"error": "Customer message cannot be empty"}, HTTPStatus.BAD_REQUEST)
+                return
+            if not api_key:
+                self._send_json(
+                    {"error": "Missing Gemini API key. Paste your free key from Google AI Studio or set GEMINI_API_KEY."},
+                    HTTPStatus.BAD_REQUEST,
+                )
+                return
+            try:
+                result = call_gemini_copilot(api_key, model, message, ui_lang=ui_lang, reply_lang=reply_lang)
+                self._send_json({"ok": True, "result": result})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.BAD_GATEWAY)
             return
 
         if path == "/api/flow/save":

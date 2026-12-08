@@ -12,8 +12,8 @@ A zero-dependency **Customer Support Operations Toolkit** built for everyday onl
 ### 2. Visual Knowledge Base Studio — Drag & Drop SOP Editor (No Code Needed)
 ![Visual Knowledge Base Studio](docs/screenshots/02_visual_studio_dark.png)
 
-### 3. Tools, Offline Message Parser & Escalations (Light Mode, UA Localization, Optional Crypto ON)
-![Tools, Message Parser and Escalation Builder](docs/screenshots/03_tools_ua_light.png)
+### 3. AI Copilot (Gemini API) + Full Ukrainian Localization & Light Theme
+![AI Copilot (Gemini) and Ukrainian Localization](docs/screenshots/03_tools_ua_light.png)
 
 ## What's Inside
 
@@ -23,11 +23,12 @@ A zero-dependency **Customer Support Operations Toolkit** built for everyday onl
   - **Visual Macro & Hotkey Editor:** create reply templates with clickable variable chips (`{METHOD}`, `{AMOUNT}`, `{CURRENCY}`, `{TIME}`, plus `{COIN}` / `{NETWORK}` in Crypto mode) and text-expander triggers (`;hi`, `;wait`, `;arn`, `;kyc`, `;selfex`, etc.).
   - **1-Click Exports:** download fresh AutoHotkey v2 (`.ahk`), Espanso (`.yml`), and LLM system prompt (`.txt`) files right from the UI.
 - **Live-Shift Support Cockpit (`cockpit/index.html`)**
-  - **Expanded 3-Click Flow Wizard + Quick Jump Search** across 40+ scenarios with interactive checklists, SLA/fee badges, Standard + De-escalation replies, and 1-click Escalation Ticket pre-fill.
+  - **✨ Built-in AI Copilot (Gemini API + Local Extractor):** paste any player message to analyze it directly against your local Knowledge Base (`support_system_prompt.txt`) via **Gemini (`gemini-2.5-flash` / `flash-lite` / `pro`)** — returns matched SOP, interactive Admin checklist, Standard + De-escalation replies (EN / UA / Auto), and 1-click Escalation Ticket pre-fill. Includes **local PII masking** (`email`, card numbers, phone numbers), supports both browser-stored keys and server `GEMINI_API_KEY` env var, and keeps instant offline payment/ARN/TxID extraction working with zero key.
+  - **Expanded 3-Click Flow Wizard + Quick Jump Search** across 47 scenarios with interactive checklists, SLA/fee badges, Standard + De-escalation replies, and 1-click Escalation Ticket pre-fill.
+  - **100% Bilingual Content (`EN / UA`) + Independent Reply Language Toggle (`Reply: EN | UA`):** switch not just the UI, but **all 47 Flow Wizard trees, all 39 macros, and all 39 Knowledge Base cards** between English and Ukrainian — or read checklists in Ukrainian while copying ready replies in English (or vice versa).
   - **Optional `₿ Crypto` Module Toggle:** keep the workspace clean for classic fiat casinos, or toggle `₿ Crypto: ON` anytime to reveal Crypto flows, Crypto macros, and the Blockchain Explorer Launcher.
-  - **Offline Message Parser:** paste a player message to auto-extract payment method (`Visa`, `Mastercard`, `Skrill`, `Neteller`, `PayPal`, `SEPA`, etc.), amount/currency, last 4 card digits, ARN/Reference IDs, or crypto TxIDs locally in your browser (zero data leaves your PC).
   - **Multi-Chat Hold Timers** (`Chat 1`, `Chat 2`, `Chat 3`) with auto-start when copying Hold macros.
-  - **7-Department Escalation Ticket Builder**, **Rollover/Wagering & Bonus Max Cashout Calculators**, **UTC ↔ Local Time Converter**, **Restricted GEO Quick-Check (EN + UA)**, Dark/Light themes, and **full EN / UA UI localization**.
+  - **7-Department Escalation Ticket Builder**, **Rollover/Wagering & Bonus Max Cashout Calculators**, **UTC ↔ Local Time Converter**, **Restricted GEO Quick-Check (EN + UA)**, and Dark/Light themes.
 - **4 Auto-Synced Outputs from One Source of Truth:**
   1. `cockpit/data.js` — Offline Web UI bundle
   2. `hotkeys/support_macros.ahk` — AutoHotkey v2 layout-safe clipboard-paste hotstrings
@@ -74,7 +75,8 @@ Ships with a ready-to-use, 100% company-agnostic Online Casino starter kit so yo
   - `crypto_optional.md` *(Optional Add-on)* — Crypto deposits, wrong network, missing Memo/Tag, below minimum, crypto withdrawals, and network reference
 - **Expanded Flow Wizard (`flows/wizard.json`):** 8 categories (7 Classic Online Casino + 1 Optional Crypto), 18 scenarios, 47 interactive conditions with Quick Jump search, checklists, SLA/fee badges, Standard + De-escalation replies, and 1-click Escalation Ticket pre-fill.
 - **39 Text-Expander Macros (`macros/tone_of_voice.md`):** organized across 9 categories (`;hi`, `;wait`, `;pass`, `;tech`, `;carddec`, `;preauth`, `;ewallet`, `;sepa`, `;wdrev`, `;wdsent`, `;arn`, `;closedloop`, `;rollover`, `;kyc`, `;sof`, `;risk`, `;rg`, `;selfex`, `;bonusmiss`, `;wager`, `;slot`, `;live`, `;rng`, `;adr`, `;abuse`, plus optional `;tx`, `;deppend`, `;wrongnet`, `;belowmin`).
-- **Full Bilingual UI (`EN / UA`):** switch the entire Cockpit & Visual Studio interface between English and Ukrainian on the fly.
+- **100% Bilingual Content (`EN / UA`):** full Ukrainian & English translations for the entire UI, all 47 Flow Wizard decision trees (categories, scenarios, conditions, checklists, and both reply variants), all 39 macros, and all 39 Knowledge Base SOP cards (`flows/uk_pack.json`).
+- **Optional Gemini API Grounding:** zero-dependency `POST /api/gemini` endpoint in `app.py` (plus direct browser mode offline) using your own free [Google AI Studio](https://aistudio.google.com/apikey) key or `GEMINI_API_KEY` environment variable.
 
 ## License
 

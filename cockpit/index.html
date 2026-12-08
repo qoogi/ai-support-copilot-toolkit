@@ -475,12 +475,50 @@
   /* ===== PARSER, DROPZONE, EXPLORERS & UTILS ===== */
   .parser-bar {
     background: var(--surface);
-    border: 1px dashed var(--accent);
+    border: 1px solid var(--accent);
     border-radius: var(--radius);
-    padding: 13px 15px;
+    padding: 14px 16px;
     margin-bottom: 14px;
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 6px 24px var(--accent-soft);
   }
+  .ai-settings-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    align-items: end;
+  }
+  .ai-result-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .ai-status-msg {
+    margin-top: 8px;
+    font-size: 0.83rem;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .ai-status-msg.err { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+  .reply-lang-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .reply-lang-pill .btn.sm { border: none; background: transparent; padding: 3px 8px; }
+  .reply-lang-pill .btn.sm.active { background: var(--accent); color: #062134; }
+  body.light .reply-lang-pill .btn.sm.active { color: #ffffff; }
   .parser-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; align-items: center; }
   .explorer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 10px; }
   .explorer-btn.recommended { border-color: var(--green); background: var(--green-bg); color: var(--green); }
@@ -574,22 +612,64 @@
       <button class="btn hidden" id="cryptoTabBtn" data-tab="crypto"><span data-i18n="tab_crypto">₿ Crypto Explorers</span></button>
       <button class="btn studio-tab" data-tab="studio"><span data-i18n="tab_studio">✦ Studio (Edit)</span></button>
     </div>
-    <button class="btn" id="toggleParserBtn" onclick="toggleParser()" data-i18n="btn_parser">⚡ Parse Customer Message</button>
+    <button class="btn primary" id="toggleParserBtn" onclick="toggleParser()" data-i18n="btn_parser">✨ AI Copilot (Gemini)</button>
   </nav>
 </header>
 
 <main>
-  <!-- GLOBAL OFFLINE MESSAGE PARSER -->
+  <!-- GLOBAL AI COPILOT (GEMINI API + INSTANT OFFLINE EXTRACTOR) -->
   <section id="parserDrawer" class="parser-bar hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
-      <strong style="color:var(--accent);font-size:0.87rem" data-i18n="parser_title">⚡ Offline Message Parser — auto-fills Payment Method, Amount, ARN / TxID &amp; Escalation Ticket (100% local)</strong>
-      <div style="display:flex;gap:6px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong style="color:var(--accent);font-size:0.9rem" data-i18n="parser_title">✨ AI Support Copilot (Gemini API + Local Extractor)</strong>
+        <span class="pill ok hidden" id="geminiKeyStatusBadge">✓ API Ready</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm" id="toggleAiCfgBtn" onclick="toggleAiSettings()" data-i18n="btn_ai_settings">⚙ Gemini Key &amp; Model</button>
         <button class="btn sm" onclick="clearParser()" data-i18n="btn_clear">Clear</button>
         <button class="btn sm" onclick="toggleParser()" data-i18n="btn_hide">Hide</button>
       </div>
     </div>
-    <textarea id="rawMsgInput" rows="2" style="width:100%" data-i18n-ph="parser_ph" placeholder="Paste customer text (e.g. Hi, my €150 Visa deposit ending in 4242 failed but charged my bank, ref 884210...) — processed 100% locally"></textarea>
-    <div id="parserChips" class="parser-chips"></div>
+
+    <div id="aiSettingsBar" class="ai-settings-bar hidden">
+      <div class="field" style="grid-column: span 2">
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          <span data-i18n="lbl_gemini_key">Gemini API Key (stored locally in browser)</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-size:0.7rem" data-i18n="link_get_key">Get free key ↗</a>
+        </label>
+        <input id="geminiKeyInput" type="password" data-i18n-ph="ph_gemini_key" placeholder="AIza... (or set GEMINI_API_KEY env var)" oninput="saveGeminiConfig()" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label data-i18n="lbl_gemini_model">Model</label>
+        <select id="geminiModelSel" onchange="saveGeminiConfig()">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Fast)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Lightest)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (Deepest)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="lbl_ai_reply_lang">AI Reply Language</label>
+        <select id="aiReplyLangSel" onchange="saveGeminiConfig()">
+          <option value="auto" data-i18n="opt_lang_auto">Auto (match player)</option>
+          <option value="en">English (EN)</option>
+          <option value="uk">Українська (UA)</option>
+        </select>
+      </div>
+      <div class="field" style="display:flex;align-items:center;gap:6px;padding-bottom:6px">
+        <input id="maskPiiChk" type="checkbox" checked style="width:auto;cursor:pointer;accent-color:var(--green)" onchange="saveGeminiConfig()" />
+        <label for="maskPiiChk" style="margin:0;cursor:pointer;text-transform:none;font-size:0.78rem;color:var(--text)" data-i18n="lbl_mask_pii">🛡 Mask PII locally</label>
+      </div>
+    </div>
+
+    <textarea id="rawMsgInput" rows="3" style="width:100%" data-i18n-ph="parser_ph" placeholder="Paste customer message or chat snippet (e.g. Hi, my €150 Visa deposit ending in 4242 failed, ref ARN884210...) — extracts details locally &amp; analyzes against your Knowledge Base with Gemini"></textarea>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <div id="parserChips" class="parser-chips" style="margin-top:0"></div>
+      <button class="btn primary" id="btnRunGemini" onclick="analyzeWithGemini()" data-i18n="btn_run_gemini">✨ Analyze with Gemini</button>
+    </div>
+
+    <div id="aiStatusBox" class="ai-status-msg hidden"></div>
+    <div id="aiResultBox" class="ai-result-box hidden"></div>
   </section>
 
   <!-- SHARED LIVE VARIABLES BAR -->
@@ -610,7 +690,12 @@
     <div class="card">
       <h2>
         <span data-i18n="wiz_heading">🧭 Flow Wizard — 3-Click Decision Tree</span>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <div class="reply-lang-pill" title="Customer reply language">
+            <span style="font-size:0.7rem;color:var(--muted);padding:0 5px;font-weight:700" data-i18n="lbl_reply_lang">Reply:</span>
+            <button class="btn sm" data-rlang="en" onclick="setReplyLang('en')">EN</button>
+            <button class="btn sm" data-rlang="uk" onclick="setReplyLang('uk')">UA</button>
+          </div>
           <button class="btn sm" onclick="openStudioSub('wizard')" data-i18n="btn_edit_tree">✎ Edit Tree in Studio</button>
           <button class="btn sm" onclick="resetWizard()" data-i18n="btn_reset">Reset</button>
         </div>
@@ -646,6 +731,11 @@
       <h2>
         <span data-i18n="macros_heading">💬 Reply Macros &amp; Hotkey Triggers</span>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <div class="reply-lang-pill" title="Macro reply text language">
+            <span style="font-size:0.7rem;color:var(--muted);padding:0 5px;font-weight:700" data-i18n="lbl_reply_lang">Reply:</span>
+            <button class="btn sm" data-rlang="en" onclick="setReplyLang('en')">EN</button>
+            <button class="btn sm" data-rlang="uk" onclick="setReplyLang('uk')">UA</button>
+          </div>
           <span style="font-size:0.76rem;color:var(--muted)" data-i18n="macros_hint">Green pill = AutoHotkey / Espanso trigger</span>
           <button class="btn sm success" onclick="openStudioSub('macros')" data-i18n="btn_add_macros_studio">+ Add / Manage in Studio</button>
         </div>
@@ -1009,7 +1099,9 @@
 <script>
 // ==================== FULL EN / UA I18N ====================
 let currentLang = localStorage.getItem("copilot_lang") || "en";
+let replyLang = localStorage.getItem("copilot_reply_lang") || currentLang;
 let cryptoMode = localStorage.getItem("copilot_crypto_mode") === "1";
+let hasEnvGeminiKey = false;
 
 const I18N = {
   en: {
@@ -1024,9 +1116,24 @@ const I18N = {
     mode_live: "● Studio Live •", mode_offline: "● Offline Mode •",
     tab_wizard: "🧭 Flow Wizard", tab_macros: "💬 Macros", tab_crypto: "₿ Crypto Explorers",
     tab_tools: "🛠 Tools & Escalations", tab_flows: "📚 Knowledge Base", tab_studio: "✦ Studio (Edit)",
-    btn_parser: "⚡ Parse Message",
-    parser_title: "⚡ Offline Message Parser — auto-fills Payment Method, Amount, ARN / TxID & Escalation Ticket (100% local)",
-    parser_ph: "Paste customer text (e.g. Hi, my €150 Visa deposit ending in 4242 failed, ref 884210...) — processed 100% locally",
+    btn_parser: "✨ AI Copilot (Gemini)",
+    parser_title: "✨ AI Support Copilot (Gemini API + Local Extractor)",
+    parser_ph: "Paste customer message or chat snippet (e.g. Hi, my €150 Visa deposit ending in 4242 failed, ref ARN884210...) — extracts details locally & analyzes against your Knowledge Base with Gemini",
+    btn_ai_settings: "⚙ Gemini Key & Model",
+    lbl_gemini_key: "Gemini API Key (stored locally in browser)",
+    link_get_key: "Get free key ↗",
+    ph_gemini_key: "AIza... (or set GEMINI_API_KEY env var)",
+    lbl_gemini_model: "Model",
+    lbl_ai_reply_lang: "AI Reply Language",
+    opt_lang_auto: "Auto (match player)",
+    lbl_mask_pii: "🛡 Mask PII locally",
+    btn_run_gemini: "✨ Analyze with Gemini",
+    ai_thinking: "✨ Analyzing against your Knowledge Base with Gemini...",
+    ai_no_key: "Add your free Gemini API key above (⚙ Gemini Key & Model) to get full AI replies — local extraction & Flow Wizard still work 100% offline!",
+    ai_matched: "Matched SOP:",
+    ai_esc_yes: "Escalation: YES",
+    ai_esc_no: "Escalation: NO (L1)",
+    lbl_reply_lang: "Reply:",
     btn_clear: "Clear", btn_hide: "Hide", btn_clear_vars: "Clear Variables", btn_reset: "Reset", btn_copy: "Copy", btn_edit: "Edit",
     btn_edit_tree: "✎ Edit Tree in Studio", btn_add_macros_studio: "+ Add / Manage in Studio", btn_add_sop_studio: "+ Add / Import SOP in Studio",
     wiz_heading: "🧭 Flow Wizard — 3-Click Decision Tree",
@@ -1111,9 +1218,24 @@ const I18N = {
     mode_live: "● Студія Live •", mode_offline: "● Офлайн •",
     tab_wizard: "🧭 Flow Wizard", tab_macros: "💬 Макроси", tab_crypto: "₿ Крипто-експлорери",
     tab_tools: "🛠 Утиліти & Ескалації", tab_flows: "📚 База Знань", tab_studio: "✦ Студія",
-    btn_parser: "⚡ Розбір повідомлення",
-    parser_title: "⚡ Офлайн-парсер повідомлення — автопідстановка методу оплати, суми, ARN / TxID та тікета (100% локально)",
-    parser_ph: "Встав текст клієнта (напр.: Hi, my €150 Visa deposit ending in 4242 failed, ref 884210...) — обробляється локально",
+    btn_parser: "✨ AI Копілот (Gemini)",
+    parser_title: "✨ AI Копілот підтримки (Gemini API + Локальний парсер)",
+    parser_ph: "Встав повідомлення клієнта або шматок чату (напр.: Привіт, депозит €150 з картки Visa ****4242 не дійшов, ref ARN884210...) — витягує реквізити локально та аналізує по Базі Знань через Gemini",
+    btn_ai_settings: "⚙ Ключ Gemini та Модель",
+    lbl_gemini_key: "Gemini API Key (зберігається локально в браузері)",
+    link_get_key: "Отримати безкоштовний ключ ↗",
+    ph_gemini_key: "AIza... (або задай змінну GEMINI_API_KEY)",
+    lbl_gemini_model: "Модель",
+    lbl_ai_reply_lang: "Мова відповіді AI",
+    opt_lang_auto: "Авто (мова клієнта)",
+    lbl_mask_pii: "🛡 Маскувати PII локально",
+    btn_run_gemini: "✨ Аналізувати через Gemini",
+    ai_thinking: "✨ Gemini аналізує звернення по твоїй Базі Знань...",
+    ai_no_key: "Додай безкоштовний Gemini API-ключ вище (⚙ Ключ Gemini) для повної AI-відповіді — локальний парсер і Flow Wizard працюють 100% офлайн і без ключа!",
+    ai_matched: "Знайдений SOP:",
+    ai_esc_yes: "Ескалація: ТАК",
+    ai_esc_no: "Ескалація: НІ (L1)",
+    lbl_reply_lang: "Відповідь:",
     btn_clear: "Очистити", btn_hide: "Сховати", btn_clear_vars: "Очистити змінні", btn_reset: "Скинути", btn_copy: "Копіювати", btn_edit: "Редагувати",
     btn_edit_tree: "✎ Редагувати в Студії", btn_add_macros_studio: "+ Додати / Керувати", btn_add_sop_studio: "+ Додати / Імпортувати SOP",
     wiz_heading: "🧭 Flow Wizard — Дерево рішень у 3 кліки",
@@ -1123,9 +1245,9 @@ const I18N = {
     wiz_verified: "✓ Стандартний SOP", wiz_warn: "⚠ Увага / Комплаєнс", wiz_draft: "⚠ Чернетка — уточнити внутрішньо",
     wiz_fee: "Комісія / Правило", wiz_sla: "SLA / Терміни", wiz_esc: "Ескалація",
     wiz_checks: "Чекліст перевірки в адмінці (клікай, щоб відмічати):",
-    wiz_opt1: "Варіант 1 — Стандарт / Чітко (EN)", wiz_opt2: "Варіант 2 — Деескалація / Емпатія (EN)",
+    wiz_opt1: "Варіант 1 — Стандарт / Чітко", wiz_opt2: "Варіант 2 — Деескалація / Емпатія",
     btn_copy_reply: "Скопіювати відповідь", btn_fill_esc: "→ Заповнити тікет ескалації",
-    macros_heading: "💬 Макроси відповідей (EN) і тригери хоткеїв", macros_hint: "Зелений бейдж = тригер AutoHotkey / Espanso",
+    macros_heading: "💬 Макроси відповідей і тригери хоткеїв", macros_hint: "Зелений бейдж = тригер AutoHotkey / Espanso",
     all_label: "Усі", copy_hold_btn: "Copy + Hold 2:30",
     exp_heading: "₿ Blockchain Explorer Launcher (Опціональний Крипто-модуль)",
     exp_label: "Встав TxID (хеш транзакції) або адресу гаманця",
@@ -1210,7 +1332,24 @@ function applyLang() {
 function toggleLang() {
   currentLang = currentLang === "en" ? "uk" : "en";
   localStorage.setItem("copilot_lang", currentLang);
+  replyLang = currentLang;
+  localStorage.setItem("copilot_reply_lang", replyLang);
+  updateReplyLangUI();
   applyLang();
+}
+
+function setReplyLang(lang) {
+  replyLang = lang === "uk" ? "uk" : "en";
+  localStorage.setItem("copilot_reply_lang", replyLang);
+  updateReplyLangUI();
+  renderWizardResult();
+  renderMacros();
+}
+
+function updateReplyLangUI() {
+  document.querySelectorAll("[data-rlang]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.rlang === replyLang);
+  });
 }
 
 function applyCryptoUI() {
@@ -1375,6 +1514,8 @@ function applyServerState(data) {
   state.flows = data.flows || [];
   state.flowFiles = data.flowFiles || [];
   state.wizard = data.wizard || { version: "2.0", categories: [] };
+  hasEnvGeminiKey = !!data.hasEnvGeminiKey;
+  updateGeminiBadge();
   updateModeBadge();
   renderAll();
 }
@@ -1437,9 +1578,194 @@ function renderHoldTimers() {
 function toggleParser() {
   const box = document.getElementById("parserDrawer");
   box.classList.toggle("hidden");
-  if (!box.classList.contains("hidden")) document.getElementById("rawMsgInput").focus();
+  if (!box.classList.contains("hidden")) {
+    loadGeminiConfig();
+    document.getElementById("rawMsgInput").focus();
+  }
 }
-function clearParser() { document.getElementById("rawMsgInput").value = ""; document.getElementById("parserChips").innerHTML = ""; }
+function clearParser() {
+  document.getElementById("rawMsgInput").value = "";
+  document.getElementById("parserChips").innerHTML = "";
+  document.getElementById("aiStatusBox").classList.add("hidden");
+  document.getElementById("aiResultBox").classList.add("hidden");
+  document.getElementById("aiResultBox").innerHTML = "";
+}
+
+function toggleAiSettings() {
+  document.getElementById("aiSettingsBar").classList.toggle("hidden");
+}
+
+function loadGeminiConfig() {
+  const savedKey = localStorage.getItem("copilot_gemini_key") || "";
+  const savedModel = localStorage.getItem("copilot_gemini_model") || "gemini-2.5-flash";
+  const savedRL = localStorage.getItem("copilot_ai_reply_lang") || "auto";
+  const savedMask = localStorage.getItem("copilot_mask_pii");
+  document.getElementById("geminiKeyInput").value = savedKey;
+  document.getElementById("geminiModelSel").value = savedModel;
+  document.getElementById("aiReplyLangSel").value = savedRL;
+  document.getElementById("maskPiiChk").checked = savedMask !== "0";
+  updateGeminiBadge();
+}
+
+function saveGeminiConfig() {
+  localStorage.setItem("copilot_gemini_key", document.getElementById("geminiKeyInput").value.trim());
+  localStorage.setItem("copilot_gemini_model", document.getElementById("geminiModelSel").value);
+  localStorage.setItem("copilot_ai_reply_lang", document.getElementById("aiReplyLangSel").value);
+  localStorage.setItem("copilot_mask_pii", document.getElementById("maskPiiChk").checked ? "1" : "0");
+  updateGeminiBadge();
+}
+
+function updateGeminiBadge() {
+  const badge = document.getElementById("geminiKeyStatusBadge");
+  const hasKey = !!(localStorage.getItem("copilot_gemini_key") || "").trim() || hasEnvGeminiKey;
+  badge.classList.toggle("hidden", !hasKey);
+  badge.textContent = hasEnvGeminiKey && !(localStorage.getItem("copilot_gemini_key") || "").trim()
+    ? "✓ Server GEMINI_API_KEY"
+    : "✓ Gemini Ready";
+}
+
+function maskPiiLocally(text) {
+  return String(text)
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[EMAIL]")
+    .replace(/\b(?:\d[ -]*?){13,19}\b/g, "[CARD_NUMBER]")
+    .replace(/\+\d[\d\s\-()]{7,16}\d/g, "[PHONE]");
+}
+
+async function analyzeWithGemini() {
+  const raw = document.getElementById("rawMsgInput").value.trim();
+  const statusBox = document.getElementById("aiStatusBox");
+  const resultBox = document.getElementById("aiResultBox");
+  const btn = document.getElementById("btnRunGemini");
+  if (!raw) { toast(currentLang === "uk" ? "Встав текст повідомлення клієнта!" : "Paste a customer message first!"); return; }
+
+  const apiKey = (document.getElementById("geminiKeyInput").value || localStorage.getItem("copilot_gemini_key") || "").trim();
+  const model = document.getElementById("geminiModelSel").value || "gemini-2.5-flash";
+  const aiReplyLang = document.getElementById("aiReplyLangSel").value || "auto";
+  const shouldMask = document.getElementById("maskPiiChk").checked;
+  const cleanMessage = shouldMask ? maskPiiLocally(raw) : raw;
+
+  if (!apiKey && !hasEnvGeminiKey) {
+    document.getElementById("aiSettingsBar").classList.remove("hidden");
+    statusBox.className = "ai-status-msg";
+    statusBox.textContent = t("ai_no_key");
+    statusBox.classList.remove("hidden");
+    document.getElementById("geminiKeyInput").focus();
+    return;
+  }
+
+  btn.disabled = true;
+  statusBox.className = "ai-status-msg";
+  statusBox.textContent = t("ai_thinking");
+  statusBox.classList.remove("hidden");
+  resultBox.classList.add("hidden");
+
+  try {
+    let aiData;
+    if (STUDIO_MODE) {
+      const res = await fetch("/api/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: cleanMessage, apiKey, model, uiLang: currentLang, replyLang: aiReplyLang })
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || ("HTTP " + res.status));
+      aiData = json.result;
+    } else {
+      // Direct browser call in Offline Static Mode
+      const kbDump = (state.flows || []).map(f => `## ${f.title} [${f.tag}]\n${f.body}`).join("\n\n");
+      const uiLangDesc = currentLang === "uk" ? "Ukrainian" : "English";
+      const rlDesc = aiReplyLang === "en" ? "Support English" : aiReplyLang === "uk" ? "Support Ukrainian" : "the same language as the customer's message";
+      const sysPrompt = `You are a QA-grade Online Casino Customer Support Copilot. Answer ONLY using the Knowledge Base below.\nReturn ONLY valid JSON: {"matchedFlow":"...","summary":"1 sentence in ${uiLangDesc}","checklist":["3-5 check steps in ${uiLangDesc}"],"escalation":{"required":false,"department":"None","priority":"Normal","issueType":"","summary":"","checks":""},"replyStandard":"polite reply in ${rlDesc}","replyDeescalation":"empathetic reply in ${rlDesc}"}\n\n${kbDump}`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents: [{ role: "user", parts: [{ text: cleanMessage }] }],
+          generationConfig: { temperature: 0.25, responseMimeType: "application/json" }
+        })
+      });
+      const rawJson = await res.json();
+      if (!res.ok) throw new Error((rawJson.error && rawJson.error.message) || ("HTTP " + res.status));
+      const txt = (((rawJson.candidates || [])[0] || {}).content || {}).parts.map(p => p.text || "").join("").trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+      aiData = JSON.parse(txt);
+      aiData._model = model;
+    }
+    statusBox.classList.add("hidden");
+    renderAiResult(aiData);
+  } catch (err) {
+    statusBox.className = "ai-status-msg err";
+    statusBox.textContent = "⚠ " + (err.message || String(err));
+    statusBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderAiResult(data) {
+  const box = document.getElementById("aiResultBox");
+  const esc = data.escalation || {};
+  const escBadge = esc.required
+    ? `<span class="pill warn">${escapeHtml(t("ai_esc_yes"))}: ${escapeHtml(esc.department || "L2")}</span>`
+    : `<span class="pill ok">${escapeHtml(t("ai_esc_no"))}</span>`;
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="pill">✨ ${escapeHtml(data._model || "Gemini")}</span>
+        <span class="pill ok">${escapeHtml(t("ai_matched"))} ${escapeHtml(data.matchedFlow || "SOP")}</span>
+        ${escBadge}
+      </div>
+      <div id="aiResultActions"></div>
+    </div>
+    ${data.summary ? `<div style="font-size:0.86rem;margin-bottom:10px;color:var(--text)">${escapeHtml(data.summary)}</div>` : ""}
+    <div style="margin-bottom:12px">
+      <strong style="font-size:0.82rem;color:var(--accent)">${escapeHtml(t("wiz_checks"))}</strong>
+      <ul class="check-list" id="aiChecksList"></ul>
+    </div>
+    <div class="grid-2" id="aiRepliesGrid"></div>
+  `;
+
+  const ul = document.getElementById("aiChecksList");
+  (data.checklist || []).forEach((step, idx) => {
+    const li = document.createElement("li");
+    const cb = document.createElement("input"); cb.type = "checkbox";
+    const sp = document.createElement("span"); sp.textContent = `${idx + 1}. ${step}`;
+    li.appendChild(cb); li.appendChild(sp);
+    li.addEventListener("click", (e) => { if (e.target !== cb) cb.checked = !cb.checked; li.classList.toggle("done", cb.checked); });
+    ul.appendChild(li);
+  });
+
+  const repGrid = document.getElementById("aiRepliesGrid");
+  const addCard = (title, text, cls, pillCls) => {
+    if (!text) return;
+    const div = document.createElement("div"); div.className = "reply-box " + cls;
+    div.innerHTML = `<div><div class="item-head"><span class="item-title">${escapeHtml(title)}</span><span class="pill ${pillCls}">AI</span></div><div class="macro-text" style="margin-top:8px">${escapeHtml(text)}</div></div>`;
+    const act = document.createElement("div"); act.className = "item-actions";
+    const cp = document.createElement("button"); cp.className = "btn primary"; cp.textContent = t("btn_copy_reply");
+    cp.addEventListener("click", () => copyText(text));
+    act.appendChild(cp); div.appendChild(act); repGrid.appendChild(div);
+  };
+  addCard(t("wiz_opt1"), data.replyStandard, "", "");
+  addCard(t("wiz_opt2"), data.replyDeescalation, "deesc", "warn");
+
+  if (esc.required && esc.department) {
+    const btn = document.createElement("button"); btn.className = "btn sm success"; btn.textContent = t("btn_fill_esc");
+    btn.addEventListener("click", () => {
+      const deptSel = document.getElementById("eDept");
+      const match = [...deptSel.options].find(o => o.value.toLowerCase() === esc.department.toLowerCase() || o.value.toLowerCase().includes(esc.department.toLowerCase().split(" ")[0]));
+      if (match) deptSel.value = match.value;
+      const priSel = document.getElementById("ePriority");
+      if (esc.priority && [...priSel.options].some(o => o.value === esc.priority)) priSel.value = esc.priority;
+      if (esc.issueType) document.getElementById("eType").value = esc.issueType;
+      if (esc.summary) document.getElementById("eSummary").value = esc.summary;
+      if (esc.checks) document.getElementById("eChecks").value = esc.checks;
+      buildEsc(); switchTab("tools"); toast(t("t_esc_filled"));
+    });
+    document.getElementById("aiResultActions").appendChild(btn);
+  }
+  box.classList.remove("hidden");
+}
 
 function parseCustomerMessage() {
   const txt = document.getElementById("rawMsgInput").value.trim();
@@ -1558,6 +1884,11 @@ function parseCustomerMessage() {
 }
 
 // ==================== FLOW WIZARD ====================
+function locField(obj, enKey, ukKey) {
+  if (!obj) return "";
+  return (currentLang === "uk" && obj[ukKey]) ? obj[ukKey] : (obj[enKey] || "");
+}
+
 function renderWizardQuickHits() {
   const q = document.getElementById("wizQuickFilter").value.trim().toLowerCase();
   const box = document.getElementById("wizQuickHits");
@@ -1569,7 +1900,11 @@ function renderWizardQuickHits() {
   getVisibleWizardCats().forEach(cat => {
     (cat.scenarios || []).forEach(sc => {
       (sc.conditions || []).forEach(cn => {
-        const hay = [cat.label, sc.label, cn.label, (cn.checks || []).join(" "), cn.replyStandard || "", cn.source || ""].join(" ").toLowerCase();
+        const hay = [
+          cat.label, cat.labelUk, sc.label, sc.labelUk, cn.label, cn.labelUk,
+          (cn.checks || []).join(" "), (cn.checksUk || []).join(" "),
+          cn.replyStandard || "", cn.replyStandardUk || "", cn.source || ""
+        ].join(" ").toLowerCase();
         if (hay.includes(q)) hits.push({ cat, sc, cn });
       });
     });
@@ -1583,7 +1918,7 @@ function renderWizardQuickHits() {
   hits.slice(0, 10).forEach(h => {
     const b = document.createElement("button");
     b.className = "btn sm";
-    b.innerHTML = `${escapeHtml(h.cat.icon || "•")} ${escapeHtml(h.cn.label)}`;
+    b.innerHTML = `${escapeHtml(h.cat.icon || "•")} ${escapeHtml(locField(h.cn, "label", "labelUk"))}`;
     b.addEventListener("click", () => {
       wizCatId = h.cat.id;
       wizScenId = h.sc.id;
@@ -1611,7 +1946,7 @@ function renderWizard() {
     const cnt = (c.scenarios || []).reduce((a, s) => a + (s.conditions || []).length, 0);
     const btn = document.createElement("button");
     btn.className = "wiz-opt" + (c.id === wizCatId ? " selected" : "");
-    btn.innerHTML = `<span>${escapeHtml(c.icon || "•")} ${escapeHtml(c.label || c.title)}</span><span class="pill muted">${cnt}</span>`;
+    btn.innerHTML = `<span>${escapeHtml(c.icon || "•")} ${escapeHtml(locField(c, "label", "labelUk") || c.title)}</span><span class="pill muted">${cnt}</span>`;
     btn.addEventListener("click", () => { wizCatId = c.id; wizScenId = null; wizCondId = null; renderWizard(); });
     s1.appendChild(btn);
   });
@@ -1630,7 +1965,7 @@ function renderWizard() {
   scens.forEach(sc => {
     const btn = document.createElement("button");
     btn.className = "wiz-opt" + (sc.id === wizScenId ? " selected" : "");
-    btn.innerHTML = `<span>${escapeHtml(sc.label || sc.title)}</span><span class="pill muted">${(sc.conditions || []).length}</span>`;
+    btn.innerHTML = `<span>${escapeHtml(locField(sc, "label", "labelUk") || sc.title)}</span><span class="pill muted">${(sc.conditions || []).length}</span>`;
     btn.addEventListener("click", () => { wizScenId = sc.id; wizCondId = null; renderWizard(); });
     s2.appendChild(btn);
   });
@@ -1641,7 +1976,7 @@ function renderWizard() {
     const btn = document.createElement("button");
     btn.className = "wiz-opt" + (cn.id === wizCondId ? " selected" : "");
     const dot = cn.status === "warn" ? `<span class="pill warn">!</span>` : "";
-    btn.innerHTML = `<span>${escapeHtml(cn.label)}</span>${dot}`;
+    btn.innerHTML = `<span>${escapeHtml(locField(cn, "label", "labelUk"))}</span>${dot}`;
     btn.addEventListener("click", () => { wizCondId = cn.id; renderWizard(); });
     s3.appendChild(btn);
   });
@@ -1684,9 +2019,12 @@ function renderWizardResult() {
       ? `<span class="pill warn">${escapeHtml(t("wiz_draft"))}</span>`
       : `<span class="pill ok">${escapeHtml(t("wiz_verified"))}</span>`;
 
-  const stdReply = applyVars(cond.replyStandard || "");
-  const deescReply = applyVars(cond.replyDeescalation || "");
-  const facts = cond.facts || {};
+  const useUkReply = replyLang === "uk";
+  const stdReply = applyVars((useUkReply && cond.replyStandardUk) ? cond.replyStandardUk : (cond.replyStandard || ""));
+  const deescReply = applyVars((useUkReply && cond.replyDeescalationUk) ? cond.replyDeescalationUk : (cond.replyDeescalation || ""));
+  const replyBadge = (useUkReply && cond.replyStandardUk) ? "UA" : "EN";
+  const facts = (currentLang === "uk" && cond.factsUk) ? cond.factsUk : (cond.facts || {});
+  const checksArr = (currentLang === "uk" && Array.isArray(cond.checksUk) && cond.checksUk.length) ? cond.checksUk : (cond.checks || []);
 
   box.innerHTML = `
     <div class="wiz-result-shell">
@@ -1711,7 +2049,7 @@ function renderWizardResult() {
   `;
 
   const ul = document.getElementById("wizChecks");
-  (cond.checks || []).forEach((step, idx) => {
+  checksArr.forEach((step, idx) => {
     const li = document.createElement("li");
     const cb = document.createElement("input"); cb.type = "checkbox";
     const span = document.createElement("span"); span.textContent = `${idx + 1}. ${step}`;
@@ -1723,7 +2061,7 @@ function renderWizardResult() {
   const repWrap = document.getElementById("wizReplies");
   const makeReplyCard = (label, text, pillCls, extraCls) => {
     const div = document.createElement("div"); div.className = "reply-box " + (extraCls || "");
-    div.innerHTML = `<div><div class="item-head"><span class="item-title">${escapeHtml(label)}</span><span class="pill ${pillCls}">EN</span></div><div class="macro-text" style="margin-top:8px">${escapeHtml(text)}</div></div>`;
+    div.innerHTML = `<div><div class="item-head"><span class="item-title">${escapeHtml(label)}</span><span class="pill ${pillCls}">${replyBadge}</span></div><div class="macro-text" style="margin-top:8px">${escapeHtml(text)}</div></div>`;
     const act = document.createElement("div"); act.className = "item-actions";
     const copyBtn = document.createElement("button"); copyBtn.className = "btn primary"; copyBtn.textContent = t("btn_copy_reply");
     copyBtn.addEventListener("click", () => copyText(text));
@@ -1757,14 +2095,19 @@ function resetWizard() { wizCatId = null; wizScenId = null; wizCondId = null; cl
 // ==================== MACROS ====================
 function renderMacroCats() {
   const vis = getVisibleMacros();
-  const cats = ["ALL", ...new Set(vis.map(m => m.cat || "General"))];
+  const catMap = new Map();
+  vis.forEach(m => {
+    const key = m.cat || "General";
+    if (!catMap.has(key)) catMap.set(key, (currentLang === "uk" && m.catUk) ? m.catUk : key);
+  });
+  const cats = ["ALL", ...catMap.keys()];
   if (!cats.includes(activeMacroCat)) activeMacroCat = "ALL";
   const wrap = document.getElementById("macroCats");
   wrap.innerHTML = "";
   cats.forEach(cat => {
     const btn = document.createElement("button");
     btn.className = "btn sm" + (activeMacroCat === cat ? " active" : "");
-    btn.textContent = cat === "ALL" ? `${t("all_label")} (${vis.length})` : cat;
+    btn.textContent = cat === "ALL" ? `${t("all_label")} (${vis.length})` : catMap.get(cat);
     btn.addEventListener("click", () => { activeMacroCat = cat; renderMacroCats(); renderMacros(); });
     wrap.appendChild(btn);
   });
@@ -1777,12 +2120,16 @@ function renderMacros() {
   (state.macros || []).forEach((m, idx) => {
     if (!cryptoMode && isCryptoMacro(m)) return;
     if (activeMacroCat !== "ALL" && m.cat !== activeMacroCat) return;
-    const rendered = applyVars(m.text);
-    const hay = (m.title + " " + m.cat + " " + (m.key || "") + " " + rendered).toLowerCase();
+    const rawText = (replyLang === "uk" && m.textUk) ? m.textUk : m.text;
+    const rendered = applyVars(rawText);
+    const titleDisp = (currentLang === "uk" && m.titleUk) ? m.titleUk : m.title;
+    const catDisp = (currentLang === "uk" && m.catUk) ? m.catUk : m.cat;
+    const langTag = (replyLang === "uk" && m.textUk) ? "UA" : "EN";
+    const hay = [m.title, m.titleUk, m.cat, m.catUk, m.key, m.text, m.textUk, rendered].join(" ").toLowerCase();
     if (q && !hay.includes(q)) return;
 
     const div = document.createElement("div"); div.className = "macro-item";
-    div.innerHTML = `<div><div class="item-head"><span class="item-title">${escapeHtml(m.title)}</span><div style="display:flex;gap:5px;align-items:center">${m.key ? `<span class="pill key">${escapeHtml(m.key)}</span>` : ""}<span class="pill">${escapeHtml(m.cat)}</span></div></div><div class="macro-text" style="margin-top:8px">${escapeHtml(rendered)}</div></div>`;
+    div.innerHTML = `<div><div class="item-head"><span class="item-title">${escapeHtml(titleDisp)}</span><div style="display:flex;gap:5px;align-items:center">${m.key ? `<span class="pill key">${escapeHtml(m.key)}</span>` : ""}<span class="pill muted">${langTag}</span><span class="pill">${escapeHtml(catDisp)}</span></div></div><div class="macro-text" style="margin-top:8px">${escapeHtml(rendered)}</div></div>`;
     const act = document.createElement("div"); act.className = "item-actions";
     const editBtn = document.createElement("button"); editBtn.className = "btn sm"; editBtn.textContent = t("btn_edit");
     editBtn.addEventListener("click", () => { openStudioSub("macros"); loadMacroIntoForm(idx); });
@@ -1809,14 +2156,19 @@ function clearVars() {
 // ==================== FLOWS ====================
 function renderFlowTags() {
   const vis = getVisibleFlows();
-  const tags = ["ALL", ...new Set(vis.map(f => f.tag || "General"))];
+  const tagMap = new Map();
+  vis.forEach(f => {
+    const key = f.tag || "General";
+    if (!tagMap.has(key)) tagMap.set(key, (currentLang === "uk" && f.tagUk) ? f.tagUk : key);
+  });
+  const tags = ["ALL", ...tagMap.keys()];
   if (!tags.includes(activeFlowTag)) activeFlowTag = "ALL";
   const wrap = document.getElementById("flowTags");
   wrap.innerHTML = "";
   tags.forEach(tag => {
     const btn = document.createElement("button");
     btn.className = "btn sm" + (activeFlowTag === tag ? " active" : "");
-    btn.textContent = tag === "ALL" ? `${t("all_label")} (${vis.length})` : tag;
+    btn.textContent = tag === "ALL" ? `${t("all_label")} (${vis.length})` : tagMap.get(tag);
     btn.addEventListener("click", () => { activeFlowTag = tag; renderFlowTags(); renderFlows(); });
     wrap.appendChild(btn);
   });
@@ -1828,11 +2180,14 @@ function renderFlows() {
   box.innerHTML = "";
   getVisibleFlows().forEach(f => {
     if (activeFlowTag !== "ALL" && f.tag !== activeFlowTag) return;
-    const hay = (f.title + " " + f.tag + " " + (f.source || "") + " " + f.body).toLowerCase();
+    const titleDisp = (currentLang === "uk" && f.titleUk) ? f.titleUk : f.title;
+    const bodyDisp = (currentLang === "uk" && f.bodyUk) ? f.bodyUk : f.body;
+    const tagDisp = (currentLang === "uk" && f.tagUk) ? f.tagUk : f.tag;
+    const hay = [f.title, f.titleUk, f.tag, f.tagUk, f.source, f.body, f.bodyUk].join(" ").toLowerCase();
     if (q && !hay.includes(q)) return;
 
     const div = document.createElement("div"); div.className = "flow-item";
-    div.innerHTML = `<div><div class="item-head"><span class="item-title">${escapeHtml(f.title)}</span><div style="display:flex;gap:5px;align-items:center">${f.source ? `<span class="pill muted">${escapeHtml(f.source.replace("flows/",""))}</span>` : ""}<span class="pill">${escapeHtml(f.tag)}</span></div></div><div class="flow-body" style="margin-top:8px">${escapeHtml(f.body)}</div></div>`;
+    div.innerHTML = `<div><div class="item-head"><span class="item-title">${escapeHtml(titleDisp)}</span><div style="display:flex;gap:5px;align-items:center">${f.source ? `<span class="pill muted">${escapeHtml(f.source.replace("flows/",""))}</span>` : ""}<span class="pill">${escapeHtml(tagDisp)}</span></div></div><div class="flow-body" style="margin-top:8px">${escapeHtml(bodyDisp)}</div></div>`;
     const act = document.createElement("div"); act.className = "item-actions";
     const fn = f.fileName || (f.source || "").replace("flows/", "");
     if (fn) {
@@ -1841,7 +2196,7 @@ function renderFlows() {
       act.appendChild(ed);
     }
     const cp = document.createElement("button"); cp.className = "btn sm"; cp.textContent = t("btn_copy");
-    cp.addEventListener("click", () => copyText(f.title + "\n" + f.body));
+    cp.addEventListener("click", () => copyText(titleDisp + "\n" + bodyDisp));
     act.appendChild(cp); div.appendChild(act); box.appendChild(div);
   });
 }
@@ -2294,6 +2649,8 @@ calcWager();
 calcMaxCashout();
 buildEsc();
 tickClocks();
+updateReplyLangUI();
+loadGeminiConfig();
 applyLang();
 setInterval(tickClocks, 1000);
 initStudioConnection();

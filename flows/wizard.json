@@ -27,7 +27,20 @@
               ],
               "replyStandard": "I have checked your account and confirmed there are no permanent restrictions on it. Please click 'Forgot Password' on the login page to request a fresh reset link (be sure to check your Spam/Junk folder as well). If your account temporarily locked after failed attempts, it will automatically unlock within 15–30 minutes.",
               "replyDeescalation": "I completely understand how frustrating it is to be locked out of your account! I checked your profile and everything is safe — the temporary lock is just an automatic security precaution. Please request a new reset link via 'Forgot Password' (checking Spam/Junk too), and stay right here with me until you are logged back in.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Забув пароль / Тимчасове блокування після спроб входу",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "15–30 хв авторозблокування",
+                "escalation": "Ні (L1)"
+              },
+              "checksUk": [
+                "Перевір статус акаунту в адмінці: Активний або Тимчасовий лок (НЕ Самовиключення і НЕ Бан).",
+                "Перевір правильність написання зареєстрованого email і лічильник невдалих спроб входу.",
+                "Підкажи скористатись кнопкою «Забули пароль?» та перевірити папки Спам / Промоакції."
+              ],
+              "replyStandardUk": "Я перевірив(ла) ваш акаунт — жодних постійних обмежень на ньому немає. Будь ласка, натисніть «Забули пароль?» на сторінці входу, щоб отримати нове посилання для скидання (перевірте також папку «Спам»). Якщо акаунт тимчасово заблокувався після кількох невдалих спроб, він автоматично розблокується протягом 15–30 хвилин.",
+              "replyDeescalationUk": "Чудово розумію, як неприємно не мати доступу до свого акаунту! Я вже перевірив(ла) профіль — із вашими даними й балансом усе гаразд, спрацював лише автоматичний захист. Будь ласка, замовте нове посилання через «Забули пароль?» (гляньте також «Спам»), а я залишаюся на зв'язку, поки ви не увійдете."
             },
             {
               "id": "sms_email_code",
@@ -46,7 +59,20 @@
               ],
               "replyStandard": "I checked our delivery logs for your verification code. Please check your Spam/Junk folder (for email) or confirm your phone number includes the correct country code and has no SMS spam filter active. Wait 2–3 minutes and request one fresh code, as clicking resend repeatedly invalidates earlier codes.",
               "replyDeescalation": "I know waiting for a verification code is annoying! Let's get this sorted right away — please double-check Spam/Junk or briefly toggle Airplane Mode on your phone, then request a single fresh code. If it still doesn't arrive within 3 minutes, let me know and I will flag our Technical Team immediately.",
-              "escalationTicket": "Department: Game Providers & Technical L2\nIssue Type: Verification Code Delivery Failure\nSummary: Outbound SMS/Email OTP not received despite valid contact details and troubleshooting.\nChecks Completed: Checked Admin delivery logs, confirmed phone/email format, player waited and retried.\nRequested Action: Inspect SMS/email gateway bounce/suppression status and restore code delivery."
+              "escalationTicket": "Department: Game Providers & Technical L2\nIssue Type: Verification Code Delivery Failure\nSummary: Outbound SMS/Email OTP not received despite valid contact details and troubleshooting.\nChecks Completed: Checked Admin delivery logs, confirmed phone/email format, player waited and retried.\nRequested Action: Inspect SMS/email gateway bounce/suppression status and restore code delivery.",
+              "labelUk": "Не приходить SMS або Email код підтвердження",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "2–5 хв повторна спроба",
+                "escalation": "Tech L2 лише при збої шлюзу"
+              },
+              "checksUk": [
+                "Перевір логи вихідних Email/SMS та статус bounce/suppression в адмінці.",
+                "Звір міжнародний префікс телефону (+код країни) та правильність email.",
+                "Порадь перевірити Спам, увімкнути/вимкнути Режим польоту та зачекати 2–3 хв перед єдиним повторним запитом."
+              ],
+              "replyStandardUk": "Я перевірив(ла) логи відправки вашого коду підтвердження. Будь ласка, перевірте папку «Спам» (для email) або переконайтеся, що номер вказано з правильним кодом країни та без SMS-фільтрів. Зачекайте 2–3 хвилини й надішліть один новий запит, оскільки часті повторні кліки роблять попередні коди недійсними.",
+              "replyDeescalationUk": "Розумію, як дратує чекати на код підтвердження! Давайте швидко вирішимо це разом: перевірте, будь ласка, «Спам» або коротко увімкніть і вимкніть «Режим польоту» на телефоні, після чого запросіть один свіжий код. Якщо за 3 хвилини він усе одно не прийде — напишіть мені, і я одразу передам запит до технічної команди."
             },
             {
               "id": "compromised_or_2fa",
@@ -65,9 +91,23 @@
               ],
               "replyStandard": "Your account security is our highest priority. If you suspect unauthorized access, I am placing a protective security review on your account immediately and escalating this to our Security Team — please also change your email password right away. For a lost 2FA device, please submit your Photo ID and a selfie holding a note with today's date so our Verification Team can safely reset it.",
               "replyDeescalation": "I completely understand how alarming this feels, and I am taking action right now to protect your account. I have flagged this as urgent for our Security Team so your funds and profile are safeguarded, and we will guide you step-by-step to restore safe access as quickly as possible.",
-              "escalationTicket": "Department: Risk, Fraud & Compliance\nPriority: URGENT\nIssue Type: Suspected Account Compromise / Lost 2FA Reset\nSummary: Player reported unauthorized access or lost 2FA device.\nChecks Completed: Checked login IPs, recent bets, pending withdrawals, and instructed email password reset.\nRequested Action: Secure account, halt any unauthorized withdrawals, and initiate verified recovery/2FA reset."
+              "escalationTicket": "Department: Risk, Fraud & Compliance\nPriority: URGENT\nIssue Type: Suspected Account Compromise / Lost 2FA Reset\nSummary: Player reported unauthorized access or lost 2FA device.\nChecks Completed: Checked login IPs, recent bets, pending withdrawals, and instructed email password reset.\nRequested Action: Secure account, halt any unauthorized withdrawals, and initiate verified recovery/2FA reset.",
+              "labelUk": "Втрачена 2FA або підозра на злам акаунту",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "ТЕРМІНОВО (Злам) / 24 год (2FA)",
+                "escalation": "Так (Risk / KYC)"
+              },
+              "checksUk": [
+                "При підозрі на злам: НЕГАЙНО перевір IP входів, активні виведення та зміну email/паролю.",
+                "Заморозь акаунт або ескалюй URGENT у Risk & Compliance, щоб зупинити чужий вивід.",
+                "Якщо лише втрачена 2FA: не знімай на L1 — запроси фото ID + селфі з датою на аркуші."
+              ],
+              "replyStandardUk": "Безпека вашого акаунту — наш головний пріоритет. Якщо є підозра на сторонній доступ, я негайно ставлю захисну перевірку та передаю звернення до відділу безпеки — також прошу одразу змінити пароль від вашої пошти. Для скидання втраченої 2FA завантажте, будь ласка, фото документа та селфі з аркушем із сьогоднішньою датою.",
+              "replyDeescalationUk": "Цілком розумію ваше хвилювання — я вже вживаю термінових заходів для захисту акаунту! Я позначив(ла) звернення як термінове для нашої служби безпеки, щоб ваші кошти були в повній безпеці, і ми крок за кроком допоможемо вам відновити надійний доступ."
             }
-          ]
+          ],
+          "labelUk": "Вхід, Пароль та Коди підтвердження"
         },
         {
           "id": "profile_technical",
@@ -90,7 +130,20 @@
               ],
               "replyStandard": "For your security, changes to your email address, phone number, or personal details must be verified first. Please upload a clear photo of your government-issued ID (and a selfie holding today's date if you no longer have access to your old email), and I will escalate the update to our Verification Team.",
               "replyDeescalation": "I will gladly help get your profile details updated! Because this protects your account and future withdrawals, we just need a quick ID verification first. Once you upload that, I will pass it straight to our Verification Team so they can update it smoothly.",
-              "escalationTicket": "Department: KYC & Verification\nIssue Type: Profile Detail Update (Email / Phone / Name / DOB)\nSummary: Player requested update to registered account details.\nChecks Completed: Verified security questions and requested Photo ID (+ dated selfie if email lost).\nRequested Action: Review submitted ID proof and update profile field."
+              "escalationTicket": "Department: KYC & Verification\nIssue Type: Profile Detail Update (Email / Phone / Name / DOB)\nSummary: Player requested update to registered account details.\nChecks Completed: Verified security questions and requested Photo ID (+ dated selfie if email lost).\nRequested Action: Review submitted ID proof and update profile field.",
+              "labelUk": "Зміна Email, телефону, імені або дати народження",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "24–48 год перевірка",
+                "escalation": "Так (KYC & Verification)"
+              },
+              "checksUk": [
+                "Ніколи не змінюй чутливі дані профілю вручну на L1 без перевірки особи.",
+                "Підтвердь власника (контрольні питання + фото ID; якщо старий email втрачено — селфі з датою).",
+                "Чітко зафіксуй старе значення та нове значення для ескалації."
+              ],
+              "replyStandardUk": "З міркувань безпеки зміни email, номера телефону чи особистих даних можливі лише після підтвердження особи. Будь ласка, надішліть чітке фото державного документа з фото (а також селфі з сьогоднішньою датою, якщо доступ до старої пошти втрачено), і я передам запит до відділу верифікації.",
+              "replyDeescalationUk": "Із радістю допоможу оновити дані вашого профілю! Щоб захистити акаунт і майбутні виплати, нам потрібне лише швидке підтвердження документа. Щойно ви його завантажите, я одразу передам запит верифікаторам, щоб усе оновили без затримок."
             },
             {
               "id": "site_app_bug",
@@ -109,9 +162,23 @@
               ],
               "replyStandard": "I am sorry for the technical trouble! Could you please try clearing your browser cache and cookies, disabling any VPN or ad blockers, and testing in an Incognito/Private window (or switching between Wi-Fi and mobile data)? If it persists, please share your device, browser, and a screenshot of the error so I can escalate it to our Technical Team.",
               "replyDeescalation": "I know how annoying technical glitches are when you just want to relax and play! Let's try a quick Incognito window or cache refresh first, as that fixes most loading errors immediately. If it still doesn't load, send me a quick screenshot and your device model and I will get our Tech Team on it right away.",
-              "escalationTicket": "Department: Game Providers & Technical L2\nIssue Type: Site / App Technical Error\nSummary: Player experiences repeatable loading/crash error after L1 cache/browser troubleshooting.\nChecks Completed: Tested Incognito, cleared cache, disabled VPN/ad-blocker, switched network.\nRequested Action: Investigate error logs using attached device/browser details and screenshot."
+              "escalationTicket": "Department: Game Providers & Technical L2\nIssue Type: Site / App Technical Error\nSummary: Player experiences repeatable loading/crash error after L1 cache/browser troubleshooting.\nChecks Completed: Tested Incognito, cleared cache, disabled VPN/ad-blocker, switched network.\nRequested Action: Investigate error logs using attached device/browser details and screenshot.",
+              "labelUk": "Сайт / додаток не завантажується або технічна помилка",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "L1 діагностика / 24 год L2",
+                "escalation": "Лише якщо не зникає"
+              },
+              "checksUk": [
+                "З'ясуй, чи проблема стосується однієї конкретної гри чи всього сайту/додатку.",
+                "Попроси очистити кеш/cookies, перевірити режим Інкогніто, вимкнути AdBlock/VPN і змінити Wi-Fi ↔ мобільний інтернет.",
+                "Якщо проблема лишається — збери модель пристрою, ОС, версію браузера, час UTC та скріншот помилки."
+              ],
+              "replyStandardUk": "Перепрошую за технічні незручності! Будь ласка, спробуйте очистити кеш і cookies браузера, вимкнути VPN та блокувальники реклами й відкрити сайт у вікні Інкогніто (або перемкнутися між Wi-Fi та мобільним інтернетом). Якщо помилка залишиться, надішліть модель пристрою, браузер і скріншот — я передам це техкоманді.",
+              "replyDeescalationUk": "Розумію, як неприємно стикатися з технічними збоями, коли хочеться просто відпочити! У більшості випадків швидке очищення кешу або режим Інкогніто одразу вирішує проблему. Якщо ні — просто скиньте скріншот і назву пристрою, і я одразу передам запит нашим технічним спеціалістам."
             }
-          ]
+          ],
+          "labelUk": "Зміна даних профілю та Технічні помилки"
         },
         {
           "id": "conduct_closure",
@@ -134,7 +201,20 @@
               ],
               "replyStandard": "I will be glad to help with your request. Before I close your account, could you kindly confirm whether you are closing simply by personal preference or for responsible gambling reasons? Also, please ensure any remaining withdrawable balance has been requested first.",
               "replyDeescalation": "Of course, I completely respect your decision and want to handle this smoothly for you. Just so we apply the exact right protection for you, could you please confirm whether this closure is simply a personal preference or related to responsible gambling? Once confirmed, I will take care of it right away.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Добровільне закриття акаунту (НЕ пов'язане з ігровою залежністю)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Одразу / до 24 год",
+                "escalation": "Лише якщо є баланс або RG"
+              },
+              "checksUk": [
+                "КРИТИЧНО: завжди уточнюй причину! Будь-яка згадка залежності/програшів/стресу = Самовиключення (НЕ звичайне закриття).",
+                "Перевір залишок реального балансу та активні заявки на виведення.",
+                "Якщо це просто особисте бажання («не граю», «багато листів») — запропонуй відписку від розсилок або проведи стандартне закриття."
+              ],
+              "replyStandardUk": "Із радістю допоможу з вашим запитом. Перш ніж закрити акаунт, підкажіть, будь ласка: ви хочете закрити його просто за власним бажанням чи з міркувань відповідальної гри? Також, будь ласка, переконайтеся, що весь доступний баланс уже поставлено на виведення.",
+              "replyDeescalationUk": "Звісно, я повністю поважаю ваше рішення й хочу оформити все максимально коректно. Щоб ми застосували правильний тип захисту для вас, уточніть, будь ласка, чи це звичайне закриття за особистим бажанням, чи питання відповідальної гри. Щойно підтвердите — одразу все виконаю."
             },
             {
               "id": "abusive_player",
@@ -153,11 +233,26 @@
               ],
               "replyStandard": "I genuinely want to help resolve your concern, and I understand that you are frustrated. However, I must kindly ask that we keep our conversation respectful — if abusive language continues, I will have to end this chat session.",
               "replyDeescalation": "Because abusive language has continued after my previous warning, I will need to close this chat session now. You are always welcome to reach back out once you are ready to continue our conversation respectfully, and our team will gladly assist you.",
-              "escalationTicket": "Department: Risk, Fraud & Compliance\nPriority: High\nIssue Type: Severe Player Abuse / Threat\nSummary: Player used severe threats/harassment despite polite warnings.\nChecks Completed: Followed 3-strike policy and documented verbatim transcript.\nRequested Action: Review chat log for account conduct action."
+              "escalationTicket": "Department: Risk, Fraud & Compliance\nPriority: High\nIssue Type: Severe Player Abuse / Threat\nSummary: Player used severe threats/harassment despite polite warnings.\nChecks Completed: Followed 3-strike policy and documented verbatim transcript.\nRequested Action: Review chat log for account conduct action.",
+              "labelUk": "Образи, погрози або агресивна поведінка гравця (Правило 3-х попереджень)",
+              "factsUk": {
+                "fee": "—",
+                "sla": "Політика 3-х попереджень",
+                "escalation": "Супервайзер при серйозних погрозах"
+              },
+              "checksUk": [
+                "Крок 1: зберігай спокій, не сприймай особисто, повертай розмову до вирішення питання.",
+                "Крок 2: дай ввічливе офіційне попередження про необхідність поважного спілкування.",
+                "Крок 3: коректно закрий чат. При погрозах насильством/самоушкодженням -> URGENT супервайзеру та RG."
+              ],
+              "replyStandardUk": "Я щиро хочу допомогти вирішити ваше питання й розумію, що ситуація викликає емоції. Проте мушу ввічливо попросити дотримуватися поважного тону спілкування — якщо образлива лексика продовжиться, мені доведеться завершити цю чат-сесію.",
+              "replyDeescalationUk": "Оскільки образлива лексика продовжилася після попередження, я змушений(а) завершити цей чат. Ви завжди можете звернутися до нас повторно, коли будете готові до спокійного діалогу, і наша команда охоче вам допоможе."
             }
-          ]
+          ],
+          "labelUk": "Закриття акаунту та Поведінка гравця"
         }
-      ]
+      ],
+      "labelUk": "Акаунт та Загальні питання"
     },
     {
       "id": "deposits_fiat",
@@ -185,7 +280,20 @@
               ],
               "replyStandard": "I checked our payment log and see that your {METHOD} deposit of {AMOUNT} {CURRENCY} was declined by your card issuer or 3D Secure verification. Many banks restrict gaming payments by default, so we recommend checking with your bank or trying an alternative method such as an E-Wallet or Instant Banking.",
               "replyDeescalation": "I am sorry your deposit didn't go through — I know how frustrating card declines can be! Looking at our payment log, the decline came directly from your bank or 3D Secure check rather than our site. A quick call to your bank usually clears it, or you can try an E-Wallet or Instant Banking in the meantime.",
-              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Repeated Card Gateway Technical Error\nSummary: Valid player cards failing with gateway 5xx/processor timeout.\nChecks Completed: Checked PSP codes, confirmed not bank decline or 3DS timeout.\nRequested Action: Check card acquirer routing/gateway health."
+              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Repeated Card Gateway Technical Error\nSummary: Valid player cards failing with gateway 5xx/processor timeout.\nChecks Completed: Checked PSP codes, confirmed not bank decline or 3DS timeout.\nRequested Action: Check card acquirer routing/gateway health.",
+              "labelUk": "Депозит карткою відхилено (3DS / Банківський блок / CVV)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Повторна спроба / Інший метод",
+                "escalation": "Лише при збої шлюзу 5xx"
+              },
+              "checksUk": [
+                "Перевір код відмови PSP в адмінці (Do Not Honor, 3DS Failed, Insufficient Funds, MCC 7995 Gaming Block, AVS/CVV).",
+                "Переконайся, що картка належить самому власнику акаунту (картки третіх осіб заборонені).",
+                "Порадь звернутися до банку щодо блокування ігрових операцій або скористатися E-Wallet / Apple Pay / Instant Banking."
+              ],
+              "replyStandardUk": "Я перевірив(ла) платіжний лог: ваш депозит {AMOUNT} {CURRENCY} через {METHOD} було відхилено банком-емітентом або під час 3D Secure перевірки. Багато банків блокують ігрові платежі за замовчуванням, тому радимо уточнити це в банку або скористатися альтернативним методом (електронний гаманець чи миттєвий банківський переказ).",
+              "replyDeescalationUk": "Мені шкода, що платіж не пройшов — розумію, як дратують відмови по картці! За нашими логами відхилення надійшло саме з боку вашого банку або 3D Secure, а не нашої платформи. Коротке звернення до банку зазвичай вирішує це питання, або ви можете спробувати електронний гаманець."
             },
             {
               "id": "card_pending_auth",
@@ -204,9 +312,23 @@
               ],
               "replyStandard": "I checked our payment logs for your {AMOUNT} {CURRENCY} attempt and confirmed the transaction failed and was never captured by us. Your bank placed a temporary pending authorization hold, which is automatically released back to your account within 3–7 business days depending on your card issuer.",
               "replyDeescalation": "I completely understand why seeing {AMOUNT} {CURRENCY} deducted on your banking app is worrying! Rest assured, I verified our payment gateway logs and we did not receive those funds — it is a temporary bank hold that drops automatically within 3–7 business days. If it ever changes from 'Pending' to 'Settled/Posted' after 24 hours, send us a screenshot and our Payments Team will trace it immediately.",
-              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Card Debit Settled But Not Credited\nSummary: Player provided posted/settled bank statement debit for failed deposit.\nChecks Completed: Checked Admin PSP log, verified statement shows posted (non-pending) charge, amount, date, last 4 digits.\nRequested Action: Reconcile with card acquirer and credit or refund."
+              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Card Debit Settled But Not Credited\nSummary: Player provided posted/settled bank statement debit for failed deposit.\nChecks Completed: Checked Admin PSP log, verified statement shows posted (non-pending) charge, amount, date, last 4 digits.\nRequested Action: Reconcile with card acquirer and credit or refund.",
+              "labelUk": "Кошти списалися в банку, але не зарахувалися (Pending Authorization)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "3–7 роб. днів автоповернення",
+                "escalation": "Лише якщо списання проведено >24 год"
+              },
+              "checksUk": [
+                "Перевір статус у платіжних логах адмінки: Failed / Abandoned / Expired (НЕ списано) проти Settled/Captured.",
+                "Якщо Failed (не захоплено): поясни тимчасовий банківський холд (Pending Auth), який банк знімає за 3–7 роб. днів.",
+                "Якщо Settled або у виписці банку операція вже проведена (не «в обробці») >24 год -> ескалація у Payments L2 з випискою."
+              ],
+              "replyStandardUk": "Я перевірив(ла) платіжні логи по вашій спробі на {AMOUNT} {CURRENCY}: транзакція завершилася помилкою і кошти не були отримані нами. Ваш банк встановив тимчасовий холд (Pending Authorization), який автоматично повернеться на рахунок протягом 3–7 робочих днів залежно від правил банку.",
+              "replyDeescalationUk": "Цілком розумію вашу тривогу, коли бачите списання {AMOUNT} {CURRENCY} у банківському додатку! Запевняю вас: я перевірив(ла) шлюз — ми ці кошти не отримували, це тимчасове блокування з боку банку, яке знімається автоматично за 3–7 робочих днів. Якщо через 24 години статус у виписці зміниться на «Проведено», надішліть скріншот — наш платіжний відділ одразу все перевірить."
             }
-          ]
+          ],
+          "labelUk": "Депозити карткою (Visa / MC / Apple Pay)"
         },
         {
           "id": "ewallet_bank",
@@ -229,7 +351,20 @@
               ],
               "replyStandard": "I understand how concerning it is when an E-Wallet deposit doesn't appear right away. Please share a full-screen screenshot from your {METHOD} account showing the Transaction ID, amount ({AMOUNT} {CURRENCY}), date, 'Completed' status, and your account name/email so our Payments Team can trace and credit it immediately.",
               "replyDeescalation": "I completely understand your worry about your {AMOUNT} {CURRENCY} deposit, and I will help get it tracked down right away! Please send a full screenshot of the completed {METHOD} transaction (showing the Transaction ID, amount, date, and your email/name), and I will escalate it straight to our Payments Team.",
-              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Missing E-Wallet Deposit\nSummary: Completed E-Wallet deposit not credited after >30 minutes.\nChecks Completed: Checked Admin deposit logs; attached full-screen E-Wallet proof with TxID, amount, date, sender name.\nRequested Action: Trace with PSP and credit player account."
+              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Missing E-Wallet Deposit\nSummary: Completed E-Wallet deposit not credited after >30 minutes.\nChecks Completed: Checked Admin deposit logs; attached full-screen E-Wallet proof with TxID, amount, date, sender name.\nRequested Action: Trace with PSP and credit player account.",
+              "labelUk": "Зник депозит з електронного гаманця (Skrill / Neteller / PayPal)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "15–30 хв callback / L2 пошук",
+                "escalation": "Так (>30 хв)"
+              },
+              "checksUk": [
+                "Перевір лог депозитів в адмінці (Pending, Failed, Name/Email Mismatch).",
+                "Якщо переказ щойно надіслано — зачекайте до 30 хв на затриманий callback від PSP.",
+                "Запроси повноекранний скріншот з гаманця: ID транзакції, сума, дата, статус Completed та ім'я/email відправника."
+              ],
+              "replyStandardUk": "Розумію ваше занепокоєння, коли депозит з гаманця не з'являється одразу. Будь ласка, надішліть повний скріншот із вашого {METHOD}, де видно ID транзакції, суму ({AMOUNT} {CURRENCY}), дату, статус «Виконано» та ваше ім'я/email — і я одразу передам запит платіжному відділу для пошуку й зарахування.",
+              "replyDeescalationUk": "Чудово розумію ваше хвилювання за депозит {AMOUNT} {CURRENCY} — я допоможу швидко знайти цей платіж! Просто надішліть повний скріншот завершеної операції у {METHOD} (із ID транзакції, сумою, датою та вашим email/ім'ям), і я негайно ескалюю його до нашої платіжної команди."
             },
             {
               "id": "bank_sepa_pending",
@@ -248,9 +383,23 @@
               ],
               "replyStandard": "Thank you for checking on your bank transfer of {AMOUNT} {CURRENCY}. Standard SEPA transfers take 1–3 business days (excluding weekends and bank holidays), while international wires take 3–5 business days. If that timeframe has passed — or if the payment reference was left blank — please share your PDF transfer confirmation so our Payments Team can match it right away.",
               "replyDeescalation": "I know waiting on bank transfers feels slow! Because banks don't clear SEPA/wire transfers on weekends or holidays, it typically takes 1–3 business days (3–5 for international wires). If it has been longer or you forgot the reference code, upload the PDF bank receipt and I will have our Payments Team locate it as quickly as possible.",
-              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Missing / Unmatched Bank or SEPA Deposit\nSummary: Bank transfer past SLA or sent without matching reference code.\nChecks Completed: Checked Admin bank queue; attached official PDF transfer receipt with IBAN, sender name, date, amount.\nRequested Action: Manually match bank transfer and credit player balance."
+              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Missing / Unmatched Bank or SEPA Deposit\nSummary: Bank transfer past SLA or sent without matching reference code.\nChecks Completed: Checked Admin bank queue; attached official PDF transfer receipt with IBAN, sender name, date, amount.\nRequested Action: Manually match bank transfer and credit player balance.",
+              "labelUk": "Очікує банківський переказ / SEPA / Instant Banking",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "1–3 р.д. SEPA / 3–5 р.д. Wire",
+                "escalation": "Після SLA або без Ref-коду"
+              },
+              "checksUk": [
+                "Звір метод: Instant Banking (0–2 год), SEPA (1–3 робочі дні), SWIFT Wire (3–5 робочих днів).",
+                "Перевір, чи вказав гравець точний Payment Reference Code і чи надсилав зі свого особистого рахунку.",
+                "Якщо термін минув або код призначення не вказано -> запроси PDF-квитанцію банку (IBAN, ім'я, сума, дата) і ескалюй."
+              ],
+              "replyStandardUk": "Дякую за звернення щодо банківського переказу на {AMOUNT} {CURRENCY}. Стандартні SEPA-перекази зараховуються за 1–3 робочі дні (без урахування вихідних і свят), а міжнародні — за 3–5 робочих днів. Якщо цей термін уже минув або ви не вказали код призначення платежу, завантажте PDF-квитанцію банку — наші спеціалісти знайдуть переказ вручну.",
+              "replyDeescalationUk": "Знаю, як довго тягнеться очікування банківського переказу! Оскільки банки не обробляють SEPA у вихідні та свята, зарахування зазвичай займає 1–3 робочі дні (3–5 для міжнародних). Якщо минуло більше часу або забули вказати референс — скиньте PDF-підтвердження з банку, і платіжна команда оперативно його підтягне."
             }
-          ]
+          ],
+          "labelUk": "Електронні гаманці та Банківські / SEPA перекази"
         },
         {
           "id": "deposit_limits_misc",
@@ -273,7 +422,20 @@
               ],
               "replyStandard": "Under licensing and anti-money laundering regulations, all deposits and withdrawals must be made using payment methods registered strictly in your own name. Cards or e-wallets belonging to friends, partners, or family members cannot be used on your account.",
               "replyDeescalation": "I completely understand it may have been an honest mistake, and I appreciate you checking with us. Because of strict banking and regulatory rules, every payment method must match the account holder's legal name. Going forward, please use only a card or e-wallet in your own name — and if a third-party deposit was already made, I will flag our team to review the best way to resolve it safely.",
-              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: Third-Party Payment Method Detected\nSummary: Deposit attempted/completed using card/wallet not in account holder's name.\nChecks Completed: Confirmed name mismatch in payment logs and advised player of personal-method rule.\nRequested Action: Review account/deposit and advise refund-to-source or verification steps."
+              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: Third-Party Payment Method Detected\nSummary: Deposit attempted/completed using card/wallet not in account holder's name.\nChecks Completed: Confirmed name mismatch in payment logs and advised player of personal-method rule.\nRequested Action: Review account/deposit and advise refund-to-source or verification steps.",
+              "labelUk": "Заблоковано картку / гаманець третьої особи (родича, друга)",
+              "factsUk": {
+                "fee": "—",
+                "sla": "Правило комплаєнсу",
+                "escalation": "Risk/KYC якщо депозит вже пройшов"
+              },
+              "checksUk": [
+                "Звір ім'я власника платіжного методу з ім'ям власника акаунту казино.",
+                "Спокійно поясни: за ліцензійними та AML-правилами дозволені ЛИШЕ власні картки/гаманці.",
+                "Якщо депозит із чужої картки вже зараховано -> ескалація у Risk & Compliance (НЕ обіцяй виведення)."
+              ],
+              "replyStandardUk": "Згідно з ліцензійними та анти-відмивальними (AML) вимогами, усі депозити й виведення повинні здійснюватися виключно з платіжних методів, оформлених на ваше власне ім'я. Використання карток чи гаманців друзів, партнерів або родичів на акаунті заборонено.",
+              "replyDeescalationUk": "Цілком розумію, що це могло статися ненавмисно, і дякую за уточнення. Через суворі банківські та ліцензійні вимоги кожен платіжний метод має збігатися з ім'ям власника акаунту. Надалі, будь ласка, користуйтеся лише особистою карткою чи гаманцем — а якщо такий депозит уже пройшов, я передам запит комплаєнсу для безпечного врегулювання."
             },
             {
               "id": "deposit_limit_reached",
@@ -292,11 +454,26 @@
               ],
               "replyStandard": "I checked your account and can see you have reached your active deposit limit. For Responsible Gaming limits, we cannot override them manually, and any requested increase only takes effect after the mandatory cooling-off period expires. If this is a per-transaction payment limit, you can check the displayed min/max in the cashier.",
               "replyDeescalation": "I understand why you wanted to check why the deposit wasn't accepted. Your personal Responsible Gaming limit is active to help keep play comfortable and safe, so our system strictly enforces it without manual overrides. You can view your exact reset timer directly in Account Settings -> Responsible Gaming.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Досягнуто ліміт депозитів (Особистий RG-ліміт або ліміт каси)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "24 год–7 днів на підвищення",
+                "escalation": "Ні (L1)"
+              },
+              "checksUk": [
+                "Перевір в адмінці: це ліміт платіжного методу чи особистий ліміт Відповідальної гри (RG).",
+                "Якщо це RG-ліміт: НІКОЛИ не пропонуй його підвищити; поясни обов'язковий період охолодження.",
+                "Якщо ліміт каси — підкажи мінімум/максимум за одну транзакцію для обраного методу."
+              ],
+              "replyStandardUk": "Я перевірив(ла) ваш акаунт — наразі досягнуто активний ліміт депозитів. Особисті ліміти Відповідальної гри неможливо змінити чи зняти вручну, а будь-який запит на підвищення набуває чинності лише після обов'язкового періоду очікування. Якщо це ліміт самого платіжного методу, актуальні межі вказані в касі.",
+              "replyDeescalationUk": "Розумію, чому ви уточнили причину відхилення депозиту. Ваш особистий ліміт Відповідальної гри працює для комфортної та безпечної гри, тому система суворо його дотримується без ручного обходу. Точний таймер оновлення ліміту ви завжди можете переглянути в Налаштуваннях акаунту → Відповідальна гра."
             }
-          ]
+          ],
+          "labelUk": "Чужі картки та Ліміти депозитів"
         }
-      ]
+      ],
+      "labelUk": "Депозити (Картки, Гаманці, Банк)"
     },
     {
       "id": "withdrawals_fiat",
@@ -324,7 +501,20 @@
               ],
               "replyStandard": "I have checked your {METHOD} withdrawal of {AMOUNT} {CURRENCY}, and it is currently in our Finance Team's review queue. Standard internal processing takes up to 24–48 hours while routine security and verification checks are completed. You will receive an email the moment it is approved and sent.",
               "replyDeescalation": "I completely understand how eager you are to receive your winnings, and thank you for your patience! Your withdrawal of {AMOUNT} {CURRENCY} is safely in the Finance review queue (standard processing is up to 24–48 hours). No extra action is needed from you right now, and you will be notified as soon as it is released.",
-              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Withdrawal Pending Beyond 48h SLA\nSummary: Withdrawal has remained Pending for over 48 hours with KYC verified and rollover met.\nChecks Completed: Verified KYC status (Approved), AML rollover (Met), no active bonus/risk lock.\nRequested Action: Review and prioritize payout processing."
+              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Withdrawal Pending Beyond 48h SLA\nSummary: Withdrawal has remained Pending for over 48 hours with KYC verified and rollover met.\nChecks Completed: Verified KYC status (Approved), AML rollover (Met), no active bonus/risk lock.\nRequested Action: Review and prioritize payout processing.",
+              "labelUk": "Виведення очікує внутрішньої перевірки (Pending / In Review)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "До 24–48 год перевірка",
+                "escalation": "Лише якщо >48 год і KYC пройдено"
+              },
+              "checksUk": [
+                "Перевір статус виведення (Pending / In Review) та точний час подачі заявки.",
+                "Перевір, чи немає відкритих запитів на KYC, підтвердження картки чи Source of Funds.",
+                "Якщо <48 год і все чисто — заспокой гравця. Якщо >48 год при пройденому KYC -> ескалація у Payments L2."
+              ],
+              "replyStandardUk": "Я перевірив(ла) ваше виведення {AMOUNT} {CURRENCY} на {METHOD} — заявка зараз у черзі перевірки фінансового відділу. Стандартна внутрішня обробка займає до 24–48 годин для планових перевірок безпеки. Щойно виплату буде схвалено та надіслано, ви отримаєте підтвердження на email.",
+              "replyDeescalationUk": "Чудово розумію ваше бажання якнайшвидше отримати виграш, і дуже дякую за терпіння! Ваша заявка на {AMOUNT} {CURRENCY} надійно перебуває в черзі фінансового відділу (стандартний час перевірки — до 24–48 годин). Жодних додаткових дій від вас зараз не потрібно — ми сповістимо листом, щойно кошти відправлять."
             },
             {
               "id": "wd_approved_not_received",
@@ -343,7 +533,20 @@
               ],
               "replyStandard": "Good news — your {METHOD} withdrawal of {AMOUNT} {CURRENCY} has already been approved and sent from our side! Arrival depends on your bank or provider: 0–24 hours for E-Wallets, 1–5 business days for Visa/Mastercard, or 2–5 business days for SEPA/Bank Transfers (excluding weekends and bank holidays). If 5 full business days pass without arrival, please let us know and we will obtain the ARN trace code for your bank.",
               "replyDeescalation": "I completely understand why waiting for approved winnings feels stressful! I have double-checked our logs and confirmed your {AMOUNT} {CURRENCY} was successfully released by our Finance Team. Banks can take 1–5 business days to post card payouts, and if it still hasn't appeared after 5 full business days, come right back to us and we will request the official ARN tracking number so your bank can trace it immediately.",
-              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: ARN / Payout Trace Request (>5 Business Days)\nSummary: Completed card/bank withdrawal has not arrived after full 5 business days.\nChecks Completed: Verified Completed status & approval timestamp (>5 b.d. excluding weekends), confirmed player checked bank statement.\nRequested Action: Retrieve ARN / SWIFT payment proof from processor and send to player."
+              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: ARN / Payout Trace Request (>5 Business Days)\nSummary: Completed card/bank withdrawal has not arrived after full 5 business days.\nChecks Completed: Verified Completed status & approval timestamp (>5 b.d. excluding weekends), confirmed player checked bank statement.\nRequested Action: Retrieve ARN / SWIFT payment proof from processor and send to player.",
+              "labelUk": "Виведення схвалено/надіслано, але кошти ще не дійшли (ARN)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Картки 1–5 р.д. / Гаманець 0–24 год / Банк 2–5 р.д.",
+                "escalation": "Запит ARN якщо картка >5 р.д."
+              },
+              "checksUk": [
+                "Перевір, що статус в адмінці Processed/Completed, і порахуй робочі дні без вихідних та свят.",
+                "Звір SLA: E-Wallet 0–24 год, Visa/Mastercard 1–5 робочих днів, SEPA/Банк 2–5 робочих днів.",
+                "Якщо минуло >5 повних робочих днів для картки -> ескалація у Payments L2 на отримання ARN-коду."
+              ],
+              "replyStandardUk": "Хороші новини — ваше виведення {AMOUNT} {CURRENCY} на {METHOD} уже схвалено та відправлено з нашого боку! Зарахування залежить від банку чи провайдера: 0–24 год для електронних гаманців, 1–5 робочих днів для Visa/Mastercard або 2–5 робочих днів для банківських/SEPA переказів (без урахування вихідних). Якщо після 5 повних робочих днів кошти не надійдуть, напишіть нам — ми отримаємо ARN-код для розшуку в банку.",
+              "replyDeescalationUk": "Цілком розумію, як хвилююче чекати на вже схвалений виграш! Я ще раз перевірив(ла) наші логи — фінансовий відділ успішно відправив ваші {AMOUNT} {CURRENCY}. Банкам потрібно 1–5 робочих днів на зарахування карткових виплат; якщо ж через 5 повних робочих днів сума не з'явиться, звертайтеся одразу до нас — ми запросимо офіційний код ARN, щоб ваш банк миттєво знайшов переказ."
             },
             {
               "id": "wd_cancel_reverse",
@@ -362,9 +565,23 @@
               ],
               "replyStandard": "If your withdrawal is still in 'Pending' status and cancellation is permitted in your jurisdiction, you can cancel it directly from the Cashier -> Pending Withdrawals section. Please note that once a withdrawal has been approved by our Finance Team (or where local regulations prohibit reverse withdrawals), it cannot be canceled.",
               "replyDeescalation": "I checked your withdrawal status for you. Where local regulations allow, withdrawals can only be canceled by the player while still Pending before Finance releases them. Once processed, the funds are already on their way to your bank/wallet and cannot be pulled back.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Гравець хоче скасувати / повернути заявку на виведення",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Лише поки Pending і дозволено законом",
+                "escalation": "Ні (L1)"
+              },
+              "checksUk": [
+                "КРИТИЧНО: перевір вимоги юрисдикції! У суворих ринках (напр. UKGC) скасування виведень заборонено законом.",
+                "Перевір, чи заявка ще в статусі Pending (після Processed скасування неможливе).",
+                "НІКОЛИ не підштовхуй гравця скасовувати виведення, щоб грати далі!"
+              ],
+              "replyStandardUk": "Якщо ваша заявка ще має статус «В очікуванні» (Pending) і скасування дозволене у вашій юрисдикції, ви можете скасувати її самостійно в розділі Каса → Активні виведення. Після схвалення фінансовим відділом (або там, де закон забороняє скасування виведень) операцію вже неможливо повернути.",
+              "replyDeescalationUk": "Я перевірив(ла) статус вашого виведення. Там, де це дозволено місцевим регулюванням, гравець може скасувати заявку самостійно лише поки вона в очікуванні. Щойно фінансовий відділ її обробив, кошти вже прямують до вашого банку/гаманця і не можуть бути відкликані."
             }
-          ]
+          ],
+          "labelUk": "Очікування перевірки, Терміни та ARN"
         },
         {
           "id": "wd_rules",
@@ -387,7 +604,20 @@
               ],
               "replyStandard": "Under anti-money laundering regulations and card-scheme rules, withdrawals must be sent back to the same payment method used to deposit (Closed-Loop Policy). Please select your original deposit method in the cashier — or, if that method does not support withdrawals (or your card has expired), please select Bank Transfer / SEPA and verify your bank account.",
               "replyDeescalation": "I understand it would be more convenient to choose a different payout method! Because we are required to follow Closed-Loop AML rules, payouts have to go back to the original deposit source first. If your original card is closed or doesn't accept payouts, just upload proof of the closed card and your bank statement, and we will gladly route it via Bank Transfer instead.",
-              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Closed-Loop Exception (Expired/Closed Card)\nSummary: Player's original deposit card is canceled/expired and cannot receive refund.\nChecks Completed: Verified original deposit history and requested bank closure letter + new IBAN proof.\nRequested Action: Review exception and enable verified Bank Transfer payout."
+              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Closed-Loop Exception (Expired/Closed Card)\nSummary: Player's original deposit card is canceled/expired and cannot receive refund.\nChecks Completed: Verified original deposit history and requested bank closure letter + new IBAN proof.\nRequested Action: Review exception and enable verified Bank Transfer payout.",
+              "labelUk": "Політика Closed-Loop (Гравець хоче вивести на інший метод)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Обов'язкове правило AML / Карток",
+                "escalation": "Лише якщо картка закрита/прострочена"
+              },
+              "checksUk": [
+                "Перевір методи поповнення в адмінці (картка, гаманець, ваучер).",
+                "Поясни правило Closed-Loop: виплати мають повертатися на той самий метод, з якого робився депозит.",
+                "Якщо метод не приймає виплати (Paysafecard / закрита картка) -> скеруй на верифікований Банківський переказ / SEPA."
+              ],
+              "replyStandardUk": "Згідно з правилами протидії відмиванню коштів (AML) та платіжних систем, виведення має здійснюватися на той самий метод, який використовувався для депозиту (політика Closed-Loop). Оберіть, будь ласка, ваш початковий метод поповнення в касі — або, якщо він не підтримує виплати чи картка закрита, оберіть Банківський переказ / SEPA після верифікації рахунку.",
+              "replyDeescalationUk": "Розумію, що зручніше було б обрати інший спосіб виплати! Оскільки ми зобов'язані дотримуватися міжнародного правила Closed-Loop, кошти насамперед повертаються на джерело депозиту. Якщо ж ваша стара картка закрита або не приймає виплати, просто завантажте довідку про закриття картки та виписку IBAN — і ми проведемо виплату банківським переказом."
             },
             {
               "id": "aml_rollover_unmet",
@@ -406,7 +636,20 @@
               ],
               "replyStandard": "In line with standard anti-money laundering regulations, all real-money deposits must be wagered at least once (per our Deposit Turnover rules) before being withdrawn. Once the remaining turnover requirement is completed, your withdrawal request will be able to proceed normally.",
               "replyDeescalation": "I completely understand why that requirement can feel unexpected when you haven't claimed a bonus! This is a standard regulatory anti-money laundering check rather than a bonus rule. Once you complete the remaining deposit turnover shown in your cashier, you will be able to withdraw smoothly.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Не виконано AML-відіграш депозиту (1x–3x Rollover)",
+              "factsUk": {
+                "fee": "Згідно з T&Cs",
+                "sla": "Миттєво після відіграшу",
+                "escalation": "Ні (L1)"
+              },
+              "checksUk": [
+                "Звір суму реального депозиту з обсягом ставок на реальні гроші (скористайся Калькулятором Rollover).",
+                "Наголоси, що це регуляторна AML-вимога до депозиту (1x–3x), а НЕ бонусний вейджер.",
+                "Спокійно назви точну суму обороту, яка залишилася."
+              ],
+              "replyStandardUk": "Відповідно до стандартних правил протидії відмиванню коштів (AML), усі депозити реальними коштами мають бути проставлені щонайменше один раз (згідно з умовами обороту депозиту) перед виведенням. Щойно залишковий оборот буде виконано, ваша заявка на виведення пройде без перешкод.",
+              "replyDeescalationUk": "Цілком розумію, що ця вимога може здивувати, якщо ви не брали бонусів! Це стандартна регуляторна AML-перевірка, а не бонусний вейджер. Щойно ви виконаєте залишок обороту депозиту, зазначений у касі, зможете безперешкодно вивести кошти."
             },
             {
               "id": "wd_rejected_returned",
@@ -424,7 +667,19 @@
               ],
               "replyStandard": "I checked why your {METHOD} withdrawal of {AMOUNT} {CURRENCY} was returned to your balance. Our Finance Team noted that we need to resolve a quick requirement first (such as completing verification, matching your original deposit method, or correcting bank details). Once that is updated, please submit a new withdrawal request and we will process it promptly.",
               "replyDeescalation": "I am really sorry for the delay caused by your withdrawal being returned! The good news is your full {AMOUNT} {CURRENCY} is safe on your balance, and I can see the exact item needed to clear it so your next request goes through cleanly on the first try.",
-              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Unclear Withdrawal Rejection Reason\nSummary: Withdrawal returned to balance without clear rejection note in Admin.\nChecks Completed: Verified KYC approved, Closed-Loop matched, rollover met.\nRequested Action: Clarify exact rejection reason so L1 can guide the player."
+              "escalationTicket": "Department: Payments & Finance L2\nIssue Type: Unclear Withdrawal Rejection Reason\nSummary: Withdrawal returned to balance without clear rejection note in Admin.\nChecks Completed: Verified KYC approved, Closed-Loop matched, rollover met.\nRequested Action: Clarify exact rejection reason so L1 can guide the player.",
+              "labelUk": "Виведення відхилено і повернуто на баланс казино",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Повторна подача після виправлення",
+                "escalation": "Лише якщо причина неясна"
+              },
+              "checksUk": [
+                "Прочитай точний коментар фінансового відділу в адмінці (KYC, Closed-Loop, помилка IBAN, rollover або відмова банку).",
+                "Чітко озвуч, що саме треба виправити, щоб повторна заявка пройшла з першого разу."
+              ],
+              "replyStandardUk": "Я перевірив(ла), чому ваше виведення {AMOUNT} {CURRENCY} на {METHOD} повернулося на баланс. Фінансовий відділ зазначив, що спершу потрібно владнати одну деталь (наприклад, завершити верифікацію, обрати початковий метод депозиту або уточнити реквізити). Щойно все буде оновлено — подайте заявку повторно, і ми оперативно її обробимо.",
+              "replyDeescalationUk": "Щиро перепрошую за затримку через повернення заявки! Хороша новина — усі ваші {AMOUNT} {CURRENCY} у повній безпеці на балансі, і я вже бачу точну причину, щоб ми виправили її зараз і наступна виплата пройшла чисто з першого разу."
             },
             {
               "id": "chargeback_alert",
@@ -443,11 +698,26 @@
               ],
               "replyStandard": "I can see your account is currently restricted due to an open payment dispute / chargeback notification from your card issuer. Our Payments and Risk Teams are reviewing this directly with the payment processor, and they will contact you by email with the next steps.",
               "replyDeescalation": "I understand you want to get this cleared up quickly. Because a bank dispute was logged on the payment, our Payments and Compliance Teams have to review it directly with the processor before any account changes can be made. I have flagged your message for them so they can update you via email.",
-              "escalationTicket": "Department: Risk, Fraud & Compliance\nPriority: High\nIssue Type: Chargeback / Payment Dispute Inquiry\nSummary: Player contacted support regarding account lock triggered by chargeback.\nChecks Completed: Checked Admin chargeback alert; maintained neutral tone without promises.\nRequested Action: Review dispute status and communicate next steps via email."
+              "escalationTicket": "Department: Risk, Fraud & Compliance\nPriority: High\nIssue Type: Chargeback / Payment Dispute Inquiry\nSummary: Player contacted support regarding account lock triggered by chargeback.\nChecks Completed: Checked Admin chargeback alert; maintained neutral tone without promises.\nRequested Action: Review dispute status and communicate next steps via email.",
+              "labelUk": "Гравець відкрив Chargeback / банківський спір",
+              "factsUk": {
+                "fee": "Розгляд спору",
+                "sla": "Перевірка комплаєнсу",
+                "escalation": "Так (Payments + Risk)"
+              },
+              "checksUk": [
+                "Перевір позначку Chargeback / обмеження акаунту в адмінці.",
+                "Зберігай абсолютно нейтральний, фактичний тон — НІКОЛИ не сперечайся й не звинувачуй.",
+                "Ескалюй у Payments L2 + Risk & Compliance з ID транзакцій."
+              ],
+              "replyStandardUk": "Я бачу, що доступ до акаунту наразі обмежено через відкритий платіжний спір (chargeback), отриманий від вашого банку. Наш платіжний відділ та служба безпеки розглядають це звернення безпосередньо з процесингом і повідомлять вам про подальші кроки на email.",
+              "replyDeescalationUk": "Розумію, що ви хочете якнайшвидше владнати це питання. Оскільки по платежу відкрито банківський спір, наші платіжна та комплаєнс-команди мають спершу узгодити статус із процесором. Я передав(ла) ваше звернення спеціалістам, і вони зв'яжуться з вами електронною поштою."
             }
-          ]
+          ],
+          "labelUk": "Closed-Loop, Вейджер депозиту (AML) та Відмови"
         }
-      ]
+      ],
+      "labelUk": "Виведення коштів"
     },
     {
       "id": "kyc_risk",
@@ -475,7 +745,20 @@
               ],
               "replyStandard": "To complete standard regulatory verification and release your payouts smoothly, please upload clear, uncropped photos of your valid Photo ID, a Proof of Address issued within the last 3 months, and Proof of Payment (for bank cards, please cover the middle 6 digits and CVV) via your Verification Portal. Reviews typically take 24–48 hours.",
               "replyDeescalation": "I completely understand that verification feels like an extra hurdle when you're waiting on a withdrawal! It is a one-time licensing requirement to keep your account and funds protected. Just upload sharp photos (covering the middle 6 card digits and CVV) in your Verification Portal, and our team will review them within 24–48 hours.",
-              "escalationTicket": "Department: KYC & Verification\nIssue Type: KYC Review Pending >48h\nSummary: Player uploaded all requested KYC documents over 48 hours ago; still Pending.\nChecks Completed: Verified files are visible and complete in Admin.\nRequested Action: Prioritize KYC review so pending withdrawal can proceed."
+              "escalationTicket": "Department: KYC & Verification\nIssue Type: KYC Review Pending >48h\nSummary: Player uploaded all requested KYC documents over 48 hours ago; still Pending.\nChecks Completed: Verified files are visible and complete in Admin.\nRequested Action: Prioritize KYC review so pending withdrawal can proceed.",
+              "labelUk": "Запитано стандартний KYC (ID + Адреса + Картка/Гаманець)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "24–48 год перевірка",
+                "escalation": "Лише якщо >48 год"
+              },
+              "checksUk": [
+                "Перевір точний перелік потрібних документів в адмінці (ID, Proof of Address <3 міс., Proof of Payment).",
+                "Нагадай вимоги: усі 4 кути в кадрі, без редагування; на картці закрити середні 6 цифр та CVV!",
+                "Скеруй на завантаження через захищений Портал верифікації."
+              ],
+              "replyStandardUk": "Для проходження стандартної ліцензійної верифікації та швидкої обробки виплат завантажте, будь ласка, у Порталі верифікації чіткі фото: дійсного документа з фото, підтвердження адреси не старше 3 місяців та підтвердження платіжного методу (на банківській картці обов'язково закрийте середні 6 цифр і CVV). Перевірка зазвичай триває 24–48 годин.",
+              "replyDeescalationUk": "Цілком розумію, що перевірка документів здається зайвим кроком, коли чекаєте на виграш! Це одноразова ліцензійна процедура для захисту вашого акаунту й коштів. Просто завантажте чіткі фото (закривши середні 6 цифр картки та CVV) у Порталі верифікації, і команда перевірить їх протягом 24–48 годин."
             },
             {
               "id": "kyc_rejected",
@@ -493,7 +776,19 @@
               ],
               "replyStandard": "Thank you for submitting your documents! Our Verification Team wasn't able to accept the latest upload because some required details were blurry, cropped, or outside the 3-month validity window. Please upload a fresh, high-resolution photo showing all four corners (or an original PDF bank/utility statement) in your Verification Portal so we can approve it right away.",
               "replyDeescalation": "I am sorry for the back-and-forth on your verification — I know how frustrating rejected uploads can be! Here is the exact reason it was flagged so you don't have to guess: please make sure all four corners are clearly visible without glare (and that Proof of Address is an original PDF or full-page photo dated within the last 3 months). Once uploaded, we will get it reviewed promptly.",
-              "escalationTicket": "Department: KYC & Verification\nIssue Type: KYC Rejection Clarification / Second Look\nSummary: Player re-uploaded high-res valid document but received repeated rejection.\nChecks Completed: Checked rejection notes and confirmed file meets requirements.\nRequested Action: Manually review document or specify exact missing element."
+              "escalationTicket": "Department: KYC & Verification\nIssue Type: KYC Rejection Clarification / Second Look\nSummary: Player re-uploaded high-res valid document but received repeated rejection.\nChecks Completed: Checked rejection notes and confirmed file meets requirements.\nRequested Action: Manually review document or specify exact missing element.",
+              "labelUk": "Документ KYC відхилено",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "24–48 год повторна перевірка",
+                "escalation": "Лише при помилковій відмові"
+              },
+              "checksUk": [
+                "Прочитай точну причину відхилення в адмінці (розмиття/відблиск, обрізані кути, прострочений ID, PoA >3 міс., скріншот замість PDF, відкритий CVV).",
+                "Чітко поясни помилку, щоб гравець завантажив правильний файл з першої спроби."
+              ],
+              "replyStandardUk": "Дякую за завантаження документів! Відділ верифікації не зміг прийняти останній файл, оскільки ключові дані були розмиті, обрізані або документ старший за 3 місяці. Будь ласка, завантажте нове чітке фото, де видно всі 4 кути (або оригінальний PDF-файл виписки) у Порталі верифікації.",
+              "replyDeescalationUk": "Перепрошую за повторні спроби — розумію, як це втомлює! Ось точна причина відхилення, щоб наступне завантаження пройшло одразу: будь ласка, переконайтеся, що всі чотири кути в кадрі без відблисків, а підтвердження адреси — це оригінальний PDF або повне фото не старше 3 місяців. Щойно завантажите — перевіримо максимально швидко."
             },
             {
               "id": "sof_edd",
@@ -512,9 +807,23 @@
               ],
               "replyStandard": "As a licensed operator, we are legally required to perform routine Source of Funds checks at certain activity levels. Please upload the requested documents (such as recent payslips with matching bank statements, or tax/income proof) via your secure Verification Portal. Everything is handled strictly confidentially by our Compliance Team.",
               "replyDeescalation": "I completely understand that sharing financial documents feels personal, and I truly appreciate your patience. Please rest assured this is a standard legal requirement across all licensed casinos — never an accusation — and your documents are kept strictly confidential by our Compliance Team. Once uploaded, they will review your case as quickly as possible.",
-              "escalationTicket": "Department: KYC & Verification\nIssue Type: Source of Funds (SoF / EDD) Review\nSummary: Player submitted Source of Funds documentation and inquired about status.\nChecks Completed: Verified documents uploaded in Verification Portal; maintained reassuring, compliant tone.\nRequested Action: Review SoF submission and update player via email."
+              "escalationTicket": "Department: KYC & Verification\nIssue Type: Source of Funds (SoF / EDD) Review\nSummary: Player submitted Source of Funds documentation and inquired about status.\nChecks Completed: Verified documents uploaded in Verification Portal; maintained reassuring, compliant tone.\nRequested Action: Review SoF submission and update player via email.",
+              "labelUk": "Запитано Source of Funds (SoF) / Поглиблена перевірка (EDD)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "2–5 робочих днів",
+                "escalation": "Так (KYC / Compliance)"
+              },
+              "checksUk": [
+                "Уточни в адмінці точні документи SoF (довідки про зарплату за 3 міс. + виписка, податкова декларація, договір продажу тощо).",
+                "Заспокой гравця: це конфіденційна законна вимога AML, а НЕ звинувачення.",
+                "Ніколи не обіцяй миттєвого схвалення і не підказуй, як обійти перевірку."
+              ],
+              "replyStandardUk": "Як ліцензований оператор, ми за законом зобов'язані проводити планову перевірку джерела походження коштів (Source of Funds) на певних рівнях активності. Будь ласка, завантажте запитані документи (наприклад, розрахункові листки з випискою банку або декларацію про доходи) через захищений Портал верифікації. Усі дані обробляються суворо конфіденційно.",
+              "replyDeescalationUk": "Чудово розумію, що надавати фінансові документи незручно, і щиро ціную ваше розуміння. Запевняю вас — це стандартна вимога законодавства для всіх ліцензованих казино, а не звинувачення. Ваші документи зберігаються в суворій конфіденційності, і відділ комплаєнсу розгляне їх якнайшвидше."
             }
-          ]
+          ],
+          "labelUk": "Стандартний KYC, Відхилення та Source of Funds"
         },
         {
           "id": "risk_geo_dupe",
@@ -537,7 +846,20 @@
               ],
               "replyStandard": "Your account is currently undergoing a standard security and compliance review in accordance with our Terms & Conditions and regulatory obligations. No action is needed from you right now unless our team contacts you by email, and we will notify you as soon as the review is finalized.",
               "replyDeescalation": "I completely understand how frustrating it is to have your account temporarily paused, and I am truly sorry for the wait. While I cannot access the internal details of our Compliance Team's review, I can confirm it is being handled in line with standard regulatory procedures, and you will receive an email update the moment it is completed.",
-              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: Risk / Compliance Hold Status Inquiry\nSummary: Player contacted support regarding ongoing account review.\nChecks Completed: Maintained strict non-disclosure; made zero promises regarding outcome or timeline.\nRequested Action: Review queue status and notify player via email if update/documents are needed."
+              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: Risk / Compliance Hold Status Inquiry\nSummary: Player contacted support regarding ongoing account review.\nChecks Completed: Maintained strict non-disclosure; made zero promises regarding outcome or timeline.\nRequested Action: Review queue status and notify player via email if update/documents are needed.",
+              "labelUk": "Акаунт на перевірці безпеки / Ризик-холд (НЕ розкривати причини!)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "За чергою Compliance",
+                "escalation": "Так (Risk & Compliance)"
+              },
+              "checksUk": [
+                "СУВОРА КОНФІДЕНЦІЙНІСТЬ: НІКОЛИ не згадуй ризик-прапорці, пов'язані акаунти, фрод-алерти чи тригери бонус-аб'юзу.",
+                "Підтвердь, що акаунт проходить стандартну перевірку безпеки та відповідності згідно з T&Cs.",
+                "Повідом, що команда надішле оновлення на email одразу після завершення."
+              ],
+              "replyStandardUk": "Ваш акаунт наразі проходить стандартну перевірку безпеки та відповідності згідно з нашими Правилами та умовами й ліцензійними вимогами. Зараз від вас не потрібно жодних дій, якщо команда не надішле додатковий запит — ви отримаєте лист на email, щойно перевірку буде завершено.",
+              "replyDeescalationUk": "Цілком розумію, як неприємно, коли акаунт тимчасово на паузі, і перепрошую за очікування. Хоча в мене немає доступу до внутрішніх деталей перевірки відділу комплаєнсу, можу підтвердити, що вона проходить за стандартною процедурою, і ви отримаєте сповіщення на email одразу після завершення."
             },
             {
               "id": "restricted_geo_vpn",
@@ -556,7 +878,20 @@
               ],
               "replyStandard": "Our system detected access from a restricted jurisdiction or an active VPN/Proxy connection. If you are located in an eligible country, please disable your VPN/Proxy, clear your browser cookies, and log back in. Due to licensing regulations, we are unable to offer services in restricted territories.",
               "replyDeescalation": "I am sorry for the inconvenience! Because of strict gaming licensing laws, we cannot allow access while a VPN is active or from restricted regions. If you simply had a VPN running by mistake while in an eligible country, turning it off and refreshing should get you right back in.",
-              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: Restricted Jurisdiction Balance Resolution\nSummary: Player accessing from restricted territory has remaining balance / requests guidance.\nChecks Completed: Checked IP/country logs and explained licensing restriction calmly.\nRequested Action: Review account and advise permitted balance return procedure."
+              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: Restricted Jurisdiction Balance Resolution\nSummary: Player accessing from restricted territory has remaining balance / requests guidance.\nChecks Completed: Checked IP/country logs and explained licensing restriction calmly.\nRequested Action: Review account and advise permitted balance return procedure.",
+              "labelUk": "Обмежена країна (Restricted GEO) або виявлено VPN",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Одразу (вимкнути VPN)",
+                "escalation": "Risk якщо є баланс у забороненій країні"
+              },
+              "checksUk": [
+                "Перевір країну через інструмент GEO Checker та подивись IP / VPN прапорці в адмінці.",
+                "Якщо дозволена країна + випадковий VPN: попроси вимкнути VPN/Proxy, очистити cookies і перезайти.",
+                "Якщо гравець фізично в обмеженій країні: спокійно поясни ліцензійні обмеження; ескалюй якщо треба вирішити питання з балансом."
+              ],
+              "replyStandardUk": "Наша система зафіксувала вхід із обмеженої юрисдикції або активне VPN/Proxy-з'єднання. Якщо ви перебуваєте в дозволеній країні, будь ласка, вимкніть VPN/Proxy, очистіть cookies браузера й увійдіть повторно. Через ліцензійні обмеження ми не можемо надавати послуги в заборонених регіонах.",
+              "replyDeescalationUk": "Перепрошую за незручності! Через суворі вимоги ігрової ліцензії доступ із увімкненим VPN або з обмежених територій блокується автоматично. Якщо VPN був запущений випадково в дозволеній країні, достатньо вимкнути його й оновити сторінку."
             },
             {
               "id": "duplicate_account",
@@ -575,11 +910,26 @@
               ],
               "replyStandard": "Per our Terms & Conditions, only one account is permitted per person, household, device, and payment method. I can see a duplicate account restriction on your profile — I am escalating this to our Compliance Team so they can review the accounts and confirm next steps via email.",
               "replyDeescalation": "I understand this may have happened accidentally (for example, forgetting an older login or sharing a household network). Because our Terms strictly allow one account per person/household, our Compliance Team needs to review and handle the duplicate safely. I have flagged your case for them and they will email you as soon as it is sorted.",
-              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: Duplicate Account Review\nSummary: Player contacted support regarding duplicate account lock.\nChecks Completed: Verified linked account flag without disclosing third-party PII.\nRequested Action: Review duplicate accounts and advise which account remains active/closed."
+              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: Duplicate Account Review\nSummary: Player contacted support regarding duplicate account lock.\nChecks Completed: Verified linked account flag without disclosing third-party PII.\nRequested Action: Review duplicate accounts and advise which account remains active/closed.",
+              "labelUk": "Виявлено дублікат / мультиакаунт",
+              "factsUk": {
+                "fee": "—",
+                "sla": "Перевірка комплаєнсу",
+                "escalation": "Так (Risk & Compliance)"
+              },
+              "checksUk": [
+                "Перевір пов'язані акаунти в адмінці (НІКОЛИ не розкривай email чи дані іншої людини — GDPR!).",
+                "Нагадай правило: строго 1 акаунт на особу / домогосподарство / IP / пристрій.",
+                "Ескалюй у Risk & Compliance для коректного закриття дубліката."
+              ],
+              "replyStandardUk": "Згідно з нашими Правилами та умовами дозволено мати лише один акаунт на особу, домогосподарство, пристрій та платіжний метод. Я бачу обмеження через дублікат профілю — передаю звернення до відділу комплаєнсу, щоб вони перевірили ситуацію й повідомили подальші кроки на email.",
+              "replyDeescalationUk": "Розумію, що це могло статися випадково (наприклад, забутий старий акаунт або спільна домашня мережа). Оскільки правила суворо дозволяють лише один профіль, команда комплаєнсу має безпечно врегулювати дублікат. Я вже передав(ла) ваш кейс, і вам напишуть на пошту, щойно все буде перевірено."
             }
-          ]
+          ],
+          "labelUk": "Перевірки безпеки, GEO / VPN та Дублікати"
         }
-      ]
+      ],
+      "labelUk": "KYC, Верифікація та Ризики"
     },
     {
       "id": "bonuses_vip",
@@ -607,7 +957,20 @@
               ],
               "replyStandard": "I have checked your recent deposit of {AMOUNT} {CURRENCY}. Deposit bonuses require opting in or entering the promo code before depositing, meeting the minimum deposit amount, and using an eligible payment method (certain e-wallets like Skrill or Neteller may be excluded per promo terms). Let me confirm the exact eligibility details for your deposit right now.",
               "replyDeescalation": "I completely understand how disappointing it is when a Welcome or Deposit Bonus doesn't appear! I checked your deposit right away — if you haven't started playing your balance yet and used an eligible method, I will check whether we can apply it for you before you spin. If an excluded method or already-played funds prevent it, I will clearly show you what upcoming promotions you can still enjoy.",
-              "escalationTicket": "Department: VIP & Responsible Gaming\nIssue Type: Eligible Deposit Bonus Missing (Unplayed Balance)\nSummary: Player met min deposit and eligible method but bonus failed to trigger; no bets placed yet.\nChecks Completed: Verified deposit ID, eligible payment method, min amount met, zero wager placed.\nRequested Action: Review promo eligibility and credit bonus if applicable."
+              "escalationTicket": "Department: VIP & Responsible Gaming\nIssue Type: Eligible Deposit Bonus Missing (Unplayed Balance)\nSummary: Player met min deposit and eligible method but bonus failed to trigger; no bets placed yet.\nChecks Completed: Verified deposit ID, eligible payment method, min amount met, zero wager placed.\nRequested Action: Review promo eligibility and credit bonus if applicable.",
+              "labelUk": "Не нарахувався Вітальний / Депозитний бонус",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Миттєва перевірка",
+                "escalation": "Лише якщо умови виконано і ставки не зроблено"
+              },
+              "checksUk": [
+                "Перевір метод депозиту (Skrill / Neteller / Paysafecard часто виключені з Вітальних бонусів!).",
+                "Звір мінімальний депозит, активацію opt-in / промокод, країну та чи встиг гравець зробити ставки.",
+                "Якщо баланс ще НЕ відігравався й метод підходить -> перевір можливість ручного нарахування перед грою."
+              ],
+              "replyStandardUk": "Я перевірив(ла) ваш останній депозит {AMOUNT} {CURRENCY}. Для отримання депозитного бонусу потрібно активувати пропозицію або ввести промокод до поповнення, внести не менше мінімальної суми та скористатися дозволеним платіжним методом (окремі гаманці, як-от Skrill чи Neteller, можуть бути виключені правилами акції). Зараз перевірю точні деталі для вашого депозиту.",
+              "replyDeescalationUk": "Цілком розумію розчарування, коли очікуваний бонус не з'явився! Я одразу перевірив(ла) ваш депозит: якщо ви ще не робили ставок і метод відповідає умовам акції, я перевірю можливість нарахувати бонус вручну. Якщо ж спрацювало виключення методу або кошти вже в грі — я чітко покажу, які наступні акції доступні для вас."
             },
             {
               "id": "wagering_max_bet",
@@ -626,7 +989,20 @@
               ],
               "replyStandard": "While a bonus is active, the required wagering must be completed before bonus funds convert to withdrawable cash. Please note that most slots contribute 100%, whereas table and live casino games contribute 0%–10% (and a strict Max Bet per spin applies during active wagering per our Bonus Terms).",
               "replyDeescalation": "I completely understand how confusing bonus wagering and game contribution rules can be! Looking at your bonus progress, table/live games or excluded slots count at a lower rate than standard slots, which is why the bar moved more slowly (and the Max Bet limit is strictly enforced by our Bonus Terms). I am happy to walk you through your exact remaining wagering anytime.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Прогрес вейджера, внесок ігор або правило Max Bet",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Автоматичний підрахунок",
+                "escalation": "Ні (L1)"
+              },
+              "checksUk": [
+                "Перевір прогрес вейджера в адмінці (скористайся Калькулятором Rollover).",
+                "Перевір внесок ігор: Слоти 100%, Настільні/Live-ігри 0%–10%, виключені high-RTP слоти.",
+                "Перевір правило Max Bet (зазвичай €5/$5 за спін, включно з Bonus Buy), якщо виграш було анульовано."
+              ],
+              "replyStandardUk": "Поки бонус активний, його потрібно відіграти встановлену кількість разів перед переведенням на реальний баланс. Зверніть увагу, що більшість слотів зараховуються на 100%, тоді як настільні та Live-ігри — на 0%–10% (також під час активного вейджера діє суворе обмеження максимальної ставки за спін згідно з Бонусними правилами).",
+              "replyDeescalationUk": "Чудово розумію, що правила вейджера й внеску різних ігор бувають заплутаними! За історією бонусу видно, що окремі ігри (настільні/Live або виключені слоти) дають менший відсоток у прогрес відіграшу, а ліміт максимальної ставки суворо контролюється системою. Із радістю підкажу точний залишок вейджера у будь-який момент."
             },
             {
               "id": "max_cashout_cap",
@@ -645,9 +1021,23 @@
               ],
               "replyStandard": "Congratulations on completing your bonus wagering! As stated in the promotion's Bonus Terms, this offer included a maximum cashout/conversion cap. Once wagering was completed, the system automatically credited the maximum eligible amount to your real-money balance and removed the excess bonus funds.",
               "replyDeescalation": "I completely understand how disappointing it feels to see your balance adjust after a great run, and I am truly sorry for the surprise! Because that specific promotion carried a published maximum conversion cap in its Bonus Terms, the system automatically applies the cap upon wagering completion so every player is treated equally under the same rules.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Ліміт Max Cashout зменшив виграш після відіграшу бонусу",
+              "factsUk": {
+                "fee": "—",
+                "sla": "Автоматичний ліміт системи",
+                "escalation": "Ні (L1)"
+              },
+              "checksUk": [
+                "Перевір точні умови акції: ліміт Max Cashout / Max Conversion (напр. 5x–10x бонусу або €100 макс.).",
+                "Звір конвертацію в адмінці (перевір математику через Калькулятор Max Cashout).",
+                "Тримай позицію ввічливо й твердо — системні ліміти не знімаються вручну."
+              ],
+              "replyStandardUk": "Вітаю із завершенням відіграшу бонусу! Як зазначено в умовах цієї акції, пропозиція мала обмеження максимальної суми конвертації (Max Cashout). Після виконання вейджера система автоматично перевела максимально допустиму суму на ваш реальний баланс і списала надлишок бонусних коштів.",
+              "replyDeescalationUk": "Цілком розумію, як прикро бачити коригування суми після вдалої сесії, і щиро перепрошую за несподіванку! Оскільки для цієї конкретної акції в опублікованих правилах був встановлений максимальний ліміт виплати, система застосовує його автоматично після відіграшу, щоб правила були однаковими для всіх гравців."
             }
-          ]
+          ],
+          "labelUk": "Депозитні бонуси, Вейджер та Ліміти виплати"
         },
         {
           "id": "fs_vip_goodwill",
@@ -670,7 +1060,20 @@
               ],
               "replyStandard": "I checked your Free Spins! Please open the exact eligible slot game directly from your 'My Bonuses / Rewards' tab (and clear your cache if the spins don't pop up right away). Please also keep in mind that Free Spins must be activated and used within their expiry window, as expired or canceled spins cannot be reissued.",
               "replyDeescalation": "I know how frustrating it is when Free Spins don't show up where you expect them! Let's make sure you're opening the exact promotional slot from the Rewards menu after a quick refresh. If the batch timer already expired, I am truly sorry — our system automatically closes expired batches and we cannot manually restore them, though I can check what upcoming offers are active for you.",
-              "escalationTicket": "Department: Game Providers & Technical L2\nIssue Type: Active Free Spins Not Loading in Eligible Slot\nSummary: Active/unexpired Free Spins do not appear inside eligible slot after cache refresh.\nChecks Completed: Verified campaign Active in Admin, confirmed correct game title & currency.\nRequested Action: Check provider Free Spins wallet sync."
+              "escalationTicket": "Department: Game Providers & Technical L2\nIssue Type: Active Free Spins Not Loading in Eligible Slot\nSummary: Active/unexpired Free Spins do not appear inside eligible slot after cache refresh.\nChecks Completed: Verified campaign Active in Admin, confirmed correct game title & currency.\nRequested Action: Check provider Free Spins wallet sync.",
+              "labelUk": "Фріспіни не відображаються, інший слот або прострочені",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Миттєва перевірка",
+                "escalation": "Tech L2 лише якщо активні й зависли"
+              },
+              "checksUk": [
+                "Перевір статус Free Spins в адмінці: Active (не активовані), Played, Canceled або Expired.",
+                "Перевір точну назву слоту та термін дії щоденної партії (часто 24 години на пакет).",
+                "Пам'ятай: скасовані або прострочені фріспіни на L1 не відновлюються."
+              ],
+              "replyStandardUk": "Я перевірив(ла) ваші фріспіни! Будь ласка, відкрийте саме акційний слот напряму з розділу «Мої бонуси / Нагороди» (за потреби оновіть кеш браузера). Також нагадую, що фріспіни потрібно активувати й використати до завершення таймера — прострочені або скасовані обертання не підлягають повторному нарахуванню.",
+              "replyDeescalationUk": "Розумію, як неприємно, коли фріспіни не з'являються там, де очікуєш! Давайте перевіримо, чи відкрито точну гру з меню «Нагороди» після оновлення сторінки. Якщо ж таймер пакету вже сплив, щиро перепрошую — система автоматично закриває прострочені фріспіни й ми не можемо відновити їх вручну, проте я можу підказати актуальні пропозиції."
             },
             {
               "id": "cashback_vip_request",
@@ -689,7 +1092,20 @@
               ],
               "replyStandard": "Cashback is automatically calculated on net real-money losses over the promotional period (excluding bonus play) and credited on schedule. Dedicated VIP Managers are assigned automatically once an account reaches the required VIP tier or receives an official VIP Team invitation.",
               "replyDeescalation": "Thank you for being a loyal player with us! I checked your Loyalty progress and cashback history — cashback is calculated strictly on net real-money play per the promo schedule, and dedicated VIP Hosts unlock automatically at our VIP tier thresholds. I am happy to check your current tier progress for you anytime!",
-              "escalationTicket": "Department: VIP & Responsible Gaming\nIssue Type: Eligible VIP Player Requesting Host Contact\nSummary: Player meets VIP tier eligibility and requested VIP Manager follow-up.\nChecks Completed: Verified VIP tier and recent account activity in Admin.\nRequested Action: Assign/notify VIP Host to reach out."
+              "escalationTicket": "Department: VIP & Responsible Gaming\nIssue Type: Eligible VIP Player Requesting Host Contact\nSummary: Player meets VIP tier eligibility and requested VIP Manager follow-up.\nChecks Completed: Verified VIP tier and recent account activity in Admin.\nRequested Action: Assign/notify VIP Host to reach out.",
+              "labelUk": "Розрахунок кешбеку або запит на VIP-менеджера",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "За розкладом програми",
+                "escalation": "VIP Team лише якщо ранг підходить"
+              },
+              "checksUk": [
+                "Перевір рівень лояльності та формулу кешбеку (чистий програш реальними коштами: Ставки - Виграші - Бонуси).",
+                "Звір мінімальний VIP-рівень для персонального менеджера — L1 не призначає VIP-хоста вручну.",
+                "Ескалюй у VIP Team ЛИШЕ якщо гравець уже досяг потрібного рівня."
+              ],
+              "replyStandardUk": "Кешбек розраховується автоматично від чистого програшу реальними коштами за розрахунковий період (бонусна гра не враховується) і нараховується за графіком. Персональний VIP-менеджер закріплюється автоматично після досягнення відповідного VIP-рівня або за офіційним запрошенням VIP-команди.",
+              "replyDeescalationUk": "Дякую за вашу лояльність до нашого казино! Я перевірив(ла) ваш прогрес і історію кешбеку: кешбек рахується виключно за грою на реальні кошти, а персональний VIP-менеджер відкривається автоматично на відповідному VIP-рівні. Із радістю підкажу, скільки залишилося до наступного рівня!"
             },
             {
               "id": "no_goodwill_bonus",
@@ -708,11 +1124,26 @@
               ],
               "replyStandard": "I completely understand how frustrating an unlucky session feels. However, our support team is unable to issue manual bonuses, free spins, or loss compensations, as all rewards are distributed automatically according to our published promotional schedule. You can always check your Promotions tab for any currently available offers.",
               "replyDeescalation": "I am genuinely sorry you have had such a rough run — I know how disheartening losing streaks feel. While I wish I could make an exception, our system and support guidelines strictly do not allow manual bonuses or compensations. If gaming is ever starting to feel stressful rather than fun, please remember you can also use our deposit limits or Cooling-Off tools anytime in Account Settings.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Гравець вимагає ручний бонус / компенсацію програшу",
+              "factsUk": {
+                "fee": "—",
+                "sla": "Тверде правило L1",
+                "escalation": "Ні (L1) — RG якщо є стрес"
+              },
+              "checksUk": [
+                "Тримай позицію ввічливо й твердо: L1 НІКОЛИ не видає ручних фріспінів чи компенсацій програшу.",
+                "ПЕРЕВІР ЕМОЦІЙНИЙ СТАН: якщо гравець говорить про залежність, стрес або фінансові проблеми -> ПРИПИНИ згадувати акції й одразу запропонуй інструменти Відповідальної гри!",
+                "Інакше прояви емпатію та вкажи на автоматичні акції в розділі Промо."
+              ],
+              "replyStandardUk": "Цілком розумію, наскільки неприємною буває невдала ігрова сесія. Проте служба підтримки не має технічної можливості видавати ручні бонуси, фріспіни чи компенсації — усі нагороди розподіляються автоматично за опублікованим графіком акцій. Актуальні пропозиції ви завжди можете переглянути в розділі «Промоакції».",
+              "replyDeescalationUk": "Мені щиро шкода, що у вас видалася така невдала серія — розумію, як це псує настрій. Хоча я хотів(ла) би піти назустріч, наші правила суворо забороняють ручні бонуси чи компенсації. Якщо гра починає викликати стрес замість задоволення, нагадую, що в Налаштуваннях акаунту ви завжди можете встановити ліміти або взяти коротку паузу."
             }
-          ]
+          ],
+          "labelUk": "Фріспіни, VIP та Запити на ручні бонуси"
         }
-      ]
+      ],
+      "labelUk": "Бонуси, Фріспіни та VIP"
     },
     {
       "id": "games_sports",
@@ -740,7 +1171,20 @@
               ],
               "replyStandard": "Please do not worry — slot results are recorded immediately on the certified game provider's server, so a disconnection never causes a valid win to be lost. Please close the game completely, wait 2–5 minutes, and reopen the exact same slot to resume your round. If it still remains stuck, let me know and I will escalate it to our Technical Team with the Round ID.",
               "replyDeescalation": "I completely understand how stressful it is to disconnect right in the middle of a bonus round! Rest assured, the round outcome is safely saved on the provider's server. Try closing the game for 2–5 minutes and reopening the exact same slot — and if it doesn't resume automatically, I will escalate the Round ID directly to the game provider for you.",
-              "escalationTicket": "Department: Game Providers & Technical L2\nIssue Type: Stuck Slot Round / Disconnection\nSummary: Slot round remains Open/Stuck >15 min after player cleared cache and reopened game.\nChecks Completed: Verified Round ID, Game Name, Provider, Bet Amount, UTC Timestamp in Admin.\nRequested Action: Contact provider to force-settle or restore unfinished round."
+              "escalationTicket": "Department: Game Providers & Technical L2\nIssue Type: Stuck Slot Round / Disconnection\nSummary: Slot round remains Open/Stuck >15 min after player cleared cache and reopened game.\nChecks Completed: Verified Round ID, Game Name, Provider, Bet Amount, UTC Timestamp in Admin.\nRequested Action: Contact provider to force-settle or restore unfinished round.",
+              "labelUk": "Завис раунд у слоті / розрив зв'язку під час бонуски",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "2–5 хв автопродовження / 24–72 год L2",
+                "escalation": "Якщо завис >15 хв"
+              },
+              "checksUk": [
+                "Перевір історію раундів в адмінці (Settled чи Open/Unfinished, Round ID, Ставка, Виграш).",
+                "Заспокой гравця: результат фіксується на сервері провайдера миттєво — розрив інтернету не стирає виграш.",
+                "Якщо Open: попроси закрити гру, зачекати 2–5 хв, очистити кеш і відкрити той самий слот. Якщо >15 хв -> ескалація."
+              ],
+              "replyStandardUk": "Не хвилюйтеся — результати слотів миттєво фіксуються на сертифікованому сервері провайдера, тому обрив зв'язку ніколи не призводить до втрати виграшу. Будь ласка, повністю закрийте гру, зачекайте 2–5 хвилин і відкрийте той самий слот, щоб раунд автоматично продовжився. Якщо він залишиться завислим, напишіть мені — я передам Round ID техкоманді.",
+              "replyDeescalationUk": "Чудово розумію, як тривожно, коли гра вилітає посеред бонусного раунду! Запевняю вас: результат надійно збережено на сервері провайдера. Спробуйте повністю закрити слот на 2–5 хвилин і зайти знову — а якщо раунд не відновиться автоматично, я одразу ескалюю Round ID до провайдера гри."
             },
             {
               "id": "live_casino_issue",
@@ -759,7 +1203,20 @@
               ],
               "replyStandard": "I am sorry for the disruption at the Live Casino table! If you disconnected after a bet was accepted, the round plays out automatically per official table rules and any winnings credit directly to your balance. If you believe there was a dealer or table error, I will escalate the Table Name, Round ID, and timestamp to the live studio for an official video review (typically 24–72 hours).",
               "replyDeescalation": "I completely understand how frustrating it is when something goes wrong during a live hand or spin! I have checked the round log and will gladly submit the Table Name, Round ID, and exact UTC timestamp to the live studio pit boss for a full video review so it is resolved fairly.",
-              "escalationTicket": "Department: Game Providers & Technical L2\nIssue Type: Live Casino Dealer Error / Round Dispute\nSummary: Player reported dealer/table malfunction during Live Casino round.\nChecks Completed: Verified Table Name, Provider, Round ID, Stake, and UTC Timestamp in Admin.\nRequested Action: Request official studio video review and settlement verification."
+              "escalationTicket": "Department: Game Providers & Technical L2\nIssue Type: Live Casino Dealer Error / Round Dispute\nSummary: Player reported dealer/table malfunction during Live Casino round.\nChecks Completed: Verified Table Name, Provider, Round ID, Stake, and UTC Timestamp in Admin.\nRequested Action: Request official studio video review and settlement verification.",
+              "labelUk": "Live-казино: дисконект / помилка дилера / ставку не прийнято",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "24–72 год відеоперевірка студії",
+                "escalation": "Так (при спорі по столу/дилеру)"
+              },
+              "checksUk": [
+                "Перевір лог Live-провайдера в адмінці (Назва столу, Провайдер, Round ID, Ставка, Результат).",
+                "Якщо «Bet Rejected / No More Bets»: підтвердь, що ставка не списалася (затримка мережі після закриття ставок).",
+                "Якщо помилка дилера / збій відео: збери Назву столу, Round ID, час UTC і ескалюй на відеоперевірку студії."
+              ],
+              "replyStandardUk": "Перепрошую за збій за столом Live-казино! Якщо зв'язок обірвався вже після прийняття ставки, раунд автоматично дограється за правилами столу, а виграш зараховується на баланс. Якщо ви вважаєте, що сталася помилка дилера чи технічний збій, я передам назву столу, Round ID і час до студії для офіційного перегляду відеозапису (зазвичай 24–72 години).",
+              "replyDeescalationUk": "Цілком розумію, як прикро стикнутися зі збоєм під час живої роздачі! Я вже перевірив(ла) лог раунду й охоче передам назву столу, Round ID та точний час UTC піт-босу студії для повної відеоперевірки, щоб ситуацію вирішили максимально справедливо."
             },
             {
               "id": "games_rigged_rtp",
@@ -778,9 +1235,23 @@
               ],
               "replyStandard": "I completely understand how discouraging a cold streak can feel. Every game on our site is hosted directly on licensed third-party providers' servers and uses independently tested Random Number Generators (RNG). Neither the casino nor any agent can alter outcomes — RTP is calculated over millions of spins, so short-term variance can swing widely.",
               "replyDeescalation": "I genuinely hear your frustration — hitting a long dry spell is never fun, and it is completely understandable to feel upset. I want to reassure you that every spin is determined strictly by independently audited third-party RNG servers that we cannot control. If a tough session is taking the enjoyment out of playing, our deposit limits or a short Cooling-Off break are always there whenever you need them.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "«Ігри підкручені» / Скарга на RTP та чесність RNG",
+              "factsUk": {
+                "fee": "—",
+                "sla": "L1 Деескалація",
+                "escalation": "Ні (L1) — RG якщо є стрес"
+              },
+              "checksUk": [
+                "Спокійно поясни: ігри працюють на серверах ліцензованих провайдерів із незалежно перевіреним RNG (eCOGRA / iTech Labs / GLI).",
+                "Поясни, що RTP — це довгостроковий показник на мільйони спінів, а не гарантія в одній сесії.",
+                "Якщо гравець емоційно пригнічений програшами — м'яко запропонуй ліміти або паузу Відповідальної гри."
+              ],
+              "replyStandardUk": "Цілком розумію, як пригнічує невдала серія. Усі ігри на платформі розміщені безпосередньо на серверах ліцензованих провайдерів і працюють на базі незалежно сертифікованих генераторів випадкових чисел (RNG). Ні казино, ні підтримка не можуть впливати на результати — RTP розраховується на мільйонах обертів, тому короткострокові результати можуть суттєво відрізнятися.",
+              "replyDeescalationUk": "Я щиро розумію ваші емоції — тривала серія без виграшів справді засмучує. Хочу запевнити вас, що кожен спін визначається виключно на незалежних сертифікованих RNG-серверах провайдерів, на які ми не маємо жодного впливу. Якщо гра перестала приносити задоволення, у Налаштуваннях акаунту завжди доступні ліміти або коротка пауза."
             }
-          ]
+          ],
+          "labelUk": "Слоти, Live-казино та Чесність (RNG/RTP)"
         },
         {
           "id": "sportsbook_settlement",
@@ -803,7 +1274,20 @@
               ],
               "replyStandard": "I checked your Bet Slip! Standard Football 1X2 markets settle strictly on 90 minutes plus injury time (excluding Extra Time and Penalties unless stated), and in a Bet Builder/Accumulator, if one leg is Void while another leg Lost, the overall bet settles as Lost per standard sportsbook rules. If you believe the official match stat itself was graded incorrectly, I will gladly escalate the Bet Slip ID to our Trading Team.",
               "replyDeescalation": "I completely understand why that settlement feels frustrating — overtime and Bet Builder rules can easily catch anyone off guard! I double-checked the exact market rules on your ticket, and because standard 1X2 covers regular time only (and a lost leg in a Bet Builder settles the slip as Lost even if another leg is void), the grading followed official rules. If you have an official source showing a stat discrepancy, share it and I will ask Trading to double-check.",
-              "escalationTicket": "Department: Sportsbook Trading\nIssue Type: Suspected Incorrect Settlement\nSummary: Player disputes grading on Bet Slip ID against official match result.\nChecks Completed: Verified market wording (Reg Time vs OT), Bet Slip ID, Event, Selection, and official stats.\nRequested Action: Audit official result feed and confirm or resettle bet."
+              "escalationTicket": "Department: Sportsbook Trading\nIssue Type: Suspected Incorrect Settlement\nSummary: Player disputes grading on Bet Slip ID against official match result.\nChecks Completed: Verified market wording (Reg Time vs OT), Bet Slip ID, Event, Selection, and official stats.\nRequested Action: Audit official result feed and confirm or resettle bet.",
+              "labelUk": "Спір по розрахунку ставки (90 хв vs Овертайм / Bet Builder Void+Lost)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "За офіційним протоколом",
+                "escalation": "Trading лише при реальній помилці"
+              },
+              "checksUk": [
+                "Перевір точну назву маркету: футбол 1X2 = ТІЛЬКИ 90 хв + компенсований час (без додаткового часу/пенальті).",
+                "Правило Bet Builder / експресу: 1 Void + 1 Програш = весь купон Програш; 1 Void + решта Виграш = повернення з коеф. 1.00.",
+                "Ескалюй у Sportsbook Trading ЛИШЕ якщо офіційна статистика суперечить розрахунку."
+              ],
+              "replyStandardUk": "Я перевірив(ла) ваш купон! Стандартні футбольні ринки 1X2 розраховуються виключно за 90 хвилин плюс компенсований час (без екстра-тайму та пенальті, якщо не вказано інше), а в Bet Builder/експресі за наявності одного Void і одного програного результату весь купон розраховується як програшний. Якщо ж ви вважаєте, що сама офіційна статистика матчу врахована хибно, я передам ID купона трейдерам.",
+              "replyDeescalationUk": "Чудово розумію, чому такий розрахунок викликав питання — правила овертайму та Bet Builder справді часто плутають! Я перевірив(ла) умови вашого ринку: стандартний 1X2 діє лише на основний час, а програна подія в Bet Builder закриває весь купон навіть при поверненні іншої. Якщо є офіційне джерело з іншою статистикою — поділіться, і я передам трейдерам на повторну перевірку."
             },
             {
               "id": "sports_postponed_tennis",
@@ -822,7 +1306,20 @@
               ],
               "replyStandard": "For postponed or abandoned events, bets typically stand if the match is rescheduled to start within 48 hours; otherwise, selections are voided and stakes refunded. In Tennis, a Walkover (before play begins) is always Void, while after a Retirement, Totals/Handicaps settle only if already unconditionally determined — otherwise they are voided.",
               "replyDeescalation": "I know waiting on a postponed match or dealing with a sudden tennis retirement is frustrating! Under our Sportsbook Rules, postponed matches wait up to 48 hours before voiding (and tennis retirements void any undecided markets while settling markets already mathematically decided). As soon as the official feed confirms the status, your slip will settle automatically.",
-              "escalationTicket": "Department: Sportsbook Trading\nIssue Type: Overdue Postponed / Retired Event Settlement\nSummary: Match postponed >48h or tennis retirement remains unsettled.\nChecks Completed: Verified Bet Slip ID, official event postponement/retirement status.\nRequested Action: Review and settle/void ticket accordingly."
+              "escalationTicket": "Department: Sportsbook Trading\nIssue Type: Overdue Postponed / Retired Event Settlement\nSummary: Match postponed >48h or tennis retirement remains unsettled.\nChecks Completed: Verified Bet Slip ID, official event postponement/retirement status.\nRequested Action: Review and settle/void ticket accordingly.",
+              "labelUk": "Перенесений матч (Правило 48 год) або Відмова в тенісі",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Очікування до 48 год",
+                "escalation": "Trading лише при затримці розрахунку"
+              },
+              "checksUk": [
+                "Перенесені/перервані матчі: ставки залишаються в силі, якщо старт протягом 48 год; інакше — повернення (Void).",
+                "Теніс Walkover (0 розіграних очок) = завжди Void.",
+                "Теніс Retirement (зняття під час матчу): тотали/фори розраховуються лише якщо результат уже математично визначений (напр. ТБ 8.5 за рахунку 4–4), інакше Void."
+              ],
+              "replyStandardUk": "Для перенесених або перерваних матчів ставки зазвичай залишаються в силі, якщо гра стартує протягом 48 годин; інакше подія анулюється (Void) і ставка повертається. У тенісі Walkover (до початку гри) завжди розраховується поверненням, а при знятті під час матчу тотали й фори закриваються лише якщо результат уже був безумовно визначений — решта повертається.",
+              "replyDeescalationUk": "Розумію, як неприємно чекати через перенос матчу чи раптову відмову тенісиста! За правилами спортбуку перенесені матчі чекають до 48 годин перед поверненням ставки, а при знятті в тенісі всі невизначені ринки автоматично повертаються. Щойно офіційний фід підтвердить статус, купон розрахується автоматично."
             },
             {
               "id": "sports_cashout_freebet",
@@ -841,11 +1338,26 @@
               ],
               "replyStandard": "Cash Out is a real-time optional feature and is never guaranteed — it automatically suspends whenever odds shift rapidly or a live market pauses (such as during VAR checks, goals, or red cards). For Free Bets, please note that winning tickets pay out net winnings only (Stake x (Odds - 1)), as the Free Bet stake itself is not returned.",
               "replyDeescalation": "I completely understand how frustrating it is when Cash Out disappears at a tense moment — or when a Free Bet payout looks smaller than expected! Cash Out depends on live market feeds and pauses automatically during key match events, while Free Bets pay net profit only (excluding the promotional stake). Let me know if you'd like me to break down the exact numbers on your slip.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Недоступний Cash Out або не повернули суму Free Bet",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Автоматична функція",
+                "escalation": "Ні (L1)"
+              },
+              "checksUk": [
+                "Cash Out — додаткова функція в реальному часі, яка не гарантується (зупиняється під час голів, VAR, вилучень).",
+                "Free Bet виплачує ЛИШЕ чистий виграш: Сума × (Коефіцієнт − 1), сама сума фрібету не повертається.",
+                "Спокійно покажи точний розрахунок за даними купона."
+              ],
+              "replyStandardUk": "Cash Out — це додаткова функція в реальному часі, яка не є гарантованою й автоматично призупиняється під час різкої зміни коефіцієнтів або ключових моментів матчу (VAR, гол, червона картка). Щодо Free Bet: виграшний купон виплачує лише чистий прибуток — Сума × (Коефіцієнт − 1), сама сума фрібету не додається до виплати.",
+              "replyDeescalationUk": "Цілком розумію, як прикро, коли Cash Out зникає в напружений момент або виплата з Free Bet виглядає меншою за очікувану! Cash Out залежить від живого фіду ринку й автоматично блокується під час важливих подій у матчі, а фрібети за умовами завжди приносять чистий виграш без номіналу самої безкоштовної ставки. Якщо потрібно, я розпишу точну математику по вашому купону."
             }
-          ]
+          ],
+          "labelUk": "Розрахунок ставок у Спортбуці та Опції"
         }
-      ]
+      ],
+      "labelUk": "Слоти, Live-казино та Спортбук"
     },
     {
       "id": "rg_complaints",
@@ -873,7 +1385,20 @@
               ],
               "replyStandard": "Your well-being always comes first. You can set daily, weekly, or monthly deposit, loss, and session limits — or activate a temporary Cooling-Off break (24 hours up to 6 weeks) — directly in Account Settings -> Responsible Gaming. Decreases take effect immediately, and I can also help apply a break for you right now if you prefer.",
               "replyDeescalation": "Thank you for reaching out — taking control of your limits is always a smart step, and I am here to support you. You can activate a deposit/loss limit or a Cooling-Off break immediately in Account Settings, or tell me the exact duration you want and I will arrange it right away with zero hassle.",
-              "escalationTicket": "Department: VIP & Responsible Gaming\nPriority: High\nIssue Type: Responsible Gaming Limit / Cooling-Off Request\nSummary: Player requested manual application of RG limit or Cooling-Off break.\nChecks Completed: Stopped all promotional messaging; documented exact limit/duration requested.\nRequested Action: Apply RG restriction immediately and confirm via email."
+              "escalationTicket": "Department: VIP & Responsible Gaming\nPriority: High\nIssue Type: Responsible Gaming Limit / Cooling-Off Request\nSummary: Player requested manual application of RG limit or Cooling-Off break.\nChecks Completed: Stopped all promotional messaging; documented exact limit/duration requested.\nRequested Action: Apply RG restriction immediately and confirm via email.",
+              "labelUk": "Ліміти депозитів/програшів та Пауза (Cooling-Off)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Зниження / пауза одразу",
+                "escalation": "RG Team якщо L1 не може застосувати"
+              },
+              "checksUk": [
+                "НУЛЬ спроб утримати гравця або згадок про бонуси/акції.",
+                "Скеруй у Налаштування акаунту → Відповідальна гра (денні/тижневі/місячні ліміти або пауза 24 год – 6 тижнів).",
+                "Нагадай: зниження діє миттєво, підвищення — лише після обов'язкового періоду очікування."
+              ],
+              "replyStandardUk": "Ваше благополуччя завжди на першому місці. Ви можете встановити денні, тижневі чи місячні ліміти депозитів, програшів і тривалості сесії — або активувати тимчасову паузу Cooling-Off (від 24 годин до 6 тижнів) — у Налаштуваннях акаунту → Відповідальна гра. Зниження лімітів діє миттєво, і я також можу допомогти оформити паузу просто зараз.",
+              "replyDeescalationUk": "Дякую, що написали — контроль над власними лімітами є завжди правильним кроком, і я повністю вас підтримую. Ви можете увімкнути ліміт або паузу Cooling-Off миттєво в Налаштуваннях акаунту, або просто назвіть бажаний термін — і я оформлю все без жодних зайвих питань."
             },
             {
               "id": "permanent_self_exclusion",
@@ -892,9 +1417,23 @@
               ],
               "replyStandard": "Thank you for letting us know — your well-being is our absolute top priority. I am processing your self-exclusion request immediately and suppressing all promotional communications. Please note that self-exclusion is irreversible once applied. Free, confidential support is also available 24/7 at Gambling Therapy (gamblingtherapy.org) and GamCare.",
               "replyDeescalation": "I truly appreciate you being open with us, and I want to support you right away. We are applying your self-exclusion immediately and stopping all marketing emails — you will not be pressured or contacted with promotions. Please know that free, judgment-free support is available anytime at gamblingtherapy.org, BeGambleAware, or GamCare.",
-              "escalationTicket": "Department: VIP & Responsible Gaming\nPriority: URGENT\nIssue Type: IMMEDIATE SELF-EXCLUSION / GAMBLING HARM\nSummary: Player requested self-exclusion or expressed gambling distress.\nChecks Completed: Zero retention/promos offered; provided RG support resources; attached verbatim quote.\nRequested Action: Permanently self-exclude account immediately, suppress all marketing, and handle any remaining real balance per RG policy."
+              "escalationTicket": "Department: VIP & Responsible Gaming\nPriority: URGENT\nIssue Type: IMMEDIATE SELF-EXCLUSION / GAMBLING HARM\nSummary: Player requested self-exclusion or expressed gambling distress.\nChecks Completed: Zero retention/promos offered; provided RG support resources; attached verbatim quote.\nRequested Action: Permanently self-exclude account immediately, suppress all marketing, and handle any remaining real balance per RG policy.",
+              "labelUk": "Постійне самовиключення / Ігрова залежність (КРИТИЧНО!)",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "НЕГАЙНО / URGENT",
+                "escalation": "ТЕРМІНОВО (VIP & RG)"
+              },
+              "checksUk": [
+                "КРИТИЧНИЙ КОМПЛАЄНС: активуй Самовиключення НЕГАЙНО (або URGENT ескалація, якщо на L1 немає кнопки блокування).",
+                "НІКОЛИ не питай «ви впевнені?», НІКОЛИ не пропонуй бонуси, негайно вимкни всі промо-розсилки.",
+                "Надай контакти безкоштовної конфіденційної допомоги (Gambling Therapy, GamCare, BeGambleAware)."
+              ],
+              "replyStandardUk": "Дякую, що повідомили нам — ваше благополуччя є нашим абсолютним пріоритетом. Я негайно передаю ваш запит на самовиключення в обробку та вимикаю всі рекламні розсилки. Зверніть увагу, що після активації самовиключення неможливо скасувати достроково. Також ви завжди можете отримати безкоштовну конфіденційну підтримку 24/7 на gamblingtherapy.org або GamCare.",
+              "replyDeescalationUk": "Щиро ціную вашу відвертість і хочу підтримати вас просто зараз. Ми негайно оформлюємо ваше самовиключення та зупиняємо всі промо-листи — жодного тиску чи рекламних пропозицій більше не буде. Будь ласка, пам'ятайте, що безкоштовна й доброзичлива підтримка доступна цілодобово на gamblingtherapy.org, BeGambleAware та GamCare."
             }
-          ]
+          ],
+          "labelUk": "Ліміти, Пауза (Cooling-Off) та Самовиключення"
         },
         {
           "id": "complaints_gdpr",
@@ -917,7 +1456,20 @@
               ],
               "replyStandard": "You always have the right to submit a formal complaint. Please email the full details of your case (including your username and any relevant dates/IDs) to our dedicated Complaints Team at complaints@yourdomain.com for formal review (typically 8–14 business days). If you remain dissatisfied after our final response, you also have free access to our independent ADR provider listed in our Terms & Conditions.",
               "replyDeescalation": "I completely understand your frustration and want to make sure your concerns are heard through the proper formal channel. You can submit a formal complaint directly to complaints@yourdomain.com, where a senior specialist will review everything thoroughly in writing. You also have free access to our independent ADR body listed in our Terms if you are unsatisfied with the final outcome.",
-              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: Formal Complaint / Regulator Mention\nSummary: Player expressed intent to file formal complaint / contact ADR or regulator.\nChecks Completed: Remained calm and polite; provided official Complaints Email and ADR info.\nRequested Action: Log complaint reference for Compliance awareness."
+              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: Formal Complaint / Regulator Mention\nSummary: Player expressed intent to file formal complaint / contact ADR or regulator.\nChecks Completed: Remained calm and polite; provided official Complaints Email and ADR info.\nRequested Action: Log complaint reference for Compliance awareness.",
+              "labelUk": "Офіційна скарга, запит до регулятора або ADR",
+              "factsUk": {
+                "fee": "Безкоштовно",
+                "sla": "8–14 р.д. офіційна відповідь",
+                "escalation": "Complaints Email / ADR"
+              },
+              "checksUk": [
+                "Ніколи не сперечайся, не знецінюй і не перешкоджай праву гравця подати офіційну скаргу.",
+                "Надай офіційний email відділу скарг (complaints@yourdomain.com) та стандартний SLA (8–14 робочих днів).",
+                "Повідом про право безкоштовно звернутися до незалежного ADR після фінальної внутрішньої відповіді."
+              ],
+              "replyStandardUk": "Ви завжди маєте право подати офіційну скаргу. Надішліть, будь ласка, повний опис ситуації (із логіном, датами та ID транзакцій) на нашу спеціальну пошту відділу скарг complaints@yourdomain.com — вона буде офіційно розглянута протягом 8–14 робочих днів. Якщо фінальне рішення вас не влаштує, ви також маєте безкоштовний доступ до незалежного органу вирішення спорів (ADR), вказаного в наших Правилах та умовах.",
+              "replyDeescalationUk": "Цілком розумію ваше невдоволення і хочу, щоб ваше звернення розглянули через належний офіційний канал. Ви можете надіслати офіційну скаргу на complaints@yourdomain.com, де старший спеціаліст надасть детальну письмову відповідь, а за потреби ви також можете безкоштовно звернутися до нашого незалежного ADR-провайдера згідно з Правилами та умовами."
             },
             {
               "id": "gdpr_data_request",
@@ -936,11 +1488,26 @@
               ],
               "replyStandard": "Thank you for contacting us regarding your personal data rights. To submit a Data Access (SAR) or Erasure request, please email our Data Protection team from your registered email address so we can verify your identity and respond within the statutory 30-day timeframe. Please note that as a licensed gaming operator, we are legally required to retain certain AML/financial records for the statutory retention period.",
               "replyDeescalation": "Of course — we take your privacy seriously and will gladly guide you through a GDPR data request. Please send your request from your registered email to our Data Protection team so they can safely verify your account and process it within 30 days (noting only the financial records we are legally required to keep under anti-money laundering laws).",
-              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: GDPR Data Access (SAR) / Erasure Request\nSummary: Player requested export or deletion of personal data under GDPR.\nChecks Completed: Informed player of 30-day statutory SLA and AML retention obligations.\nRequested Action: Route to DPO / Compliance for formal handling."
+              "escalationTicket": "Department: Risk, Fraud & Compliance\nIssue Type: GDPR Data Access (SAR) / Erasure Request\nSummary: Player requested export or deletion of personal data under GDPR.\nChecks Completed: Informed player of 30-day statutory SLA and AML retention obligations.\nRequested Action: Route to DPO / Compliance for formal handling.",
+              "labelUk": "Запит GDPR: експорт даних (SAR) або видалення даних",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "До 30 днів (GDPR)",
+                "escalation": "Так (Compliance / DPO)"
+              },
+              "checksUk": [
+                "Перевір особу власника акаунту перед будь-якими діями з персональними даними.",
+                "Нагадай про законне зберігання: ліцензоване казино зобов'язане зберігати AML/KYC фінансові записи 5–7 років навіть після закриття.",
+                "Скеруй запит до Data Protection Officer (DPO) / Compliance."
+              ],
+              "replyStandardUk": "Дякую за звернення щодо ваших прав на персональні дані. Щоб оформити запит на копію даних (SAR) або їх видалення, надішліть, будь ласка, лист із вашої зареєстрованої пошти нашому офіцеру із захисту даних (DPO) — ми верифікуємо запит і надамо відповідь у встановлений законом термін до 30 днів. Зверніть увагу, що як ліцензований оператор ми за законом зобов'язані зберігати окремі фінансові/AML записи протягом законодавчого терміну.",
+              "replyDeescalationUk": "Звісно — ми відповідально ставимося до вашої приватності й охоче допоможемо оформити GDPR-запит. Будь ласка, надішліть звернення з вашого зареєстрованого email на адресу команди захисту даних, щоб вони безпечно підтвердили профіль та обробили запит протягом 30 днів (за винятком лише тих фінансових записів, які вимагає зберігати AML-законодавство)."
             }
-          ]
+          ],
+          "labelUk": "Офіційні скарги, ADR та GDPR"
         }
-      ]
+      ],
+      "labelUk": "Відповідальна гра та Скарги"
     },
     {
       "id": "crypto_optional",
@@ -969,7 +1536,20 @@
               ],
               "replyStandard": "I have located your {AMOUNT} {COIN} deposit on the {NETWORK} network! It is currently awaiting the required blockchain confirmations. As soon as the network confirms the transaction, the funds will credit to your balance automatically.",
               "replyDeescalation": "I completely understand why waiting on a crypto deposit feels nerve-wracking! Good news — I can see your {AMOUNT} {COIN} safely on the {NETWORK} blockchain awaiting confirmations. Network speed is controlled by the blockchain itself, and the moment it finishes confirming, it will appear in your balance automatically.",
-              "escalationTicket": "Department: Crypto & Blockchain Recovery\nIssue Type: Confirmed Crypto Deposit Not Credited\nSummary: Deposit confirmed on blockchain to correct user address >60 min ago but not credited.\nChecks Completed: Verified TxID, Coin, Network, Amount, and Confirmed status on Explorer.\nRequested Action: Inspect crypto gateway webhook and credit deposit."
+              "escalationTicket": "Department: Crypto & Blockchain Recovery\nIssue Type: Confirmed Crypto Deposit Not Credited\nSummary: Deposit confirmed on blockchain to correct user address >60 min ago but not credited.\nChecks Completed: Verified TxID, Coin, Network, Amount, and Confirmed status on Explorer.\nRequested Action: Inspect crypto gateway webhook and credit deposit.",
+              "labelUk": "Крипто-депозит очікує підтверджень у блокчейні",
+              "factsUk": {
+                "fee": "Немає",
+                "sla": "Авто після підтверджень",
+                "escalation": "Лише якщо Confirmed >60 хв"
+              },
+              "checksUk": [
+                "Перевір TxID у блокчейн-експлорері: статус, кількість підтверджень і точну адресу отримувача.",
+                "Якщо Unconfirmed: заспокой гравця — зарахується автоматично після підтверджень мережі.",
+                "Якщо Confirmed на точну адресу >30–60 хв -> ескалація у Crypto & Blockchain Recovery."
+              ],
+              "replyStandardUk": "Я знайшов(ла) ваш депозит {AMOUNT} {COIN} у мережі {NETWORK}! Наразі транзакція очікує необхідної кількості підтверджень у блокчейні. Щойно мережа завершить підтвердження, кошти автоматично зарахуються на ваш баланс.",
+              "replyDeescalationUk": "Розумію, як хвилююче чекати на крипто-переказ! Хороша новина — я бачу ваші {AMOUNT} {COIN} у блокчейні {NETWORK}, транзакція просто чекає на підтвердження мережі. Швидкість залежить від самого блокчейну, і щойно підтвердження завершаться, сума автоматично з'явиться на балансі."
             },
             {
               "id": "crypto_wrong_net_memo",
@@ -988,7 +1568,20 @@
               ],
               "replyStandard": "I checked your transaction on the blockchain and noticed it was sent via an unsupported network or without the required Memo/Tag. I am escalating this to our Crypto Recovery Team to review whether manual recovery is technically possible. Please note that recovery is not guaranteed and may carry a processing fee if feasible.",
               "replyDeescalation": "I know how stressful a wrong-network or missing-memo mistake feels, and I want to help check every available option for you. I have gathered your transaction details and escalated them to our Crypto Recovery specialists for manual assessment. While I cannot guarantee recovery, they will review it carefully and update you via email.",
-              "escalationTicket": "Department: Crypto & Blockchain Recovery\nIssue Type: Wrong Network / Missing Memo Recovery Assessment\nSummary: Player sent crypto via unsupported network or omitted Memo/Tag.\nChecks Completed: Verified TxID on Explorer, collected Coin, Amount, Sent vs Expected Network (and sender screenshot for Memo); made zero guarantees.\nRequested Action: Assess technical recoverability and inform player."
+              "escalationTicket": "Department: Crypto & Blockchain Recovery\nIssue Type: Wrong Network / Missing Memo Recovery Assessment\nSummary: Player sent crypto via unsupported network or omitted Memo/Tag.\nChecks Completed: Verified TxID on Explorer, collected Coin, Amount, Sent vs Expected Network (and sender screenshot for Memo); made zero guarantees.\nRequested Action: Assess technical recoverability and inform player.",
+              "labelUk": "Неправильна мережа, непідтримуваний токен або забутий Memo/Tag",
+              "factsUk": {
+                "fee": "Можлива при відновленні",
+                "sla": "Ручний техогляд",
+                "escalation": "Так (Crypto Recovery)"
+              },
+              "checksUk": [
+                "НІКОЛИ не обіцяй гарантованого відновлення коштів!",
+                "Зафіксуй TxID, монету, надіслану vs очікувану мережу, суму та адресу отримувача.",
+                "Для забутого Memo/Tag (XRP/XLM/TON): запроси скріншот із гаманця/біржі відправника."
+              ],
+              "replyStandardUk": "Я перевірив(ла) транзакцію в блокчейні й бачу, що переказ було надіслано через непідтримувану мережу або без обов'язкового Memo/Tag. Я передаю запит нашій команді Crypto Recovery для перевірки технічної можливості ручного відновлення. Зверніть увагу, що відновлення не гарантується й за технічної можливості може стягуватися комісія.",
+              "replyDeescalationUk": "Чудово розумію, який стрес викликає помилка з мережею чи Memo, і хочу перевірити всі доступні варіанти для вас. Я вже зібрав(ла) дані транзакції та передав(ла) їх нашим спеціалістам із відновлення крипто-платежів. Хоча я не можу гарантувати результат, команда уважно все перевірить і напише вам на email."
             },
             {
               "id": "crypto_below_min",
@@ -1006,9 +1599,22 @@
               ],
               "replyStandard": "I checked your {COIN} deposit on {NETWORK}, and it was sent below the minimum deposit amount displayed on our deposit page. Deposits under the minimum threshold cannot be credited automatically by the payment gateway (and cannot be combined with a second transfer). Please check the displayed minimum carefully before future transfers.",
               "replyDeescalation": "I am really sorry about that — I know it is frustrating to miss the minimum threshold! Because our payment gateway automatically ignores transfers below the minimum amount, it couldn't credit automatically (and please do not send a second small transfer, as they don't merge). I will double-check our recovery policy for you right now.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Крипто-депозит нижче мінімального порогу",
+              "factsUk": {
+                "fee": "—",
+                "sla": "Не зараховується авто",
+                "escalation": "За політикою оператора"
+              },
+              "checksUk": [
+                "Звір точну суму в експлорері з мінімальним порогом депозиту для цієї монети/мережі.",
+                "Чітко поясни, що другий переказ НЕ додасться і НЕ об'єднається з першим."
+              ],
+              "replyStandardUk": "Я перевірив(ла) ваш депозит {COIN} у мережі {NETWORK} — сума переказу виявилася нижчою за мінімальний поріг, вказаний на сторінці поповнення. Депозити нижче мінімуму не зараховуються платіжним шлюзом автоматично (і не об'єднуються при відправці другої транзакції). Будь ласка, завжди звіряйте мінімальну суму перед переказом.",
+              "replyDeescalationUk": "Мені справді шкода через цю ситуацію — розумію, як прикро не дотягнути до мінімальної суми! Платіжний шлюз автоматично не обробляє перекази нижче порогу (і, будь ласка, не надсилайте другий дрібний переказ, адже вони не сумуються). Я зараз уточню нашу внутрішню політику щодо таких випадків."
             }
-          ]
+          ],
+          "labelUk": "Крипто-депозити (TxID, Мережа та Memo)"
         },
         {
           "id": "crypto_withdrawals",
@@ -1030,7 +1636,19 @@
               ],
               "replyStandard": "I have checked your {AMOUNT} {COIN} withdrawal on {NETWORK}, and it is currently in our internal Finance review queue (no TxID has been generated yet). Standard review takes up to 24 hours, and you will receive your TxID automatically once broadcasted.",
               "replyDeescalation": "I completely understand wanting your crypto withdrawal quickly! Your {AMOUNT} {COIN} request is safely queued for routine security approval (standard review is up to 24 hours). The moment it is released to the {NETWORK} network, you will see the TxID right in your transaction history.",
-              "escalationTicket": "Department: Crypto & Blockchain Recovery\nIssue Type: Crypto Withdrawal Stuck Pending >24h\nSummary: Crypto withdrawal pending >24h with KYC approved and rollover met.\nChecks Completed: Verified KYC, rollover, and zero risk flags.\nRequested Action: Review and broadcast withdrawal."
+              "escalationTicket": "Department: Crypto & Blockchain Recovery\nIssue Type: Crypto Withdrawal Stuck Pending >24h\nSummary: Crypto withdrawal pending >24h with KYC approved and rollover met.\nChecks Completed: Verified KYC, rollover, and zero risk flags.\nRequested Action: Review and broadcast withdrawal.",
+              "labelUk": "Крипто-виведення в очікуванні перевірки (ще без TxID)",
+              "factsUk": {
+                "fee": "Комісія мережі",
+                "sla": "До 24 год перевірка",
+                "escalation": "Лише якщо >24 год"
+              },
+              "checksUk": [
+                "Перевір статус виведення, проходження KYC та AML-відіграшу в адмінці.",
+                "Підтвердь, що TxID ще не згенеровано."
+              ],
+              "replyStandardUk": "Я перевірив(ла) ваше виведення {AMOUNT} {COIN} у мережі {NETWORK} — заявка зараз на стандартній внутрішній перевірці (TxID ще не створено). Зазвичай перевірка займає до 24 годин, і щойно транзакцію буде відправлено в мережу, TxID автоматично з'явиться в історії.",
+              "replyDeescalationUk": "Розумію, що хочеться отримати крипто-виплату якомога швидше! Ваша заявка на {AMOUNT} {COIN} надійно стоїть у черзі на стандартну перевірку безпеки (до 24 годин). Щойно її випустять у мережу {NETWORK}, ви одразу побачите TxID у кабінеті."
             },
             {
               "id": "crypto_wd_sent",
@@ -1049,11 +1667,26 @@
               ],
               "replyStandard": "Good news — your {AMOUNT} {COIN} withdrawal has already been sent and confirmed on the {NETWORK} blockchain! Since the transaction is confirmed on-chain to the destination address you provided, please share the TxID with your receiving wallet or exchange support if it has not yet appeared in your balance.",
               "replyDeescalation": "I checked the {NETWORK} blockchain and can confirm your {AMOUNT} {COIN} was successfully delivered to the wallet address you entered. Once a transaction is confirmed on-chain, the receiving wallet or exchange controls when it displays on your balance — sharing the TxID with their support team will let them locate it immediately.",
-              "escalationTicket": ""
+              "escalationTicket": "",
+              "labelUk": "Крипто-виведення надіслано (TxID є, але немає в гаманці)",
+              "factsUk": {
+                "fee": "Сплачено",
+                "sla": "За швидкістю блокчейну",
+                "escalation": "Ні (L1)"
+              },
+              "checksUk": [
+                "Перевір TxID в експлорері: статус Confirmed та точну адресу отримувача.",
+                "Нагадай: відправлену блокчейн-транзакцію неможливо скасувати, повернути чи прискорити.",
+                "Якщо Confirmed в експлорері -> порадь передати TxID у підтримку біржі/гаманця отримувача."
+              ],
+              "replyStandardUk": "Хороші новини — ваше виведення {AMOUNT} {COIN} уже відправлено та підтверджено в блокчейні {NETWORK}! Оскільки транзакція успішно доставлена на вказану вами адресу, будь ласка, передайте TxID до підтримки вашого гаманця чи біржі, якщо баланс там іще не оновився.",
+              "replyDeescalationUk": "Я перевірив(ла) блокчейн {NETWORK} і підтверджую, що ваші {AMOUNT} {COIN} успішно доставлено на вказану вами адресу гаманця. Після підтвердження в мережі відображення коштів контролює саме біржа або гаманець отримувача — передайте їм TxID, і їхня підтримка миттєво зарахує переказ."
             }
-          ]
+          ],
+          "labelUk": "Крипто-виведення"
         }
-      ]
+      ],
+      "labelUk": "Крипто-платежі (Опціонально)"
     }
   ]
 }
