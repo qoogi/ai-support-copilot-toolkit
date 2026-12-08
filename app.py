@@ -87,12 +87,23 @@ def build_state_payload(sync_stats: dict | None = None) -> dict:
     }
 
 
-ALLOWED_GEMINI_MODELS = {
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.5-pro",
-    "gemini-2.0-flash",
-}
+MODEL_ID_RE = re.compile(r"^[a-zA-Z0-9._-]{3,64}$")
+
+
+def list_gemini_models(api_key: str) -> list[str]:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={quote(api_key, safe='')}"
+    req = urllib.request.Request(url, method="GET")
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+    models: list[str] = []
+    for item in raw.get("models") or []:
+        methods = item.get("supportedGenerationMethods") or []
+        if "generateContent" not in methods:
+            continue
+        name = str(item.get("name", "")).replace("models/", "").strip()
+        if name and "gemini" in name.lower():
+            models.append(name)
+    return sorted(set(models), reverse=True)
 
 
 def call_gemini_copilot(
@@ -102,7 +113,7 @@ def call_gemini_copilot(
     ui_lang: str = "en",
     reply_lang: str = "auto",
 ) -> dict:
-    clean_model = model if model in ALLOWED_GEMINI_MODELS else "gemini-2.5-flash"
+    clean_model = model.strip() if MODEL_ID_RE.match(model.strip()) else "gemini-3.8-flash"
     kb_text = (
         sync.PROMPT_FILE.read_text(encoding="utf-8")
         if sync.PROMPT_FILE.exists()
@@ -301,10 +312,21 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._send_json(build_state_payload(stats))
             return
 
+        if path == "/api/gemini/models":
+            api_key = str(body.get("apiKey", "")).strip() or os.environ.get("GEMINI_API_KEY", "").strip()
+            if not api_key:
+                self._send_json({"error": "Missing Gemini API key"}, HTTPStatus.BAD_REQUEST)
+                return
+            try:
+                self._send_json({"ok": True, "models": list_gemini_models(api_key)})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.BAD_GATEWAY)
+            return
+
         if path == "/api/gemini":
             message = str(body.get("message", "")).strip()
             api_key = str(body.get("apiKey", "")).strip() or os.environ.get("GEMINI_API_KEY", "").strip()
-            model = str(body.get("model", "gemini-2.5-flash")).strip()
+            model = str(body.get("model", "gemini-3.8-flash")).strip()
             ui_lang = str(body.get("uiLang", "en")).strip()
             reply_lang = str(body.get("replyLang", "auto")).strip()
             if not message:

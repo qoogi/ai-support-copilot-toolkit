@@ -640,12 +640,21 @@
         <input id="geminiKeyInput" type="password" data-i18n-ph="ph_gemini_key" placeholder="AIza... (or set GEMINI_API_KEY env var)" oninput="saveGeminiConfig()" autocomplete="off" />
       </div>
       <div class="field">
-        <label data-i18n="lbl_gemini_model">Model</label>
-        <select id="geminiModelSel" onchange="saveGeminiConfig()">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Fast)</option>
-          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Lightest)</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro (Deepest)</option>
-        </select>
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          <span data-i18n="lbl_gemini_model">Model (or custom ID)</span>
+          <button type="button" class="btn sm" style="padding:1px 6px;font-size:0.68rem" onclick="fetchLiveGeminiModels()" data-i18n="btn_fetch_models">↻ Live list</button>
+        </label>
+        <input id="geminiModelSel" list="geminiModelsList" value="gemini-3.8-flash" oninput="saveGeminiConfig()" placeholder="gemini-3.8-flash" />
+        <datalist id="geminiModelsList">
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash (Default / Fast)</option>
+          <option value="gemini-3.6-flash">Gemini 3.6 Flash (Stable)</option>
+          <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro Preview</option>
+          <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Frontier Fast)</option>
+          <option value="gemini-4-neon">Gemini 4 Neon (Fast Reasoning)</option>
+          <option value="gemini-4-carbon">Gemini 4 Carbon (Deepest)</option>
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash (Legacy)</option>
+          <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Legacy)</option>
+        </datalist>
       </div>
       <div class="field">
         <label data-i18n="lbl_ai_reply_lang">AI Reply Language</label>
@@ -1123,7 +1132,8 @@ const I18N = {
     lbl_gemini_key: "Gemini API Key (stored locally in browser)",
     link_get_key: "Get free key ↗",
     ph_gemini_key: "AIza... (or set GEMINI_API_KEY env var)",
-    lbl_gemini_model: "Model",
+    lbl_gemini_model: "Model (or custom ID)",
+    btn_fetch_models: "↻ Live list",
     lbl_ai_reply_lang: "AI Reply Language",
     opt_lang_auto: "Auto (match player)",
     lbl_mask_pii: "🛡 Mask PII locally",
@@ -1225,7 +1235,8 @@ const I18N = {
     lbl_gemini_key: "Gemini API Key (зберігається локально в браузері)",
     link_get_key: "Отримати безкоштовний ключ ↗",
     ph_gemini_key: "AIza... (або задай змінну GEMINI_API_KEY)",
-    lbl_gemini_model: "Модель",
+    lbl_gemini_model: "Модель (або свій ID)",
+    btn_fetch_models: "↻ Оновити список",
     lbl_ai_reply_lang: "Мова відповіді AI",
     opt_lang_auto: "Авто (мова клієнта)",
     lbl_mask_pii: "🛡 Маскувати PII локально",
@@ -1597,7 +1608,7 @@ function toggleAiSettings() {
 
 function loadGeminiConfig() {
   const savedKey = localStorage.getItem("copilot_gemini_key") || "";
-  const savedModel = localStorage.getItem("copilot_gemini_model") || "gemini-2.5-flash";
+  const savedModel = localStorage.getItem("copilot_gemini_model") || "gemini-3.8-flash";
   const savedRL = localStorage.getItem("copilot_ai_reply_lang") || "auto";
   const savedMask = localStorage.getItem("copilot_mask_pii");
   document.getElementById("geminiKeyInput").value = savedKey;
@@ -1605,6 +1616,32 @@ function loadGeminiConfig() {
   document.getElementById("aiReplyLangSel").value = savedRL;
   document.getElementById("maskPiiChk").checked = savedMask !== "0";
   updateGeminiBadge();
+}
+
+async function fetchLiveGeminiModels() {
+  const apiKey = (document.getElementById("geminiKeyInput").value || localStorage.getItem("copilot_gemini_key") || "").trim();
+  if (!apiKey && !hasEnvGeminiKey) { toast(t("ai_no_key")); return; }
+  try {
+    let models = [];
+    if (STUDIO_MODE) {
+      const res = await fetch("/api/gemini/models", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ apiKey }) });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Failed");
+      models = data.models || [];
+    } else {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      const raw = await res.json();
+      if (!res.ok) throw new Error((raw.error && raw.error.message) || "Failed");
+      models = (raw.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => String(m.name || "").replace("models/", "")).filter(n => /gemini/i.test(n)).sort().reverse();
+    }
+    if (models.length) {
+      const dl = document.getElementById("geminiModelsList");
+      dl.innerHTML = models.map(m => `<option value="${escapeHtml(m)}"></option>`).join("");
+      toast(currentLang === "uk" ? `✓ Завантажено ${models.length} актуальних моделей!` : `✓ Loaded ${models.length} live Gemini models!`);
+    }
+  } catch (e) {
+    toast("⚠ " + (e.message || String(e)));
+  }
 }
 
 function saveGeminiConfig() {
@@ -1639,7 +1676,7 @@ async function analyzeWithGemini() {
   if (!raw) { toast(currentLang === "uk" ? "Встав текст повідомлення клієнта!" : "Paste a customer message first!"); return; }
 
   const apiKey = (document.getElementById("geminiKeyInput").value || localStorage.getItem("copilot_gemini_key") || "").trim();
-  const model = document.getElementById("geminiModelSel").value || "gemini-2.5-flash";
+  const model = (document.getElementById("geminiModelSel").value || "gemini-3.8-flash").trim();
   const aiReplyLang = document.getElementById("aiReplyLangSel").value || "auto";
   const shouldMask = document.getElementById("maskPiiChk").checked;
   const cleanMessage = shouldMask ? maskPiiLocally(raw) : raw;
