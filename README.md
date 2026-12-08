@@ -1,5 +1,7 @@
 # AI Support Copilot Toolkit — Visual Studio + Offline Support Cockpit
 
+> 🌐 **Language:** **English** | [🇺🇦 Українська](README.uk.md)
+
 A zero-dependency **Customer Support Operations Toolkit** built for everyday online casino & iGaming support agents (no coding, Markdown, or JSON knowledge required). Manage SOPs, 3-click decision trees, and reply macros visually in your browser — and automatically compile everything into four synchronized outputs from a single source of truth.
 
 > **Classic Online Casino First + Optional Crypto Add-on:** Focused out of the box on mainstream online casino support (Cards, E-Wallets, SEPA/Bank Transfers, KYC/SoF, Bonuses, Live Casino, Sportsbook, Responsible Gaming, and General Account flows), with a **1-click `₿ Crypto: ON / OFF` toggle** in the header for teams that also support crypto payments.
