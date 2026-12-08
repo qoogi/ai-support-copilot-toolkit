@@ -291,7 +291,7 @@ def apply_uk_pack(macros: list[dict], flows: list[dict], uk_pack: dict) -> None:
         tr = flows_uk.get(f.get("title", ""))
         if tr:
             f["titleUk"] = tr.get("titleUk", f["title"])
-            f["bodyUk"] = tr.get("bodyUk", f["body"])
+            f["bodyUk"] = clean_markdown_body(tr.get("bodyUk", f["body"]))
 
 
 def load_wizard(wizard_path: Path) -> dict:
