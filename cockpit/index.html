@@ -565,6 +565,52 @@
     object-fit: cover;
     border: 1px solid var(--border);
   }
+  /* ===== ENHANCED FLOW & WIZARD STUDIO ===== */
+  .sop-sec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 9px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+    transition: border-color 0.14s;
+  }
+  .sop-sec-card:hover { border-color: var(--border-strong); border-left-color: var(--accent); }
+  .sop-sec-head {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .sop-sec-head input { flex: 1; min-width: 180px; font-weight: 700; }
+  .dirty-dot {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    font-weight: 700;
+  }
+  .wiz-item-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .wiz-item-row .wiz-opt { margin-bottom: 0; flex: 1; }
+  .wiz-mini-acts { display: flex; gap: 3px; flex-shrink: 0; }
+  .wiz-mini-acts .btn.sm { padding: 4px 6px; font-size: 0.72rem; }
+  .inline-add-bar {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 8px;
+    padding: 6px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+  }
+  .inline-add-bar input { flex: 1; padding: 5px 8px; font-size: 0.8rem; }
   .parser-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; align-items: center; }
   .explorer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 10px; }
   .explorer-btn.recommended { border-color: var(--green); background: var(--green-bg); color: var(--green); }
@@ -1046,35 +1092,78 @@
 
         <div class="studio-layout">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px">
               <strong style="font-size:0.78rem;color:var(--muted);letter-spacing:0.04em" data-i18n="your_sop_files">YOUR SOP FILES</strong>
               <button class="btn sm primary" onclick="newFlowEditor()" data-i18n="btn_new_flow">+ New Flow</button>
             </div>
+            <input id="studioFlowFilter" type="search" style="width:100%;margin-bottom:8px;padding:6px 9px;font-size:0.8rem" data-i18n-ph="ph_filter_sop" placeholder="Filter SOP files..." oninput="renderStudioFlows()" />
             <div class="sidebar-list" id="studioFlowSidebar"></div>
           </div>
 
           <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px">
-            <div class="grid-2" style="gap:8px">
-              <div class="field"><label data-i18n="lbl_sop_title">SOP Title</label><input id="edFlowTitle" data-i18n-ph="ph_sop_title" placeholder="e.g. Refund & Chargeback Policy" /></div>
-              <div class="field"><label data-i18n="lbl_cat_tag">Category Tag</label><input id="edFlowTag" data-i18n-ph="ph_cat_tag" placeholder="e.g. Payments / KYC / Bonuses" /></div>
-            </div>
-            <div class="field">
-              <label data-i18n="lbl_file_name">File Name (auto-generated if blank)</label>
-              <input id="edFlowFile" placeholder="e.g. refund_policy.md" />
-            </div>
-            <div class="field">
-              <label data-i18n="lbl_flow_content">Guideline Content (paste plain text or use quick formatting buttons)</label>
-              <div class="toolbar">
-                <button class="btn sm" onclick="insertFlowSnippet('\n## New Section Title\n- ')" data-i18n="tb_section">+ Section (##)</button>
-                <button class="btn sm" onclick="insertFlowSnippet('\n- **Check:** ')" data-i18n="tb_check">+ Check Bullet</button>
-                <button class="btn sm" onclick="insertFlowSnippet('\n- **Escalation:** Yes — Department (required fields)')" data-i18n="tb_esc">+ Escalation Rule</button>
-                <button class="btn sm" onclick="insertFlowSnippet('\n- **SLA:** ')" data-i18n="tb_sla">+ SLA Note</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <div class="reply-lang-pill" id="flowModeGroup">
+                  <button class="btn sm active" data-fmode="blocks" onclick="setFlowEditMode('blocks')" data-i18n="fmode_blocks">🧱 Visual Blocks</button>
+                  <button class="btn sm" data-fmode="raw" onclick="setFlowEditMode('raw')" data-i18n="fmode_raw">📝 Markdown</button>
+                  <button class="btn sm" data-fmode="preview" onclick="setFlowEditMode('preview')" data-i18n="fmode_preview">👁 Preview</button>
+                </div>
+                <span class="dirty-dot hidden" id="flowDirtyBadge" data-i18n="unsaved_dot">● Unsaved changes</span>
               </div>
-              <textarea id="edFlowBody" rows="12" style="font-family:ui-monospace,Consolas,monospace;font-size:0.83rem" data-i18n-ph="ph_flow_body" placeholder="Paste your company guidelines here — plain text or Markdown!"></textarea>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+                <span style="font-size:0.72rem;color:var(--muted);font-weight:700" data-i18n="lbl_templates">Templates:</span>
+                <button class="btn sm" onclick="applyFlowTemplate('payment')" data-i18n="tpl_payment">💳 Payment</button>
+                <button class="btn sm" onclick="applyFlowTemplate('kyc')" data-i18n="tpl_kyc">🪪 KYC</button>
+                <button class="btn sm" onclick="applyFlowTemplate('bonus')" data-i18n="tpl_bonus">🎁 Bonus</button>
+                <button class="btn sm" onclick="applyFlowTemplate('game')" data-i18n="tpl_game">🎰 Game</button>
+              </div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+
+            <div class="grid-3" style="gap:8px;margin-bottom:10px">
+              <div class="field"><label data-i18n="lbl_sop_title">SOP Title</label><input id="edFlowTitle" data-i18n-ph="ph_sop_title" placeholder="e.g. Refund & Chargeback Policy" oninput="markFlowDirty()" /></div>
+              <div class="field"><label data-i18n="lbl_cat_tag">Category Tag</label>
+                <input id="edFlowTag" list="flowTagSuggestions" data-i18n-ph="ph_cat_tag" placeholder="e.g. Payments / KYC / Bonuses" oninput="markFlowDirty()" />
+                <datalist id="flowTagSuggestions">
+                  <option value="General & Account"></option>
+                  <option value="Payments & Banking"></option>
+                  <option value="KYC & Compliance"></option>
+                  <option value="Bonuses & VIP"></option>
+                  <option value="Games & Sportsbook"></option>
+                  <option value="Escalations"></option>
+                  <option value="Crypto (Add-on)"></option>
+                </datalist>
+              </div>
+              <div class="field"><label data-i18n="lbl_file_name">File Name (auto if blank)</label><input id="edFlowFile" placeholder="e.g. refund_policy.md" oninput="markFlowDirty()" /></div>
+            </div>
+
+            <!-- MODE 1: VISUAL SECTION BLOCKS -->
+            <div id="flowBlocksWrap">
+              <div id="flowSectionsList"></div>
+              <button type="button" class="btn success" style="width:100%;border-style:dashed;margin-top:4px" onclick="addFlowSectionBlock()" data-i18n="btn_add_section_block">+ Add New Section Card</button>
+            </div>
+
+            <!-- MODE 2: RAW MARKDOWN -->
+            <div id="flowRawWrap" class="hidden">
+              <div class="field">
+                <label data-i18n="lbl_flow_content">Guideline Content (paste plain text or use quick formatting buttons)</label>
+                <div class="toolbar">
+                  <button class="btn sm" onclick="insertFlowSnippet('\n## New Section Title\n- ')" data-i18n="tb_section">+ Section (##)</button>
+                  <button class="btn sm" onclick="insertFlowSnippet('\n- **Check:** ')" data-i18n="tb_check">+ Check Bullet</button>
+                  <button class="btn sm" onclick="insertFlowSnippet('\n- **Escalation:** Yes — Department (required fields)')" data-i18n="tb_esc">+ Escalation Rule</button>
+                  <button class="btn sm" onclick="insertFlowSnippet('\n- **SLA:** ')" data-i18n="tb_sla">+ SLA Note</button>
+                </div>
+                <textarea id="edFlowBody" rows="13" style="font-family:ui-monospace,Consolas,monospace;font-size:0.83rem" data-i18n-ph="ph_flow_body" placeholder="Paste your company guidelines here — plain text or Markdown!" oninput="markFlowDirty()"></textarea>
+              </div>
+            </div>
+
+            <!-- MODE 3: LIVE PREVIEW -->
+            <div id="flowPreviewWrap" class="hidden">
+              <div class="macro-grid" id="flowPreviewGrid"></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
               <button class="btn danger" id="btnDelFlow" onclick="deleteCurrentFlow()" data-i18n="btn_del_flow">Delete Flow</button>
-              <div style="display:flex;gap:6px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
                 <button class="btn" onclick="downloadCurrentFlowMd()" data-i18n="btn_dl_md">Download .md</button>
                 <button class="btn primary" onclick="saveCurrentFlow()" data-i18n="btn_save_flow">💾 Save Flow &amp; Auto-Sync</button>
               </div>
@@ -1135,24 +1224,64 @@
       <!-- STUDIO SUB 3: VISUAL FLOW WIZARD BUILDER -->
       <div id="studio-wizard" class="studio-sub hidden">
         <p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted)" data-i18n="wiz_builder_desc">
-          Build your 3-click decision tree visually — zero JSON editing required! Pick a Category → Scenario → Condition, or add new ones with one click.
+          Build your 3-click decision tree visually — zero JSON editing required! Pick a Category → Scenario → Condition, or add, rename, reorder &amp; translate them in 1 click.
         </p>
         <div class="wiz-steps">
           <div class="wiz-col">
-            <div class="wiz-col-title"><span data-i18n="st_cats">1. Categories</span><button class="btn sm primary" onclick="wizAddCategory()" data-i18n="btn_add">+ Add</button></div>
+            <div class="wiz-col-title">
+              <span><span class="step-num">01</span><span data-i18n="st_cats">Categories</span></span>
+              <button class="btn sm primary" onclick="toggleInlineAdd('cat')" data-i18n="btn_add">+ Add</button>
+            </div>
+            <div id="inlineAddCat" class="inline-add-bar hidden">
+              <input id="newCatIcon" value="📌" style="max-width:44px;text-align:center" title="Emoji" />
+              <input id="newCatName" data-i18n-ph="ph_new_cat" placeholder="Category name..." onkeydown="if(event.key==='Enter')confirmAddCategory()" />
+              <button class="btn sm primary" onclick="confirmAddCategory()">✓</button>
+            </div>
             <div id="stWizCats"></div>
           </div>
           <div class="wiz-col">
-            <div class="wiz-col-title"><span data-i18n="st_scens">2. Scenarios</span><button class="btn sm primary" onclick="wizAddScenario()" data-i18n="btn_add">+ Add</button></div>
+            <div class="wiz-col-title">
+              <span><span class="step-num">02</span><span data-i18n="st_scens">Scenarios</span></span>
+              <button class="btn sm primary" onclick="toggleInlineAdd('scen')" data-i18n="btn_add">+ Add</button>
+            </div>
+            <div id="inlineAddScen" class="inline-add-bar hidden">
+              <input id="newScenName" data-i18n-ph="ph_new_scen" placeholder="Scenario name..." onkeydown="if(event.key==='Enter')confirmAddScenario()" />
+              <button class="btn sm primary" onclick="confirmAddScenario()">✓</button>
+            </div>
             <div id="stWizScens"></div>
           </div>
           <div class="wiz-col">
-            <div class="wiz-col-title"><span data-i18n="st_conds">3. Conditions</span><button class="btn sm primary" onclick="wizAddCondition()" data-i18n="btn_add">+ Add</button></div>
+            <div class="wiz-col-title">
+              <span><span class="step-num">03</span><span data-i18n="st_conds">Conditions</span></span>
+              <button class="btn sm primary" onclick="toggleInlineAdd('cond')" data-i18n="btn_add">+ Add</button>
+            </div>
+            <div id="inlineAddCond" class="inline-add-bar hidden">
+              <input id="newCondName" data-i18n-ph="ph_new_cond" placeholder="Condition label..." onkeydown="if(event.key==='Enter')confirmAddCondition()" />
+              <button class="btn sm primary" onclick="confirmAddCondition()">✓</button>
+            </div>
             <div id="stWizConds"></div>
           </div>
         </div>
 
         <div id="stWizEditorBox" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="reply-lang-pill" id="wizEdLangGroup">
+                <button class="btn sm active" data-welang="en" onclick="setWizEdLang('en')">🇬🇧 English</button>
+                <button class="btn sm" data-welang="uk" onclick="setWizEdLang('uk')">🇺🇦 Українська</button>
+              </div>
+              <select id="wEdStatus" style="padding:4px 9px;font-size:0.78rem">
+                <option value="ok" data-i18n="wiz_verified">✓ Standard SOP</option>
+                <option value="warn" data-i18n="wiz_warn">⚠ High Attention / Compliance</option>
+                <option value="draft" data-i18n="wiz_draft">⚠ Draft — Verify Internally</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm" onclick="wizDuplicateCurrentCondition()" data-i18n="btn_dup_cond">⧉ Duplicate</button>
+              <button class="btn sm" onclick="wizOpenInLiveWizard()" data-i18n="btn_preview_wiz">👁 Open in Wizard</button>
+            </div>
+          </div>
+
           <div class="grid-2" style="gap:8px">
             <div class="field"><label data-i18n="lbl_cond_label">Condition Label</label><input id="wEdLabel" /></div>
             <div class="field"><label data-i18n="lbl_source_sop">Source SOP Reference</label><input id="wEdSource" placeholder="flows/payments_fiat.md" /></div>
@@ -1166,15 +1295,42 @@
             <label data-i18n="lbl_checklist_lines">Admin Checklist Steps (one step per line)</label>
             <textarea id="wEdChecks" rows="4" placeholder="Check Admin payment log&#10;Verify KYC status&#10;Escalate if past SLA"></textarea>
           </div>
-          <div class="grid-2">
-            <div class="field"><label data-i18n="lbl_rep1">Option 1 — Standard Reply (EN)</label><textarea id="wEdRep1" rows="3"></textarea></div>
-            <div class="field"><label data-i18n="lbl_rep2">Option 2 — De-escalation Reply (EN)</label><textarea id="wEdRep2" rows="3"></textarea></div>
+          <div class="toolbar" style="margin-top:6px">
+            <span style="font-size:0.72rem;color:var(--muted);font-weight:700;align-self:center" data-i18n="lbl_insert_var">Insert variable:</span>
+            <button class="btn sm" onclick="insertWizVar('{METHOD}')">+ {METHOD}</button>
+            <button class="btn sm" onclick="insertWizVar('{AMOUNT}')">+ {AMOUNT}</button>
+            <button class="btn sm" onclick="insertWizVar('{CURRENCY}')">+ {CURRENCY}</button>
+            <button class="btn sm" onclick="insertWizVar('{TIME}')">+ {TIME}</button>
+            <button class="btn sm" onclick="insertWizVar('{COIN}')">+ {COIN}</button>
+            <button class="btn sm" onclick="insertWizVar('{NETWORK}')">+ {NETWORK}</button>
           </div>
-          <div class="grid-2" style="margin-top:6px">
-            <div class="field"><label data-i18n="lbl_esc_dept_opt">Auto-fill Escalation Dept (leave blank if none)</label><input id="wEdEscDept" placeholder="Payments & Finance L2" /></div>
+          <div class="grid-2">
+            <div class="field"><label data-i18n="lbl_rep1">Option 1 — Standard Reply</label><textarea id="wEdRep1" rows="3" onfocus="lastWizTa=this"></textarea></div>
+            <div class="field"><label data-i18n="lbl_rep2">Option 2 — De-escalation Reply</label><textarea id="wEdRep2" rows="3" onfocus="lastWizTa=this"></textarea></div>
+          </div>
+          <div class="grid-3" style="margin-top:6px">
+            <div class="field"><label data-i18n="lbl_esc_dept_opt">Auto-fill Escalation Dept</label>
+              <select id="wEdEscDept">
+                <option value="">— None (L1 Only) —</option>
+                <option>Payments &amp; Finance L2</option>
+                <option>KYC &amp; Verification</option>
+                <option>Risk, Fraud &amp; Compliance</option>
+                <option>Game Providers &amp; Technical L2</option>
+                <option>Sportsbook Trading</option>
+                <option>VIP &amp; Responsible Gaming</option>
+                <option>Crypto &amp; Blockchain Recovery</option>
+              </select>
+            </div>
+            <div class="field"><label data-i18n="lbl_priority">Priority</label>
+              <select id="wEdEscPri">
+                <option value="Normal">Normal</option>
+                <option value="High">High</option>
+                <option value="URGENT">URGENT</option>
+              </select>
+            </div>
             <div class="field"><label data-i18n="lbl_esc_type_opt">Auto-fill Escalation Issue Type</label><input id="wEdEscType" placeholder="ARN Request / Missing Deposit" /></div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;gap:8px">
             <button class="btn danger" onclick="wizDeleteCurrentCondition()" data-i18n="btn_del_cond">Delete Condition</button>
             <button class="btn primary" onclick="wizSaveEditor()" data-i18n="btn_save_wiz">💾 Save Flow Wizard &amp; Sync</button>
           </div>
@@ -1317,6 +1473,13 @@ const I18N = {
     drop_title: "📂 Drag & Drop any .md or .txt guideline file here (or click to browse)",
     drop_sub: "Plain text or Markdown works automatically — we format it into clean SOP cards and sync your AI prompt in 1 click!",
     your_sop_files: "YOUR SOP FILES", btn_new_flow: "+ New Flow",
+    ph_filter_sop: "Filter SOP files...",
+    fmode_blocks: "🧱 Visual Blocks", fmode_raw: "📝 Markdown", fmode_preview: "👁 Preview",
+    unsaved_dot: "● Unsaved changes",
+    lbl_templates: "Templates:", tpl_payment: "💳 Payment", tpl_kyc: "🪪 KYC", tpl_bonus: "🎁 Bonus", tpl_game: "🎰 Game",
+    btn_add_section_block: "+ Add New Section Card",
+    ph_new_cat: "Category name...", ph_new_scen: "Scenario name...", ph_new_cond: "Condition label...",
+    btn_dup_cond: "⧉ Duplicate", btn_preview_wiz: "👁 Open in Wizard", lbl_insert_var: "Insert variable:",
     lbl_sop_title: "SOP Title", ph_sop_title: "e.g. Refund & Chargeback Policy",
     lbl_cat_tag: "Category Tag", ph_cat_tag: "e.g. Payments / KYC / Bonuses",
     lbl_file_name: "File Name (auto-generated if blank)", lbl_flow_content: "Guideline Content (paste plain text or use quick formatting buttons)",
@@ -1435,6 +1598,13 @@ const I18N = {
     drop_title: "📂 Перетягни сюди будь-який .md або .txt файл із гайдлайном (або клікни для вибору)",
     drop_sub: "Звичайний текст чи Markdown підхоплюється автоматично — формуємо картки SOP та оновлюємо AI-промпт в 1 клік!",
     your_sop_files: "ТВОЇ ФАЙЛИ SOP", btn_new_flow: "+ Новий Флоу",
+    ph_filter_sop: "Фільтр SOP-файлів...",
+    fmode_blocks: "🧱 Візуальні блоки", fmode_raw: "📝 Markdown", fmode_preview: "👁 Прев'ю",
+    unsaved_dot: "● Є незбережені зміни",
+    lbl_templates: "Шаблони:", tpl_payment: "💳 Платіж", tpl_kyc: "🪪 KYC", tpl_bonus: "🎁 Бонус", tpl_game: "🎰 Гра",
+    btn_add_section_block: "+ Додати новий розділ",
+    ph_new_cat: "Назва категорії...", ph_new_scen: "Назва сценарію...", ph_new_cond: "Назва умови...",
+    btn_dup_cond: "⧉ Дублювати", btn_preview_wiz: "👁 Відкрити в Wizard", lbl_insert_var: "Вставити змінну:",
     lbl_sop_title: "Назва SOP", ph_sop_title: "Напр. Політика повернень і чарджбеків",
     lbl_cat_tag: "Тег категорії", ph_cat_tag: "Напр. Payments / KYC / Bonuses",
     lbl_file_name: "Ім'я файлу (генерується автоматично)", lbl_flow_content: "Текст гайдлайну (звичайний текст або швидкі кнопки форматування)",
@@ -2573,18 +2743,224 @@ function renderFlows() {
   });
 }
 
-// ==================== STUDIO 1: FLOWS ====================
+// ==================== STUDIO 1: VISUAL FLOWS EDITOR ====================
+let flowEditMode = "blocks";
+let flowSections = [];
+let flowIntroNote = "";
+
+function markFlowDirty(isDirty = true) {
+  const b = document.getElementById("flowDirtyBadge");
+  if (b) b.classList.toggle("hidden", !isDirty);
+}
+
+function parseMarkdownToSections(rawMd, fallbackTitle) {
+  const cleaned = String(rawMd || "").replace(/<!--\s*tag:.*?-->\s*/g, "").trim();
+  const h1Match = cleaned.match(/^#\s+(.+)$/m);
+  const withoutH1 = cleaned.replace(/^#\s+.+\r?\n?/, "").trim();
+  const parts = withoutH1.split(/(?=^##\s+)/m);
+  let intro = "";
+  const secs = [];
+  parts.forEach(p => {
+    const t = p.trim();
+    if (!t) return;
+    if (/^##\s+/.test(t)) {
+      const lines = t.split(/\r?\n/);
+      const heading = lines[0].replace(/^##\s+/, "").trim();
+      const body = lines.slice(1).join("\n").replace(/^\s*---+\s*$/gm, "").trim();
+      secs.push({ title: heading, body });
+    } else {
+      intro = t.replace(/^\s*---+\s*$/gm, "").trim();
+    }
+  });
+  if (!secs.length && withoutH1) {
+    secs.push({ title: fallbackTitle || (h1Match ? h1Match[1].trim() : "Overview"), body: withoutH1 });
+    intro = "";
+  }
+  return { intro, sections: secs };
+}
+
+function serializeSectionsToMarkdown() {
+  const title = document.getElementById("edFlowTitle").value.trim() || "Support SOP";
+  const lines = [`# ${title}`];
+  if (flowIntroNote.trim()) lines.push("", flowIntroNote.trim());
+  const validSecs = flowSections.filter(s => s.title.trim() || s.body.trim());
+  validSecs.forEach(s => {
+    lines.push("", "---", "", `## ${s.title.trim() || "Section"}`, s.body.trim());
+  });
+  return lines.join("\n").trim() + "\n";
+}
+
+function renderFlowSectionBlocks() {
+  const wrap = document.getElementById("flowSectionsList");
+  wrap.innerHTML = "";
+  if (!flowSections.length) {
+    flowSections.push({ title: currentLang === "uk" ? "1. Основне правило" : "1. Main Procedure", body: "- **Check:** \n- **SLA:** \n- **Escalation:** No (L1)" });
+  }
+  flowSections.forEach((sec, idx) => {
+    const card = document.createElement("div");
+    card.className = "sop-sec-card";
+
+    const head = document.createElement("div");
+    head.className = "sop-sec-head";
+    const num = document.createElement("span");
+    num.className = "pill";
+    num.textContent = `#${idx + 1}`;
+    const inp = document.createElement("input");
+    inp.value = sec.title;
+    inp.placeholder = currentLang === "uk" ? "Назва розділу (напр. Відхилений депозит карткою)" : "Section title (e.g. Card Deposit Declined)";
+    inp.addEventListener("input", () => { sec.title = inp.value; markFlowDirty(); });
+
+    const acts = document.createElement("div");
+    acts.className = "wiz-mini-acts";
+    const mkBtn = (label, tip, cls, fn) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn sm " + cls; b.textContent = label; b.title = tip;
+      b.addEventListener("click", fn); return b;
+    };
+    acts.appendChild(mkBtn("↑", "Move up", "", () => moveFlowSection(idx, -1)));
+    acts.appendChild(mkBtn("↓", "Move down", "", () => moveFlowSection(idx, 1)));
+    acts.appendChild(mkBtn("⧉", "Duplicate", "", () => { flowSections.splice(idx + 1, 0, { title: sec.title + " (Copy)", body: sec.body }); markFlowDirty(); renderFlowSectionBlocks(); }));
+    acts.appendChild(mkBtn("×", "Delete section", "danger", () => { flowSections.splice(idx, 1); markFlowDirty(); renderFlowSectionBlocks(); }));
+
+    head.appendChild(num); head.appendChild(inp); head.appendChild(acts);
+    card.appendChild(head);
+
+    const tb = document.createElement("div");
+    tb.className = "toolbar";
+    const ta = document.createElement("textarea");
+    ta.rows = Math.max(4, Math.min(10, (sec.body.split("\n").length || 3) + 1));
+    ta.style.width = "100%";
+    ta.style.fontSize = "0.83rem";
+    ta.value = sec.body;
+    ta.placeholder = currentLang === "uk" ? "Пункти перевірки, SLA, умови ескалації..." : "Admin checks, SLA, rules, escalation steps...";
+    ta.addEventListener("input", () => { sec.body = ta.value; markFlowDirty(); });
+
+    const addChip = (label, snippet) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn sm"; b.textContent = label;
+      b.addEventListener("click", () => {
+        const pos = ta.selectionStart || ta.value.length;
+        const prefix = ta.value && !ta.value.endsWith("\n") && pos === ta.value.length ? "\n" : "";
+        ta.value = ta.value.slice(0, pos) + prefix + snippet + ta.value.slice(pos);
+        sec.body = ta.value;
+        markFlowDirty();
+        ta.focus();
+      });
+      tb.appendChild(b);
+    };
+    addChip(t("tb_check"), "- **Check in Admin:** ");
+    addChip(t("tb_sla"), "- **SLA:** ");
+    addChip(t("tb_esc"), "- **Escalation:** Yes — Department (required fields)");
+
+    card.appendChild(tb);
+    card.appendChild(ta);
+    wrap.appendChild(card);
+  });
+}
+
+function addFlowSectionBlock() {
+  flowSections.push({ title: currentLang === "uk" ? "Новий розділ" : "New Section", body: "- **Check in Admin:** \n- **Resolution (L1):** \n- **Escalation:** " });
+  markFlowDirty();
+  renderFlowSectionBlocks();
+}
+
+function moveFlowSection(idx, delta) {
+  const target = idx + delta;
+  if (target < 0 || target >= flowSections.length) return;
+  [flowSections[idx], flowSections[target]] = [flowSections[target], flowSections[idx]];
+  markFlowDirty();
+  renderFlowSectionBlocks();
+}
+
+function renderFlowPreview() {
+  const grid = document.getElementById("flowPreviewGrid");
+  grid.innerHTML = "";
+  const tag = document.getElementById("edFlowTag").value.trim() || "General";
+  flowSections.forEach(s => {
+    const div = document.createElement("div");
+    div.className = "flow-item";
+    const cleanBody = (s.body || "").replace(/\*\*(.+?)\*\*/g, "$1");
+    div.innerHTML = `<div><div class="item-head"><span class="item-title">${escapeHtml(s.title || "Untitled")}</span><span class="pill">${escapeHtml(tag)}</span></div><div class="flow-body" style="margin-top:8px">${escapeHtml(cleanBody)}</div></div>`;
+    grid.appendChild(div);
+  });
+}
+
+function setFlowEditMode(mode) {
+  if (flowEditMode === "blocks" && mode !== "blocks") {
+    document.getElementById("edFlowBody").value = serializeSectionsToMarkdown();
+  } else if (flowEditMode === "raw" && mode !== "raw") {
+    const parsed = parseMarkdownToSections(document.getElementById("edFlowBody").value, document.getElementById("edFlowTitle").value.trim());
+    flowIntroNote = parsed.intro;
+    flowSections = parsed.sections;
+  }
+  flowEditMode = mode;
+  document.querySelectorAll("#flowModeGroup [data-fmode]").forEach(b => b.classList.toggle("active", b.dataset.fmode === mode));
+  document.getElementById("flowBlocksWrap").classList.toggle("hidden", mode !== "blocks");
+  document.getElementById("flowRawWrap").classList.toggle("hidden", mode !== "raw");
+  document.getElementById("flowPreviewWrap").classList.toggle("hidden", mode !== "preview");
+  if (mode === "blocks") renderFlowSectionBlocks();
+  if (mode === "preview") renderFlowPreview();
+}
+
+function applyFlowTemplate(kind) {
+  const tpls = {
+    payment: {
+      title: "Custom Payment SOP", tag: "Payments & Banking", file: "custom_payments.md",
+      sections: [
+        { title: "Missing Deposit Check", body: "- **Check in Admin:** PSP status (Pending / Failed / Settled) and payment method.\n- **SLA:** 15–30 min for E-Wallets, 1–3 business days for SEPA.\n- **Escalation:** Payments & Finance L2 — attach full receipt with Amount, Date & Transaction ID." },
+        { title: "Withdrawal Delay & ARN", body: "- **Check in Admin:** Verify Approved/Sent timestamp and exclude weekends/holidays.\n- **Escalation:** Request ARN from Payments L2 if >5 full business days passed." }
+      ]
+    },
+    kyc: {
+      title: "Custom KYC & Verification SOP", tag: "KYC & Compliance", file: "custom_kyc.md",
+      sections: [
+        { title: "Required Documents", body: "- **Photo ID:** Valid Passport, National ID, or Driver's License (all 4 corners visible).\n- **Proof of Address:** Utility bill or bank statement issued within 3 months.\n- **SLA:** 24–48 hours review." },
+        { title: "Rejection Handling", body: "- **Check in Admin:** Read exact rejection note (blurry, cropped, expired, CVV visible).\n- **Escalation:** KYC & Verification only if pending >48h." }
+      ]
+    },
+    bonus: {
+      title: "Custom Bonus & Promo SOP", tag: "Bonuses & VIP", file: "custom_bonuses.md",
+      sections: [
+        { title: "Bonus Eligibility & Opt-In", body: "- **Check in Admin:** Minimum deposit met, eligible payment method (check Skrill/Neteller exclusions), and opt-in toggle.\n- **Max Bet:** Strictly enforce promo Max Bet per spin during wagering." },
+        { title: "Max Cashout Cap", body: "- **Rule:** System automatically adjusts converted balance to the published Max Cashout cap.\n- **Escalation:** No (L1) — explain published Bonus Terms politely." }
+      ]
+    },
+    game: {
+      title: "Custom Game & Provider SOP", tag: "Games & Sportsbook", file: "custom_games.md",
+      sections: [
+        { title: "Stuck Round / Disconnection", body: "- **Check in Admin:** Round History status (Open vs Settled), Round ID, Bet & Win.\n- **L1 Steps:** Close game, wait 2–5 min, clear cache, reopen exact same slot.\n- **Escalation:** Game Providers L2 if stuck >15 min (include Game, Provider, Round ID, UTC time)." }
+      ]
+    }
+  };
+  const tpl = tpls[kind]; if (!tpl) return;
+  document.getElementById("edFlowTitle").value = tpl.title;
+  document.getElementById("edFlowTag").value = tpl.tag;
+  document.getElementById("edFlowFile").value = tpl.file;
+  flowIntroNote = "";
+  flowSections = tpl.sections.map(s => ({ ...s }));
+  document.getElementById("edFlowBody").value = serializeSectionsToMarkdown();
+  markFlowDirty(true);
+  setFlowEditMode("blocks");
+  toast(currentLang === "uk" ? "✓ Шаблон завантажено!" : "✓ Template loaded!");
+}
+
 function renderStudioFlows() {
   const list = document.getElementById("studioFlowSidebar");
+  const filterQ = (document.getElementById("studioFlowFilter") ? document.getElementById("studioFlowFilter").value : "").trim().toLowerCase();
   list.innerHTML = "";
   const activeFile = document.getElementById("edFlowFile").value.trim();
-  (state.flowFiles || []).forEach(file => {
+  const files = (state.flowFiles || []).filter(f => !filterQ || (f.title + " " + f.fileName + " " + f.tag).toLowerCase().includes(filterQ));
+  files.forEach(file => {
     const btn = document.createElement("button");
     btn.className = "wiz-opt" + (file.fileName === activeFile ? " selected" : "");
-    btn.innerHTML = `<span>📄 ${escapeHtml(file.title)}<br><small style="color:var(--muted);font-weight:400">${escapeHtml(file.fileName)}</small></span><span class="pill">${escapeHtml(file.tag)}</span>`;
+    const secCount = (file.sections || []).length;
+    btn.innerHTML = `<span>📄 ${escapeHtml(file.title)}<br><small style="color:var(--muted);font-weight:400">${escapeHtml(file.fileName)} · ${secCount} sec</small></span><span class="pill">${escapeHtml(file.tag)}</span>`;
     btn.addEventListener("click", () => selectStudioFlow(file.fileName));
     list.appendChild(btn);
   });
+  if (!activeFile && files.length && !flowSections.length) {
+    selectStudioFlow(files[0].fileName);
+  }
 }
 
 function selectStudioFlow(fileName) {
@@ -2593,18 +2969,32 @@ function selectStudioFlow(fileName) {
   document.getElementById("edFlowTitle").value = file.title || "";
   document.getElementById("edFlowTag").value = file.tag || "General";
   document.getElementById("edFlowFile").value = file.fileName || "";
-  document.getElementById("edFlowBody").value = (file.content || "").replace(/<!--\s*tag:.*?-->\s*/g, "").trim();
+  const raw = (file.content || "").replace(/<!--\s*tag:.*?-->\s*/g, "").trim();
+  document.getElementById("edFlowBody").value = raw;
+  const parsed = parseMarkdownToSections(raw, file.title);
+  flowIntroNote = parsed.intro;
+  flowSections = parsed.sections;
+  markFlowDirty(false);
+  if (flowEditMode === "blocks") renderFlowSectionBlocks();
+  if (flowEditMode === "preview") renderFlowPreview();
   renderStudioFlows();
 }
 
 function newFlowEditor() {
   ["edFlowTitle","edFlowTag","edFlowFile","edFlowBody"].forEach(id => document.getElementById(id).value = "");
-  renderStudioFlows(); document.getElementById("edFlowTitle").focus();
+  flowIntroNote = "";
+  flowSections = [{ title: currentLang === "uk" ? "1. Основне правило" : "1. Main Rule", body: "- **Check in Admin:** \n- **SLA:** \n- **Escalation:** " }];
+  markFlowDirty(true);
+  setFlowEditMode("blocks");
+  renderStudioFlows();
+  document.getElementById("edFlowTitle").focus();
 }
 
 function insertFlowSnippet(snippet) {
   const ta = document.getElementById("edFlowBody"), start = ta.selectionStart || ta.value.length;
-  ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(start); ta.focus();
+  ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(start);
+  markFlowDirty();
+  ta.focus();
 }
 
 function handleFlowFilePick(e) { const file = e.target.files[0]; if (file) loadDroppedFlowFile(file); e.target.value = ""; }
@@ -2619,6 +3009,12 @@ function loadDroppedFlowFile(file) {
     document.getElementById("edFlowTag").value = title.split(" ")[0] || "General";
     document.getElementById("edFlowFile").value = baseName.toLowerCase().replace(/[^a-z0-9_-]+/g, "_") + ".md";
     document.getElementById("edFlowBody").value = raw;
+    const parsed = parseMarkdownToSections(raw, title);
+    flowIntroNote = parsed.intro;
+    flowSections = parsed.sections;
+    markFlowDirty(true);
+    if (flowEditMode === "blocks") renderFlowSectionBlocks();
+    if (flowEditMode === "preview") renderFlowPreview();
     toast(`Loaded "${file.name}"!`);
   };
   reader.readAsText(file);
@@ -2628,6 +3024,9 @@ async function saveCurrentFlow() {
   const title = document.getElementById("edFlowTitle").value.trim();
   const tag = document.getElementById("edFlowTag").value.trim() || "General";
   const fileName = document.getElementById("edFlowFile").value.trim();
+  if (flowEditMode === "blocks" || flowEditMode === "preview") {
+    document.getElementById("edFlowBody").value = serializeSectionsToMarkdown();
+  }
   const content = document.getElementById("edFlowBody").value.trim();
   if (!content) { toast("Content cannot be empty!"); return; }
 
@@ -2636,12 +3035,16 @@ async function saveCurrentFlow() {
     const data = await res.json();
     if (!res.ok) { toast(data.error || "Error"); return; }
     applyServerState(data);
+    markFlowDirty(false);
     if (data.savedFile) selectStudioFlow(data.savedFile);
     toast(t("t_synced"));
   } else {
     const safeName = (fileName || title || "custom_flow").toLowerCase().replace(/[^a-z0-9_-]+/g, "_") + ".md";
-    state.flows.unshift({ id: "cf_" + Date.now(), tag, source: "flows/" + safeName, fileName: safeName, title: title || safeName, body: content });
-    state.flowFiles.unshift({ fileName: safeName, title: title || safeName, tag, sections: [], content });
+    state.flows = state.flows.filter(f => f.fileName !== safeName);
+    flowSections.forEach((s, i) => state.flows.unshift({ id: "cf_" + Date.now() + "_" + i, tag, source: "flows/" + safeName, fileName: safeName, title: s.title || title || safeName, body: s.body }));
+    state.flowFiles = state.flowFiles.filter(f => f.fileName !== safeName);
+    state.flowFiles.unshift({ fileName: safeName, title: title || safeName, tag, sections: flowSections.map(s => s.title), content });
+    markFlowDirty(false);
     saveOfflineState(); renderAll(); toast("Saved locally!");
   }
 }
@@ -2729,7 +3132,195 @@ async function deleteMacroStudio(idx) {
   await persistMacros(state.macros.filter((_, i) => i !== idx)); resetMacroForm();
 }
 
-// ==================== STUDIO 3: WIZARD BUILDER ====================
+// ==================== STUDIO 3: ENHANCED WIZARD BUILDER ====================
+let wizEdLang = "en";
+let lastWizTa = null;
+
+function setWizEdLang(lang) {
+  syncWizEditorFieldsIntoMemory();
+  wizEdLang = lang === "uk" ? "uk" : "en";
+  document.querySelectorAll("#wizEdLangGroup [data-welang]").forEach(b => b.classList.toggle("active", b.dataset.welang === wizEdLang));
+  loadWizConditionIntoForm();
+}
+
+function toggleInlineAdd(kind) {
+  const map = { cat: "inlineAddCat", scen: "inlineAddScen", cond: "inlineAddCond" };
+  const el = document.getElementById(map[kind]);
+  el.classList.toggle("hidden");
+  if (!el.classList.contains("hidden")) {
+    const inp = el.querySelector("input:not([max-width])") || el.querySelectorAll("input")[el.querySelectorAll("input").length - 1];
+    if (inp) inp.focus();
+  }
+}
+
+function confirmAddCategory() {
+  const name = document.getElementById("newCatName").value.trim();
+  const icon = document.getElementById("newCatIcon").value.trim() || "📌";
+  if (!name) return;
+  state.wizard.categories.push({
+    id: "cat_" + Date.now(), icon, label: name, labelUk: name,
+    scenarios: [{
+      id: "scen_" + Date.now(), label: "New Scenario", labelUk: "Новий сценарій",
+      conditions: [{
+        id: "cond_" + Date.now(), label: "Default Condition", labelUk: "Базова умова",
+        status: "ok", source: "flows/",
+        facts: { fee: "None", sla: "Standard", escalation: "No (L1)" },
+        factsUk: { fee: "Немає", sla: "Стандарт", escalation: "Ні (L1)" },
+        checks: ["Verify player account in Admin."], checksUk: ["Перевір акаунт гравця в адмінці."],
+        replyStandard: "Hello! I would be happy to help you with this right away.",
+        replyStandardUk: "Вітаю! Із радістю допоможу вам із цим питанням просто зараз.",
+        replyDeescalation: "I completely understand your frustration and I am here to help sort this out.",
+        replyDeescalationUk: "Цілком розумію ваше розчарування і вже допомагаю вирішити ситуацію.",
+        escalationTicket: ""
+      }]
+    }]
+  });
+  document.getElementById("newCatName").value = "";
+  document.getElementById("inlineAddCat").classList.add("hidden");
+  stWizCatIdx = state.wizard.categories.length - 1; stWizScenIdx = 0; stWizCondIdx = 0;
+  renderStudioWizard();
+}
+
+function confirmAddScenario() {
+  const cat = state.wizard.categories[stWizCatIdx];
+  if (!cat) { toggleInlineAdd("cat"); return; }
+  const name = document.getElementById("newScenName").value.trim();
+  if (!name) return;
+  cat.scenarios.push({
+    id: "scen_" + Date.now(), label: name, labelUk: name,
+    conditions: [{
+      id: "cond_" + Date.now(), label: "Default Condition", labelUk: "Базова умова",
+      status: "ok", source: "flows/",
+      facts: { fee: "None", sla: "Standard", escalation: "No (L1)" },
+      factsUk: { fee: "Немає", sla: "Стандарт", escalation: "Ні (L1)" },
+      checks: ["Check details in Admin."], checksUk: ["Перевір деталі в адмінці."],
+      replyStandard: "", replyStandardUk: "", replyDeescalation: "", replyDeescalationUk: "", escalationTicket: ""
+    }]
+  });
+  document.getElementById("newScenName").value = "";
+  document.getElementById("inlineAddScen").classList.add("hidden");
+  stWizScenIdx = cat.scenarios.length - 1; stWizCondIdx = 0;
+  renderStudioWizard();
+}
+
+function confirmAddCondition() {
+  const cat = state.wizard.categories[stWizCatIdx], scen = cat && cat.scenarios[stWizScenIdx];
+  if (!scen) { toggleInlineAdd("scen"); return; }
+  const name = document.getElementById("newCondName").value.trim();
+  if (!name) return;
+  scen.conditions.push({
+    id: "cond_" + Date.now(), label: name, labelUk: name,
+    status: "ok", source: "flows/",
+    facts: { fee: "None", sla: "Standard", escalation: "No (L1)" },
+    factsUk: { fee: "Немає", sla: "Стандарт", escalation: "Ні (L1)" },
+    checks: ["Check Admin panel."], checksUk: ["Перевір в адмінці."],
+    replyStandard: "", replyStandardUk: "", replyDeescalation: "", replyDeescalationUk: "", escalationTicket: ""
+  });
+  document.getElementById("newCondName").value = "";
+  document.getElementById("inlineAddCond").classList.add("hidden");
+  stWizCondIdx = scen.conditions.length - 1;
+  renderStudioWizard();
+}
+
+function insertWizVar(v) {
+  const ta = lastWizTa || document.getElementById("wEdRep1");
+  const pos = ta.selectionStart || ta.value.length;
+  ta.value = ta.value.slice(0, pos) + v + ta.value.slice(pos);
+  ta.focus();
+}
+
+function getActiveStudioCond() {
+  const cats = (state.wizard && state.wizard.categories) || [];
+  const cat = cats[stWizCatIdx];
+  const scen = cat && (cat.scenarios || [])[stWizScenIdx];
+  return scen && (scen.conditions || [])[stWizCondIdx];
+}
+
+function syncWizEditorFieldsIntoMemory() {
+  const cond = getActiveStudioCond();
+  if (!cond) return;
+  cond.source = document.getElementById("wEdSource").value.trim() || "flows/";
+  cond.status = document.getElementById("wEdStatus").value || "ok";
+  const factsObj = {
+    fee: document.getElementById("wEdFee").value.trim() || "—",
+    sla: document.getElementById("wEdSla").value.trim() || "—",
+    escalation: document.getElementById("wEdEsc").value.trim() || "—"
+  };
+  const checksList = document.getElementById("wEdChecks").value.split("\n").map(s => s.trim()).filter(Boolean);
+  if (wizEdLang === "uk") {
+    cond.labelUk = document.getElementById("wEdLabel").value.trim() || cond.label || "Умова";
+    cond.factsUk = factsObj;
+    cond.checksUk = checksList;
+    cond.replyStandardUk = document.getElementById("wEdRep1").value.trim();
+    cond.replyDeescalationUk = document.getElementById("wEdRep2").value.trim();
+  } else {
+    cond.label = document.getElementById("wEdLabel").value.trim() || "Condition";
+    cond.facts = factsObj;
+    cond.checks = checksList;
+    cond.replyStandard = document.getElementById("wEdRep1").value.trim();
+    cond.replyDeescalation = document.getElementById("wEdRep2").value.trim();
+  }
+  const escDept = document.getElementById("wEdEscDept").value.trim();
+  const escPri = document.getElementById("wEdEscPri").value || "Normal";
+  const escType = document.getElementById("wEdEscType").value.trim();
+  cond.escalationTicket = escDept
+    ? { dept: escDept, priority: escPri, issueType: escType || cond.label, summary: cond.label, checks: (cond.checks || []).join("; ") }
+    : "";
+}
+
+function loadWizConditionIntoForm() {
+  const ed = document.getElementById("stWizEditorBox");
+  const cond = getActiveStudioCond();
+  if (!cond) { ed.classList.add("hidden"); return; }
+  ed.classList.remove("hidden");
+  const tk = parseEscTemplate(cond.escalationTicket);
+  const isUk = wizEdLang === "uk";
+  const facts = (isUk && cond.factsUk) ? cond.factsUk : (cond.facts || {});
+  const checks = (isUk && Array.isArray(cond.checksUk)) ? cond.checksUk : (cond.checks || []);
+
+  document.getElementById("wEdStatus").value = cond.status || "ok";
+  document.getElementById("wEdLabel").value = (isUk ? (cond.labelUk || cond.label) : cond.label) || "";
+  document.getElementById("wEdSource").value = cond.source || "";
+  document.getElementById("wEdFee").value = facts.fee || "";
+  document.getElementById("wEdSla").value = facts.sla || "";
+  document.getElementById("wEdEsc").value = facts.escalation || "";
+  document.getElementById("wEdChecks").value = checks.join("\n");
+  document.getElementById("wEdRep1").value = (isUk ? (cond.replyStandardUk || "") : (cond.replyStandard || ""));
+  document.getElementById("wEdRep2").value = (isUk ? (cond.replyDeescalationUk || "") : (cond.replyDeescalation || ""));
+  const deptSel = document.getElementById("wEdEscDept");
+  const targetDept = (tk && tk.dept) || "";
+  const matchOpt = targetDept && [...deptSel.options].find(o => o.value.toLowerCase() === targetDept.toLowerCase() || o.value.toLowerCase().includes(targetDept.toLowerCase().split(" ")[0]));
+  deptSel.value = matchOpt ? matchOpt.value : "";
+  document.getElementById("wEdEscPri").value = (tk && tk.priority) || "Normal";
+  document.getElementById("wEdEscType").value = (tk && tk.issueType) || "";
+}
+
+function makeStudioWizRow(label, isSelected, onSelect, onMoveUp, onMoveDown, onRename, onDelete) {
+  const row = document.createElement("div");
+  row.className = "wiz-item-row";
+  const mainBtn = document.createElement("button");
+  mainBtn.className = "wiz-opt" + (isSelected ? " selected" : "");
+  mainBtn.textContent = label;
+  mainBtn.addEventListener("click", onSelect);
+  row.appendChild(mainBtn);
+  if (isSelected) {
+    const acts = document.createElement("div");
+    acts.className = "wiz-mini-acts";
+    const mk = (tTxt, tip, cls, fn) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn sm " + cls; b.textContent = tTxt; b.title = tip;
+      b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+      return b;
+    };
+    acts.appendChild(mk("↑", "Move up", "", onMoveUp));
+    acts.appendChild(mk("↓", "Move down", "", onMoveDown));
+    if (onRename) acts.appendChild(mk("✎", "Rename", "", onRename));
+    acts.appendChild(mk("×", "Delete", "danger", onDelete));
+    row.appendChild(acts);
+  }
+  return row;
+}
+
 function renderStudioWizard() {
   const cats = (state.wizard && state.wizard.categories) || [];
   const cWrap = document.getElementById("stWizCats"), sWrap = document.getElementById("stWizScens"), kWrap = document.getElementById("stWizConds");
@@ -2739,68 +3330,76 @@ function renderStudioWizard() {
   stWizCatIdx = Math.min(stWizCatIdx, cats.length - 1);
   const activeCat = cats[stWizCatIdx];
   cats.forEach((c, i) => {
-    const b = document.createElement("button"); b.className = "wiz-opt" + (i === stWizCatIdx ? " selected" : "");
-    b.textContent = `${c.icon || "•"} ${c.label || c.title}`;
-    b.addEventListener("click", () => { stWizCatIdx = i; stWizScenIdx = 0; stWizCondIdx = 0; renderStudioWizard(); });
-    cWrap.appendChild(b);
+    const lbl = `${c.icon || "•"} ${locField(c, "label", "labelUk") || c.title}`;
+    cWrap.appendChild(makeStudioWizRow(
+      lbl, i === stWizCatIdx,
+      () => { syncWizEditorFieldsIntoMemory(); stWizCatIdx = i; stWizScenIdx = 0; stWizCondIdx = 0; renderStudioWizard(); },
+      () => { if (i > 0) { [cats[i], cats[i - 1]] = [cats[i - 1], cats[i]]; stWizCatIdx = i - 1; renderStudioWizard(); } },
+      () => { if (i < cats.length - 1) { [cats[i], cats[i + 1]] = [cats[i + 1], cats[i]]; stWizCatIdx = i + 1; renderStudioWizard(); } },
+      () => {
+        const next = prompt(currentLang === "uk" ? "Нова назва категорії:" : "Rename category:", locField(c, "label", "labelUk"));
+        if (next && next.trim()) { if (currentLang === "uk") c.labelUk = next.trim(); else c.label = next.trim(); renderStudioWizard(); }
+      },
+      async () => { if (confirm(`Delete category "${c.label}"?`)) { cats.splice(i, 1); stWizCatIdx = Math.max(0, i - 1); await persistWizard(); } }
+    ));
   });
 
   const scens = activeCat.scenarios || [];
   stWizScenIdx = Math.min(stWizScenIdx, Math.max(0, scens.length - 1));
   const activeScen = scens[stWizScenIdx];
   scens.forEach((sc, i) => {
-    const b = document.createElement("button"); b.className = "wiz-opt" + (i === stWizScenIdx ? " selected" : "");
-    b.textContent = sc.label || sc.title;
-    b.addEventListener("click", () => { stWizScenIdx = i; stWizCondIdx = 0; renderStudioWizard(); });
-    sWrap.appendChild(b);
+    const lbl = locField(sc, "label", "labelUk") || sc.title;
+    sWrap.appendChild(makeStudioWizRow(
+      lbl, i === stWizScenIdx,
+      () => { syncWizEditorFieldsIntoMemory(); stWizScenIdx = i; stWizCondIdx = 0; renderStudioWizard(); },
+      () => { if (i > 0) { [scens[i], scens[i - 1]] = [scens[i - 1], scens[i]]; stWizScenIdx = i - 1; renderStudioWizard(); } },
+      () => { if (i < scens.length - 1) { [scens[i], scens[i + 1]] = [scens[i + 1], scens[i]]; stWizScenIdx = i + 1; renderStudioWizard(); } },
+      () => {
+        const next = prompt(currentLang === "uk" ? "Нова назва сценарію:" : "Rename scenario:", locField(sc, "label", "labelUk"));
+        if (next && next.trim()) { if (currentLang === "uk") sc.labelUk = next.trim(); else sc.label = next.trim(); renderStudioWizard(); }
+      },
+      async () => { if (confirm(`Delete scenario "${sc.label}"?`)) { scens.splice(i, 1); stWizScenIdx = Math.max(0, i - 1); await persistWizard(); } }
+    ));
   });
 
   const conds = (activeScen && activeScen.conditions) || [];
   stWizCondIdx = Math.min(stWizCondIdx, Math.max(0, conds.length - 1));
-  const activeCond = conds[stWizCondIdx];
   conds.forEach((cn, i) => {
-    const b = document.createElement("button"); b.className = "wiz-opt" + (i === stWizCondIdx ? " selected" : "");
-    b.textContent = cn.label;
-    b.addEventListener("click", () => { stWizCondIdx = i; renderStudioWizard(); });
-    kWrap.appendChild(b);
+    const lbl = locField(cn, "label", "labelUk");
+    kWrap.appendChild(makeStudioWizRow(
+      lbl, i === stWizCondIdx,
+      () => { syncWizEditorFieldsIntoMemory(); stWizCondIdx = i; renderStudioWizard(); },
+      () => { if (i > 0) { [conds[i], conds[i - 1]] = [conds[i - 1], conds[i]]; stWizCondIdx = i - 1; renderStudioWizard(); } },
+      () => { if (i < conds.length - 1) { [conds[i], conds[i + 1]] = [conds[i + 1], conds[i]]; stWizCondIdx = i + 1; renderStudioWizard(); } },
+      null,
+      async () => { await wizDeleteCurrentCondition(); }
+    ));
   });
 
-  const ed = document.getElementById("stWizEditorBox");
-  if (!activeCond) { ed.classList.add("hidden"); return; }
-  ed.classList.remove("hidden");
-  const tk = parseEscTemplate(activeCond.escalationTicket);
-  document.getElementById("wEdLabel").value = activeCond.label || "";
-  document.getElementById("wEdSource").value = activeCond.source || "";
-  document.getElementById("wEdFee").value = (activeCond.facts && activeCond.facts.fee) || "";
-  document.getElementById("wEdSla").value = (activeCond.facts && activeCond.facts.sla) || "";
-  document.getElementById("wEdEsc").value = (activeCond.facts && activeCond.facts.escalation) || "";
-  document.getElementById("wEdChecks").value = (activeCond.checks || []).join("\n");
-  document.getElementById("wEdRep1").value = activeCond.replyStandard || "";
-  document.getElementById("wEdRep2").value = activeCond.replyDeescalation || "";
-  document.getElementById("wEdEscDept").value = (tk && tk.dept) || "";
-  document.getElementById("wEdEscType").value = (tk && tk.issueType) || "";
+  loadWizConditionIntoForm();
 }
 
-function wizAddCategory() {
-  const label = prompt("New Category Name:"); if (!label || !label.trim()) return;
-  const icon = prompt("Emoji icon:", "📌") || "📌";
-  state.wizard.categories.push({ id: "cat_" + Date.now(), icon: icon.trim(), label: label.trim(), scenarios: [{ id: "scen_" + Date.now(), label: "New Scenario", conditions: [{ id: "cond_" + Date.now(), label: "Default Condition", status: "ok", source: "flows/", facts: { fee: "None", sla: "Standard", escalation: "No" }, checks: ["Verify player account in Admin."], replyStandard: "Hello! I would be happy to help you with this right away.", replyDeescalation: "I completely understand your frustration and I am here to help sort this out.", escalationTicket: "" }] }] });
-  stWizCatIdx = state.wizard.categories.length - 1; stWizScenIdx = 0; stWizCondIdx = 0; renderStudioWizard();
+function wizDuplicateCurrentCondition() {
+  syncWizEditorFieldsIntoMemory();
+  const cat = state.wizard.categories[stWizCatIdx], scen = cat && cat.scenarios[stWizScenIdx], cond = scen && scen.conditions[stWizCondIdx];
+  if (!cond) return;
+  const copy = JSON.parse(JSON.stringify(cond));
+  copy.id = "cond_" + Date.now();
+  copy.label = (copy.label || "Condition") + " (Copy)";
+  if (copy.labelUk) copy.labelUk = copy.labelUk + " (Копія)";
+  scen.conditions.splice(stWizCondIdx + 1, 0, copy);
+  stWizCondIdx += 1;
+  renderStudioWizard();
+  toast(currentLang === "uk" ? "✓ Умову дубльовано!" : "✓ Condition duplicated!");
 }
 
-function wizAddScenario() {
-  const cat = state.wizard.categories[stWizCatIdx]; if (!cat) { wizAddCategory(); return; }
-  const label = prompt("New Scenario Name:"); if (!label || !label.trim()) return;
-  cat.scenarios.push({ id: "scen_" + Date.now(), label: label.trim(), conditions: [{ id: "cond_" + Date.now(), label: "Default Condition", status: "ok", source: "flows/", facts: { fee: "None", sla: "Standard", escalation: "No" }, checks: ["Verify details in Admin."], replyStandard: "", replyDeescalation: "", escalationTicket: "" }] });
-  stWizScenIdx = cat.scenarios.length - 1; stWizCondIdx = 0; renderStudioWizard();
-}
-
-function wizAddCondition() {
-  const cat = state.wizard.categories[stWizCatIdx], scen = cat && cat.scenarios[stWizScenIdx];
-  if (!scen) { wizAddScenario(); return; }
-  const label = prompt("New Condition Label:"); if (!label || !label.trim()) return;
-  scen.conditions.push({ id: "cond_" + Date.now(), label: label.trim(), status: "ok", source: "flows/", facts: { fee: "None", sla: "Standard", escalation: "No" }, checks: ["Check Admin panel."], replyStandard: "", replyDeescalation: "", escalationTicket: "" });
-  stWizCondIdx = scen.conditions.length - 1; renderStudioWizard();
+function wizOpenInLiveWizard() {
+  const cat = state.wizard.categories[stWizCatIdx], scen = cat && cat.scenarios[stWizScenIdx], cond = scen && scen.conditions[stWizCondIdx];
+  if (!cond) return;
+  if (cat.optional === "crypto" && !cryptoMode) toggleCryptoMode(true);
+  wizCatId = cat.id; wizScenId = scen.id; wizCondId = cond.id;
+  switchTab("wizard");
+  renderWizard();
 }
 
 async function wizDeleteCurrentCondition() {
@@ -2813,17 +3412,7 @@ async function wizDeleteCurrentCondition() {
 }
 
 async function wizSaveEditor() {
-  const cat = state.wizard.categories[stWizCatIdx], scen = cat && cat.scenarios[stWizScenIdx], cond = scen && scen.conditions[stWizCondIdx];
-  if (!cond) return;
-  cond.label = document.getElementById("wEdLabel").value.trim() || "Condition";
-  cond.source = document.getElementById("wEdSource").value.trim() || "flows/";
-  cond.status = cond.status === "warn" ? "warn" : "ok";
-  cond.facts = { fee: document.getElementById("wEdFee").value.trim() || "—", sla: document.getElementById("wEdSla").value.trim() || "—", escalation: document.getElementById("wEdEsc").value.trim() || "—" };
-  cond.checks = document.getElementById("wEdChecks").value.split("\n").map(s => s.trim()).filter(Boolean);
-  cond.replyStandard = document.getElementById("wEdRep1").value.trim();
-  cond.replyDeescalation = document.getElementById("wEdRep2").value.trim();
-  const escDept = document.getElementById("wEdEscDept").value.trim(), escType = document.getElementById("wEdEscType").value.trim();
-  cond.escalationTicket = escDept ? { dept: escDept, issueType: escType || cond.label, summary: cond.label, checks: cond.checks.join("; ") } : "";
+  syncWizEditorFieldsIntoMemory();
   await persistWizard();
 }
 
