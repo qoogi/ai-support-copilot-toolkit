@@ -1,11 +1,11 @@
 # Knowledge Base Map (INDEX)
 
-> Single Source of Truth for the AI Support Copilot. After editing any SOP or macro, run `python scripts/sync.py` (or `sync.bat`) to regenerate `cockpit/data.js`, AutoHotkey v2 & Espanso macros, and the LLM system prompt (`hotkeys/support_system_prompt.txt`).
+> Single Source of Truth for the AI Support Copilot. Edit visually via **Studio Mode (`start.bat`)** or edit files directly and run `python scripts/sync.py` (`sync.bat`).
 
-| File | Topics / Keywords | Status |
+| File | Category | Sections / Topics |
 |---|---|---|
-| `flows/deposits_withdrawals.md` | Crypto deposits, withdrawals, TxID verification, confirmations, missing Memo/Tag, wrong network, below minimum | Demo SOP |
-| `flows/kyc_compliance.md` | KYC verification tiers, AML rollover policy, restricted regions, VPN policy, account security (2FA) | Demo SOP |
-| `flows/escalations.md` | L2 escalation matrix (Payments, Risk/Compliance, Tech), ticket templates, SLA targets | Demo SOP |
-| `flows/wizard.json` | Interactive 3-click Decision-Tree Flow Wizard (checklists, scripts, escalation auto-fill) | Demo Tree |
-| `macros/tone_of_voice.md` | Brand tone of voice, prohibited phrasing, hotkey macro definitions (`;hi`, `;tx`, `;esc`) | Demo Macros |
+| `flows/deposits_withdrawals.md` | Crypto / Payments | 1. Missing Crypto Deposit (Pending / Delayed), 2. Wrong Network / Cross-Chain Deposit, 3. Withdrawal Stuck in Pending |
+| `flows/escalations.md` | Escalations | Standard Internal Note Format |
+| `flows/kyc_compliance.md` | KYC / Compliance | 1. KYC Verification, 2. AML & Anti-Fraud Non-Disclosure, 3. Two-Factor Authentication (2FA) |
+| `flows/wizard.json` | Flow Wizard | Interactive 3-click Decision Trees (checklists, scripts, escalations) |
+| `macros/tone_of_voice.md` | Macros & Tone | Brand tone of voice + AutoHotkey/Espanso text-expander triggers |

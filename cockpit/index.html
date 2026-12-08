@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI Support Cockpit — Offline Toolkit</title>
+<title>AI Support Copilot Studio &amp; Cockpit</title>
 <style>
   :root {
     --bg: #0b1120;
-    --surface: #151e32;
-    --surface-2: #1e293b;
-    --border: #2d3b53;
+    --surface: #131c31;
+    --surface-2: #1c2740;
+    --border: #2a3954;
     --text: #f1f5f9;
     --muted: #94a3b8;
     --accent: #38bdf8;
     --accent-soft: rgba(56, 189, 248, 0.14);
     --green: #4ade80;
-    --green-bg: rgba(34, 197, 94, 0.16);
+    --green-bg: rgba(34, 197, 94, 0.15);
     --amber: #fbbf24;
     --amber-bg: rgba(245, 158, 11, 0.15);
     --red: #f87171;
-    --red-bg: rgba(248, 113, 113, 0.18);
+    --red-bg: rgba(248, 113, 113, 0.16);
     --radius: 10px;
   }
   body.light {
@@ -56,7 +56,7 @@
     box-shadow: 0 4px 16px rgba(0,0,0,0.22);
   }
   .top-row {
-    max-width: 1280px;
+    max-width: 1320px;
     margin: 0 auto 8px;
     display: flex;
     flex-wrap: wrap;
@@ -64,29 +64,24 @@
     align-items: center;
     justify-content: space-between;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .brand h1 { margin: 0; font-size: 1.05rem; }
-  .sync-badge {
+  .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .mode-badge {
     font-size: 0.72rem;
-    padding: 2px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
-    background: var(--green-bg);
-    color: var(--green);
-    border: 1px solid rgba(74, 222, 128, 0.35);
-    font-weight: 600;
+    font-weight: 700;
+    border: 1px solid var(--border);
   }
+  .mode-badge.live { background: var(--green-bg); color: var(--green); border-color: rgba(74, 222, 128, 0.4); }
+  .mode-badge.offline { background: var(--amber-bg); color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
   .clocks, .timers {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
     align-items: center;
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 0.79rem;
+    font-size: 0.78rem;
   }
   .clock-pill {
     padding: 4px 8px;
@@ -96,34 +91,21 @@
   }
   .clock-pill strong { color: var(--accent); }
   .timer-btn {
-    padding: 4px 9px;
+    padding: 4px 8px;
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--muted);
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     font-weight: 700;
     cursor: pointer;
   }
   .timer-btn.running { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .timer-btn.warn { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
-  .timer-btn.expired {
-    border-color: var(--red);
-    color: var(--red);
-    background: var(--red-bg);
-    animation: pulse 1s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-  }
-  .header-actions {
-    display: flex;
-    gap: 7px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
+  .timer-btn.expired { border-color: var(--red); color: var(--red); background: var(--red-bg); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   input, select, textarea {
     background: var(--bg);
     color: var(--text);
@@ -138,7 +120,7 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 2px var(--accent-soft);
   }
-  #globalSearch { width: 230px; max-width: 60vw; }
+  #globalSearch { width: 220px; max-width: 58vw; }
   .btn {
     padding: 7px 11px;
     border-radius: 7px;
@@ -149,21 +131,16 @@
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+    transition: border-color 0.15s, background 0.15s;
   }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .btn.primary, .btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #082f49;
-  }
-  .btn.success {
-    background: var(--green-bg);
-    border-color: var(--green);
-    color: var(--green);
-  }
-  .btn.danger:hover { border-color: var(--red); color: var(--red); }
+  .btn.primary, .btn.active { background: var(--accent); border-color: var(--accent); color: #082f49; }
+  .btn.success { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .btn.danger { border-color: rgba(248, 113, 113, 0.35); color: var(--red); }
+  .btn.danger:hover { border-color: var(--red); background: var(--red-bg); }
+  .btn.sm { padding: 4px 8px; font-size: 0.75rem; }
   .tabs {
-    max-width: 1280px;
+    max-width: 1320px;
     margin: 0 auto;
     display: flex;
     gap: 6px;
@@ -172,11 +149,7 @@
     justify-content: space-between;
   }
   .tab-group { display: flex; gap: 6px; flex-wrap: wrap; }
-  main {
-    max-width: 1280px;
-    margin: 14px auto 60px;
-    padding: 0 16px;
-  }
+  main { max-width: 1320px; margin: 14px auto 60px; padding: 0 16px; }
   .panel { display: none; }
   .panel.active { display: block; }
   .card {
@@ -198,16 +171,10 @@
     border-bottom: 1px solid var(--border);
     padding-bottom: 6px;
   }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-    gap: 14px;
-  }
-  .grid-3 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
-  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .studio-layout { display: grid; grid-template-columns: 280px 1fr; gap: 14px; }
+  @media (max-width: 820px) { .studio-layout { grid-template-columns: 1fr; } }
   .vars-bar {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -218,20 +185,18 @@
     border-radius: 8px;
     border: 1px solid var(--border);
   }
+  .field { margin-bottom: 8px; }
+  .field:last-child { margin-bottom: 0; }
   .field label {
     display: block;
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     color: var(--muted);
     margin-bottom: 3px;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
   }
   .field input, .field select, .field textarea { width: 100%; }
-  .macro-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 10px;
-  }
+  .macro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 10px; }
   .macro-item, .flow-item {
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -242,13 +207,7 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .item-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  .item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .item-title { font-weight: 700; font-size: 0.9rem; }
   .pill {
     font-size: 0.7rem;
@@ -258,30 +217,13 @@
     color: var(--accent);
     font-weight: 700;
   }
-  .pill.key {
-    background: var(--green-bg);
-    color: var(--green);
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  }
+  .pill.key { background: var(--green-bg); color: var(--green); font-family: ui-monospace, Consolas, monospace; }
   .pill.warn { background: var(--amber-bg); color: var(--amber); }
   .pill.ok { background: var(--green-bg); color: var(--green); }
-  .macro-text, .flow-body {
-    font-size: 0.85rem;
-    white-space: pre-wrap;
-    color: var(--text);
-  }
+  .macro-text, .flow-body { font-size: 0.85rem; white-space: pre-wrap; color: var(--text); }
   .item-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
-  .explorer-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .explorer-btn.recommended {
-    border-color: var(--green);
-    background: var(--green-bg);
-    color: var(--green);
-  }
+  .explorer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 10px; }
+  .explorer-btn.recommended { border-color: var(--green); background: var(--green-bg); color: var(--green); }
   .hint-box {
     margin-top: 8px;
     padding: 8px 11px;
@@ -299,33 +241,25 @@
     padding: 12px 14px;
     margin-bottom: 14px;
   }
-  .parser-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-    align-items: center;
-  }
-  /* Flow Wizard styles */
-  .wiz-steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
+  .parser-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  /* Drop Zone */
+  .drop-zone {
+    border: 2px dashed var(--accent);
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
     margin-bottom: 14px;
   }
-  .wiz-col {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-  }
-  .wiz-col-title {
-    font-size: 0.76rem;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
+  .drop-zone.dragover { background: var(--green-bg); border-color: var(--green); transform: scale(1.005); }
+  .drop-zone strong { display: block; font-size: 0.94rem; color: var(--accent); margin-bottom: 4px; }
+  .drop-zone span { font-size: 0.8rem; color: var(--muted); }
+  /* Flow Wizard styles */
+  .wiz-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .wiz-col { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .wiz-col-title { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
   .wiz-opt {
     width: 100%;
     text-align: left;
@@ -340,34 +274,16 @@
     cursor: pointer;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 7px;
   }
   .wiz-opt:last-child { margin-bottom: 0; }
   .wiz-opt:hover { border-color: var(--accent); }
-  .wiz-opt.selected {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .fact-box {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 9px 11px;
-  }
-  .fact-box small {
-    display: block;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 700;
-  }
+  .wiz-opt.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .fact-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+  .fact-box small { display: block; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
   .fact-box strong { font-size: 0.86rem; }
-  .check-list {
-    list-style: none;
-    padding: 0;
-    margin: 8px 0 0;
-  }
+  .check-list { list-style: none; padding: 0; margin: 8px 0 0; }
   .check-list li {
     display: flex;
     align-items: flex-start;
@@ -379,7 +295,7 @@
     font-size: 0.86rem;
     cursor: pointer;
   }
-  .check-list li.done { opacity: 0.6; text-decoration: line-through; }
+  .check-list li.done { opacity: 0.58; text-decoration: line-through; }
   .check-list input[type="checkbox"] { width: auto; margin-top: 3px; cursor: pointer; }
   .reply-box {
     background: var(--surface-2);
@@ -391,43 +307,23 @@
     justify-content: space-between;
     gap: 8px;
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.84rem;
-  }
-  th, td {
-    border: 1px solid var(--border);
-    padding: 7px 9px;
-    text-align: left;
-    vertical-align: top;
-  }
-  th {
-    background: var(--surface-2);
-    color: var(--muted);
-    font-size: 0.76rem;
-    text-transform: uppercase;
-  }
-  .progress-wrap {
-    height: 12px;
-    background: var(--bg);
-    border-radius: 999px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    margin: 8px 0;
-  }
-  .progress-bar {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent), var(--green));
-    width: 0%;
-    transition: width 0.2s;
-  }
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.88rem;
-    padding: 4px 0;
-    border-bottom: 1px dashed var(--border);
+  .sidebar-list { display: flex; flex-direction: column; gap: 6px; }
+  .toolbar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+  .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+  .progress-wrap { height: 12px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); width: 0%; transition: width 0.2s; }
+  .stat-row { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+  .banner {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--amber-bg);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: var(--amber);
+    font-size: 0.83rem;
+    margin-bottom: 12px;
   }
   .toast {
     position: fixed;
@@ -448,42 +344,41 @@
   }
   .toast.show { opacity: 1; transform: translateY(0); }
   .hidden { display: none !important; }
-  details summary { cursor: pointer; font-weight: 600; color: var(--accent); font-size: 0.87rem; }
 </style>
 </head>
 <body>
 <header>
   <div class="top-row">
     <div class="brand">
-      <h1>AI Support Cockpit</h1>
-      <span class="sync-badge" id="syncBadge">Не синхронізовано</span>
+      <h1>AI Support Copilot</h1>
+      <span class="mode-badge offline" id="modeBadge">● Offline Mode</span>
     </div>
     <div class="clocks">
       <div class="clock-pill">UTC: <strong id="clockUtc">--:--:--</strong></div>
       <div class="clock-pill">Local: <strong id="clockLocal">--:--:--</strong></div>
     </div>
-    <div class="timers" title="Клік — старт Hold-таймера (2:30). Повторний клік — скинути.">
-      <button class="timer-btn" id="hold0" onclick="toggleHold(0)">Чат 1: --:--</button>
-      <button class="timer-btn" id="hold1" onclick="toggleHold(1)">Чат 2: --:--</button>
-      <button class="timer-btn" id="hold2" onclick="toggleHold(2)">Чат 3: --:--</button>
+    <div class="timers" title="Click to start 2:30 hold timer. Click again to reset.">
+      <button class="timer-btn" id="hold0" onclick="toggleHold(0)">Chat 1: --:--</button>
+      <button class="timer-btn" id="hold1" onclick="toggleHold(1)">Chat 2: --:--</button>
+      <button class="timer-btn" id="hold2" onclick="toggleHold(2)">Chat 3: --:--</button>
     </div>
     <div class="header-actions">
-      <input id="globalSearch" type="search" placeholder="Пошук макросів/флоу ( / )" autocomplete="off" />
-      <button class="btn" onclick="exportBackup()">Export Custom</button>
-      <button class="btn" onclick="document.getElementById('importFile').click()">Import</button>
-      <input id="importFile" type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
+      <input id="globalSearch" type="search" placeholder="Search macros / flows ( / )" autocomplete="off" />
+      <button class="btn success hidden" id="syncNowBtn" onclick="triggerServerSync()">⟳ Sync All</button>
+      <button class="btn" id="langBtn" onclick="toggleLang()">UA</button>
       <button class="btn" id="themeBtn">Light</button>
     </div>
   </div>
   <nav class="tabs" id="tabBar">
     <div class="tab-group">
-      <button class="btn active" data-tab="wizard">1. Flow Wizard (3 кліки)</button>
-      <button class="btn" data-tab="macros">2. Макроси (EN)</button>
-      <button class="btn" data-tab="crypto">3. Крипто &amp; Експлорери</button>
-      <button class="btn" data-tab="tools">4. Утиліти &amp; Ескалації</button>
-      <button class="btn" data-tab="flows">5. База Флоу</button>
+      <button class="btn active" data-tab="wizard" data-i18n="tab_wizard">1. Flow Wizard</button>
+      <button class="btn" data-tab="macros" data-i18n="tab_macros">2. Macros &amp; Hotkeys</button>
+      <button class="btn" data-tab="crypto" data-i18n="tab_crypto">3. Crypto Explorers</button>
+      <button class="btn" data-tab="tools" data-i18n="tab_tools">4. Utilities &amp; Escalations</button>
+      <button class="btn" data-tab="flows" data-i18n="tab_flows">5. Knowledge Base</button>
+      <button class="btn success" data-tab="studio" data-i18n="tab_studio">✦ 6. Studio (Add / Edit)</button>
     </div>
-    <button class="btn" id="toggleParserBtn" onclick="toggleParser()">⚡ Розбір повідомлення клієнта</button>
+    <button class="btn" id="toggleParserBtn" onclick="toggleParser()" data-i18n="btn_parser">⚡ Parse Customer Message</button>
   </nav>
 </header>
 
@@ -491,24 +386,24 @@
   <!-- GLOBAL OFFLINE MESSAGE PARSER -->
   <section id="parserDrawer" class="parser-bar hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
-      <strong style="color:var(--accent);font-size:0.88rem">⚡ Офлайн-парсер повідомлення клієнта (автопідстановка в Макроси, Експлорер і Тікет)</strong>
+      <strong style="color:var(--accent);font-size:0.88rem" data-i18n="parser_title">⚡ Offline Message Parser — auto-fills Macros, Explorer &amp; Escalation Ticket (100% local)</strong>
       <div style="display:flex;gap:6px">
-        <button class="btn" onclick="clearParser()">Очистити</button>
-        <button class="btn" onclick="toggleParser()">Сховати</button>
+        <button class="btn sm" onclick="clearParser()">Clear</button>
+        <button class="btn sm" onclick="toggleParser()">Hide</button>
       </div>
     </div>
-    <textarea id="rawMsgInput" rows="2" style="width:100%" placeholder="Встав сюди текст від клієнта (напр.: Hi, I sent 250 USDT via TRC-20, hash 4f7c... still pending!) — все обробляється 100% локально в браузері"></textarea>
+    <textarea id="rawMsgInput" rows="2" style="width:100%" placeholder="Paste a customer message (e.g. Hi, I sent 250 USDT via TRC-20, tx 4f7c... still pending) — processed 100% locally in your browser"></textarea>
     <div id="parserChips" class="parser-chips"></div>
   </section>
 
   <!-- SHARED LIVE VARIABLES BAR (Visible on Wizard & Macros) -->
   <section id="sharedVarsCard" class="vars-bar">
-    <div class="field"><label>{COIN}</label><input id="varCoin" placeholder="USDT / BTC / BFG" value="USDT" /></div>
+    <div class="field"><label>{COIN}</label><input id="varCoin" placeholder="USDT / BTC / ETH" value="USDT" /></div>
     <div class="field"><label>{NETWORK}</label><input id="varNet" placeholder="TRC-20 / BEP-20" value="TRC-20" /></div>
     <div class="field"><label>{AMOUNT}</label><input id="varAmt" placeholder="100 USDT" value="100 USDT" /></div>
     <div class="field"><label>{TIME}</label><input id="varTime" placeholder="2–3 minutes" value="2–3 minutes" /></div>
     <div class="field" style="display:flex;align-items:flex-end">
-      <button class="btn" style="width:100%" onclick="clearVars()">Очистити змінні</button>
+      <button class="btn" style="width:100%" onclick="clearVars()" data-i18n="btn_clear_vars">Clear Variables</button>
     </div>
   </section>
 
@@ -516,20 +411,23 @@
   <section id="tab-wizard" class="panel active">
     <div class="card">
       <h2>
-        <span>Flow Wizard — Дерево рішень у 3 кліки</span>
-        <button class="btn" onclick="resetWizard()">Скинути вибір</button>
+        <span data-i18n="wiz_heading">Flow Wizard — 3-Click Decision Tree</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn sm" onclick="openStudioSub('wizard')">✎ Edit Tree in Studio</button>
+          <button class="btn sm" onclick="resetWizard()">Reset</button>
+        </div>
       </h2>
       <div class="wiz-steps">
         <div class="wiz-col">
-          <div class="wiz-col-title">Крок 1. Категорія</div>
+          <div class="wiz-col-title"><span data-i18n="step1">Step 1. Category</span></div>
           <div id="wizStep1"></div>
         </div>
         <div class="wiz-col">
-          <div class="wiz-col-title">Крок 2. Ситуація</div>
+          <div class="wiz-col-title"><span data-i18n="step2">Step 2. Scenario</span></div>
           <div id="wizStep2"></div>
         </div>
         <div class="wiz-col">
-          <div class="wiz-col-title">Крок 3. Умова</div>
+          <div class="wiz-col-title"><span data-i18n="step3">Step 3. Condition</span></div>
           <div id="wizStep3"></div>
         </div>
       </div>
@@ -541,57 +439,42 @@
   <section id="tab-macros" class="panel">
     <div class="card">
       <h2>
-        <span>Швидкі макроси (EN) — синхронізовано з macros/tone_of_voice.md</span>
-        <span style="font-size:0.78rem;color:var(--muted)">Зелені бейджі = тригери для AutoHotkey / Espanso</span>
+        <span data-i18n="macros_heading">Reply Macros &amp; Hotkey Triggers</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span style="font-size:0.76rem;color:var(--muted)">Green pill = AutoHotkey / Espanso trigger</span>
+          <button class="btn sm success" onclick="openStudioSub('macros')">+ Add / Manage in Studio</button>
+        </div>
       </h2>
-
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center" id="macroCats"></div>
       <div class="macro-grid" id="macroList"></div>
-
-      <details style="margin-top:14px">
-        <summary>+ Додати власний локальний макрос (не затирається при sync.bat)</summary>
-        <div class="vars-bar" style="margin-top:8px">
-          <div class="field"><label>Назва</label><input id="newMacroTitle" placeholder="Напр. BFG Staking Min" /></div>
-          <div class="field"><label>Категорія</label>
-            <select id="newMacroCat">
-              <option>General</option><option>Crypto</option><option>KYC</option><option>Bonuses</option><option>De-escalation</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label>Текст макросу (можна використовувати {COIN}, {NETWORK}, {AMOUNT}, {TIME})</label>
-          <textarea id="newMacroText" rows="3" placeholder="Встав англійський шаблон..."></textarea>
-        </div>
-        <button class="btn primary" style="margin-top:8px" onclick="addMacro()">Зберегти макрос</button>
-      </details>
     </div>
   </section>
 
   <!-- TAB 3: CRYPTO EXPLORERS -->
   <section id="tab-crypto" class="panel">
     <div class="card">
-      <h2>Blockchain Explorer Launcher (1-клік перевірка TxID / Адреси)</h2>
+      <h2>Blockchain Explorer Launcher (1-Click TxID / Address Lookup)</h2>
       <div class="field">
-        <label>Встав TxID (хеш транзакції) або адресу гаманця</label>
-        <input id="txInput" placeholder="Напр. 0x... або T... або bc1... або хеш транзакції" oninput="detectNetwork()" />
+        <label>Paste TxID (transaction hash) or wallet address</label>
+        <input id="txInput" placeholder="e.g. 0x... or T... or bc1... or 64-char hash" oninput="detectNetwork()" />
       </div>
       <div id="netHint" class="hint-box"></div>
       <div class="explorer-grid" id="explorerBtns"></div>
     </div>
 
     <div class="card">
-      <h2>Шпаргалка мереж і форматів адрес</h2>
+      <h2>Quick Network &amp; Address Format Reference</h2>
       <table>
-        <thead><tr><th>Мережа</th><th>Монети</th><th>Формат адреси</th><th>Memo / Tag</th><th>Нюанс</th></tr></thead>
+        <thead><tr><th>Network</th><th>Common Assets</th><th>Address Format</th><th>Memo / Tag</th><th>Support Tip</th></tr></thead>
         <tbody>
-          <tr><td><strong>BEP-20 (BSC)</strong></td><td>BNB, <strong>BFG</strong>, USDT</td><td><code>0x...</code> (42 симв.)</td><td>Ні</td><td>Рідна мережа BFG; дешеві швидкі tx</td></tr>
-          <tr><td><strong>ERC-20 (ETH)</strong></td><td>ETH, USDT, USDC</td><td><code>0x...</code> (42 симв.)</td><td>Ні</td><td>Той самий формат <code>0x</code>, часто плутають з BSC/Polygon</td></tr>
-          <tr><td><strong>TRC-20 (TRON)</strong></td><td>TRX, USDT</td><td><code>T...</code> (34 симв.)</td><td>Ні</td><td>Дуже популярна для USDT, зазвичай 1–3 хв</td></tr>
-          <tr><td><strong>Bitcoin (BTC)</strong></td><td>BTC</td><td><code>1...</code>, <code>3...</code>, <code>bc1...</code></td><td>Ні</td><td>При низькій комісії може висіти в mempool 10–60+ хв</td></tr>
-          <tr><td><strong>Solana (SOL)</strong></td><td>SOL, USDT, USDC</td><td>32–44 Base58</td><td>Ні</td><td>Швидка, але інколи трапляються dropped tx</td></tr>
-          <tr><td><strong>TON</strong></td><td>TON, USDT (TON)</td><td><code>EQ...</code> / <code>UQ...</code></td><td><strong>ТАК (Comment)</strong></td><td>Часто забувають Memo/Comment!</td></tr>
-          <tr><td><strong>XRP (Ripple)</strong></td><td>XRP</td><td><code>r...</code></td><td><strong>ТАК (Dest Tag)</strong></td><td>Без Destination Tag не зараховується автоматично</td></tr>
-          <tr><td><strong>Polygon / Arbitrum</strong></td><td>POL, ETH, USDT</td><td><code>0x...</code> (42 симв.)</td><td>Ні</td><td>Завжди звіряй точну мережу відправки</td></tr>
+          <tr><td><strong>BEP-20 (BSC)</strong></td><td>BNB, USDT, USDC</td><td><code>0x...</code> (42 chars)</td><td>No</td><td>Same <code>0x</code> format as ERC-20 — always verify chain!</td></tr>
+          <tr><td><strong>ERC-20 (Ethereum)</strong></td><td>ETH, USDT, USDC</td><td><code>0x...</code> (42 chars)</td><td>No</td><td>Higher gas fees; often confused with BSC/Polygon/Arbitrum</td></tr>
+          <tr><td><strong>TRC-20 (TRON)</strong></td><td>TRX, USDT</td><td><code>T...</code> (34 chars)</td><td>No</td><td>Fast &amp; low cost (~1–3 min confirmations)</td></tr>
+          <tr><td><strong>Bitcoin (BTC)</strong></td><td>BTC</td><td><code>1...</code>, <code>3...</code>, <code>bc1...</code></td><td>No</td><td>Low-fee txs may stay in mempool 10–60+ min</td></tr>
+          <tr><td><strong>Solana (SOL)</strong></td><td>SOL, USDT, USDC</td><td>32–44 Base58</td><td>No</td><td>Fast, occasional congestion / dropped txs</td></tr>
+          <tr><td><strong>TON</strong></td><td>TON, USDT (TON)</td><td><code>EQ...</code> / <code>UQ...</code></td><td><strong>YES (Comment)</strong></td><td>Missing Memo/Comment is the #1 deposit issue</td></tr>
+          <tr><td><strong>XRP (Ripple)</strong></td><td>XRP</td><td><code>r...</code></td><td><strong>YES (Dest Tag)</strong></td><td>Missing Destination Tag prevents auto-credit</td></tr>
+          <tr><td><strong>Polygon / Arbitrum</strong></td><td>POL, ETH, USDT</td><td><code>0x...</code> (42 chars)</td><td>No</td><td>Always verify exact network on sender screenshot</td></tr>
         </tbody>
       </table>
     </div>
@@ -599,215 +482,354 @@
 
   <!-- TAB 4: UTILITIES & ESCALATIONS -->
   <section id="tab-tools" class="panel">
-    <div class="grid-2">
-      <div class="card">
-        <h2>Калькулятор Вейджера та AML Rollover</h2>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px" title="Швидкі пресети AML Rollover (ToS §17.1, §17.4)">
-          <button class="btn" style="padding:4px 8px;font-size:0.75rem" onclick="setWagerPreset(1)">AML Crypto 1x (Casino)</button>
-          <button class="btn" style="padding:4px 8px;font-size:0.75rem" onclick="setWagerPreset(2)">AML Fiat 2x (Casino)</button>
-          <button class="btn" style="padding:4px 8px;font-size:0.75rem" onclick="setWagerPreset(3)">AML Sports 3x</button>
-          <button class="btn" style="padding:4px 8px;font-size:0.75rem" onclick="setWagerPreset(10)">AML Futures 10x</button>
-          <button class="btn" style="padding:4px 8px;font-size:0.75rem" onclick="setWagerPreset(35)">Bonus 35x</button>
-        </div>
-        <div style="font-size:0.76rem;color:var(--muted);margin-bottom:8px">ToS §17.1: Крипто-rollover НЕ діє на <strong>BFG депозити</strong> та <strong>Rank 5+</strong>.</div>
-        <div class="field" style="margin-bottom:8px"><label>Сума депозиту / бонусу</label><input id="wBonus" type="number" step="any" value="100" oninput="calcWager()" /></div>
-        <div class="field" style="margin-bottom:8px"><label>Множник (x)</label><input id="wMult" type="number" step="any" value="1" oninput="calcWager()" /></div>
-        <div class="field" style="margin-bottom:8px"><label>Вже відіграно</label><input id="wDone" type="number" step="any" value="0" oninput="calcWager()" /></div>
-        <div class="progress-wrap"><div class="progress-bar" id="wBar"></div></div>
-        <div class="stat-row"><span>Потрібно всього:</span><strong id="wTotal">100.00</strong></div>
-        <div class="stat-row"><span>Залишилось відіграти:</span><strong id="wLeft">100.00</strong></div>
-        <div class="stat-row" style="border:none"><span>Прогрес:</span><strong id="wPct">0.0%</strong></div>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="card" style="margin-bottom:0">
-          <h2>🌍 Перевірка Restricted GEO (ToS §3.3)</h2>
-          <div class="field">
-            <label>Введи країну (EN або UA, напр. Poland, USA, UK, Україна, UAE)</label>
-            <input id="geoInput" placeholder="Почни вводити назву країни або код (US, DE, UA)..." oninput="checkGeo()" autocomplete="off" />
-          </div>
-          <div id="geoResult" style="margin-top:8px;font-size:0.86rem"></div>
-        </div>
-
-        <div class="card" style="margin-bottom:0">
-          <h2>Конвертер часу UTC ↔ Локальний</h2>
-          <div class="field" style="margin-bottom:8px">
-            <label>Встав дату/час у UTC (напр. 2026-12-03 10:15 або 10:15)</label>
-            <input id="utcInput" placeholder="YYYY-MM-DD HH:MM або HH:MM" oninput="convertUtc()" />
-          </div>
-          <button class="btn" onclick="fillNowUtc()">Підставити поточний UTC</button>
-          <div id="utcResult" style="margin-top:10px;font-size:0.88rem"></div>
-        </div>
-      </div>
-    </div>
-
     <div class="card">
       <h2>
-        <span>Генератор внутрішнього тікета ескалації</span>
+        <span>Internal Escalation Ticket Builder</span>
         <div style="display:flex;gap:6px">
-          <button class="btn" onclick="clearEsc()">Очистити</button>
-          <button class="btn primary" onclick="copyEsc()">Copy Ticket</button>
+          <button class="btn sm" onclick="clearEsc()">Clear</button>
+          <button class="btn sm primary" onclick="copyEsc()">Copy Ticket</button>
         </div>
       </h2>
       <div class="vars-bar">
-        <div class="field"><label>Відділ</label>
+        <div class="field"><label>Department</label>
           <select id="eDept" onchange="buildEsc()">
-            <option>Payments / Finance</option><option>KYC / Compliance</option><option>Risk / Fraud</option><option>Tech / Game Providers</option><option>Sportsbook</option><option>VIP</option>
+            <option>Payments / Finance</option><option>KYC / Compliance</option><option>Risk / Fraud</option><option>Tech Support</option><option>Billing / Refunds</option><option>VIP / Account Management</option>
           </select>
         </div>
-        <div class="field"><label>Тип кейсу</label><input id="eType" placeholder="Pending Withdrawal / Missing Memo" oninput="buildEsc()" /></div>
-        <div class="field"><label>User ID</label><input id="eUser" placeholder="(заповни в робочому тікеті)" oninput="buildEsc()" /></div>
+        <div class="field"><label>Issue Type</label><input id="eType" placeholder="Confirmed Deposit Not Credited" oninput="buildEsc()" /></div>
+        <div class="field"><label>User ID</label><input id="eUser" placeholder="[fill in admin]" oninput="buildEsc()" /></div>
         <div class="field"><label>Coin / Network / Amount</label><input id="eAsset" placeholder="USDT / TRC-20 / 250 USDT" oninput="buildEsc()" /></div>
-        <div class="field"><label>TxID / Round ID / Bet ID</label><input id="eRef" placeholder="Hash або ID" oninput="buildEsc()" /></div>
+        <div class="field"><label>TxID / Order ID / Ref</label><input id="eRef" placeholder="Hash or reference ID" oninput="buildEsc()" /></div>
       </div>
       <div class="grid-2">
-        <div class="field"><label>Короткий опис (Summary)</label><textarea id="eSummary" rows="2" placeholder="Player deposited USDT without Memo..." oninput="buildEsc()"></textarea></div>
-        <div class="field"><label>Що вже перевірено (L1 Checks)</label><textarea id="eChecks" rows="2" placeholder="Verified confirmed on explorer; sender screenshot collected." oninput="buildEsc()"></textarea></div>
+        <div class="field"><label>Summary</label><textarea id="eSummary" rows="2" placeholder="Concise summary of the customer issue..." oninput="buildEsc()"></textarea></div>
+        <div class="field"><label>L1 Checks Completed</label><textarea id="eChecks" rows="2" placeholder="Verified confirmed on explorer; sender screenshot collected." oninput="buildEsc()"></textarea></div>
       </div>
       <div class="field" style="margin-top:8px">
-        <label>Готовий тікет (прев'ю)</label>
+        <label>Formatted Ticket Preview</label>
         <textarea id="ePreview" rows="8" readonly style="font-family:ui-monospace,Consolas,monospace"></textarea>
       </div>
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <h2>Калькулятор Staking Early Redemption (5%)</h2>
-        <div class="vars-bar" style="margin-bottom:8px">
-          <div class="field"><label>Сума стейку (Principal)</label><input id="stPrin" type="number" step="any" value="1000" oninput="calcStaking()" /></div>
-          <div class="field"><label>Вже забрано нагород (Claimed)</label><input id="stClaimed" type="number" step="any" value="0" oninput="calcStaking()" /></div>
+        <h2>Rollover / Wagering Calculator</h2>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">
+          <button class="btn sm" onclick="setWagerPreset(1)">1x Rollover</button>
+          <button class="btn sm" onclick="setWagerPreset(2)">2x Rollover</button>
+          <button class="btn sm" onclick="setWagerPreset(3)">3x Rollover</button>
+          <button class="btn sm" onclick="setWagerPreset(10)">10x</button>
+          <button class="btn sm" onclick="setWagerPreset(35)">35x Bonus</button>
         </div>
-        <div class="stat-row"><span>Штраф 5% (Penalty Fee):</span><strong id="stFee">50.00</strong></div>
-        <div class="stat-row" style="border:none"><span>Повернеться на баланс:</span><strong id="stOut" style="color:var(--green)">950.00</strong></div>
-        <div style="font-size:0.76rem;color:var(--muted);margin-top:4px">Формула Staking §2.2: Principal − 5% Fee − All Claimed Rewards.</div>
+        <div class="field"><label>Base Amount (Deposit / Bonus)</label><input id="wBonus" type="number" step="any" value="100" oninput="calcWager()" /></div>
+        <div class="field"><label>Multiplier (x)</label><input id="wMult" type="number" step="any" value="1" oninput="calcWager()" /></div>
+        <div class="field"><label>Already Completed</label><input id="wDone" type="number" step="any" value="0" oninput="calcWager()" /></div>
+        <div class="progress-wrap"><div class="progress-bar" id="wBar"></div></div>
+        <div class="stat-row"><span>Total Required:</span><strong id="wTotal">100.00</strong></div>
+        <div class="stat-row"><span>Remaining:</span><strong id="wLeft">100.00</strong></div>
+        <div class="stat-row" style="border:none"><span>Progress:</span><strong id="wPct">0.0%</strong></div>
       </div>
 
-      <div class="card">
-        <h2>Калькулятор Bonus Max Cashout (x1.2 / x1.5)</h2>
-        <div class="vars-bar" style="margin-bottom:8px">
-          <div class="field"><label>Початкова сума бонусу</label><input id="mcInit" type="number" step="any" value="100" oninput="calcMaxCashout()" /></div>
-          <div class="field"><label>Тип бонусу</label>
-            <select id="mcType" onchange="calcMaxCashout()">
-              <option value="1.2">Welcome Deposit Bonus (x1.2)</option>
-              <option value="1.5">Welcome Free Spins / Promo Pack (x1.5)</option>
-            </select>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="margin-bottom:0">
+          <h2>🌍 Restricted Jurisdiction Quick-Check</h2>
+          <div class="field">
+            <label>Type country name or ISO code (e.g. US, UK, DE, Iran, North Korea)</label>
+            <input id="geoInput" placeholder="Start typing country or 2-letter code..." oninput="checkGeo()" autocomplete="off" />
           </div>
+          <div id="geoResult" style="margin-top:8px;font-size:0.86rem"></div>
         </div>
-        <div class="stat-row"><span>Макс. виплата на Main при Claim:</span><strong id="mcMax" style="color:var(--accent)">120.00</strong></div>
-        <div style="font-size:0.76rem;color:var(--muted);margin-top:4px">Усе понад ліміт автоматично списується при натисканні Claim Bonus.</div>
-      </div>
-    </div>
 
-    <div class="grid-2">
-      <div class="card">
-        <h2>Шпаргалка: Bonus Calendar (Баланс / Календар)</h2>
-        <table>
-          <thead><tr><th>Бонус</th><th>Ranks 1–10 / Transfer</th><th>VIP (Rank 10+)</th></tr></thead>
-          <tbody>
-            <tr><td><strong>Cashback</strong> (Вт/Пт)</td><td>R1–5: 50%/50% (3д)<br/>R6–9/Tr: 75%/25% (3д)</td><td><strong>100% на баланс</strong></td></tr>
-            <tr><td><strong>Rakeback</strong> (20 хв)</td><td>50% / 50% (3д)</td><td>70% / 30% (2д)</td></tr>
-            <tr><td><strong>Weekly</strong> (Сб)</td><td>25% / 75% (7д)</td><td>30% / 70% (5д)</td></tr>
-            <tr><td><strong>Monthly</strong> (без бота)</td><td>25% / 75% (30д)</td><td>25% / 75% (15д)</td></tr>
-            <tr><td><strong>Monthly</strong> (+TG Bot)</td><td>25% / 75% (15д)</td><td>30% / 70% (10д)</td></tr>
-            <tr><td><strong>Crypto Staking</strong></td><td>50% / 50% (6д)</td><td>50% / 50% (3д)</td></tr>
-          </tbody>
-        </table>
-        <div style="font-size:0.76rem;color:var(--muted);margin-top:6px">Календар: 3 частини кожні 8г (08:00/16:00/00:00); клейм 24г (VIP 4д). Мін. $0.003/день.</div>
-      </div>
-
-      <div class="card">
-        <h2>Шпаргалка: Flexible Staking Required Wager (30д)</h2>
-        <table>
-          <thead><tr><th>Сума балансів у Flexible Staking</th><th>Потрібний вейджер за 30 днів</th></tr></thead>
-          <tbody>
-            <tr><td>$10 – $250</td><td><strong>$10</strong></td></tr>
-            <tr><td>$251 – $500</td><td><strong>$1,000</strong></td></tr>
-            <tr><td>$501 – $1,000</td><td><strong>$5,000</strong></td></tr>
-            <tr><td>$1,001 – $5,000</td><td><strong>$10,000</strong></td></tr>
-            <tr><td>$5,001 – $25,000</td><td><strong>$25,000</strong></td></tr>
-            <tr><td>$25,001 – $100,000</td><td><strong>$75,000</strong></td></tr>
-          </tbody>
-        </table>
-        <div style="font-size:0.76rem;color:var(--muted);margin-top:6px">Множники вейджера для Staking: Originals 0.75x • Slots 1x • Sports 3x • Live/Table 0x.</div>
+        <div class="card" style="margin-bottom:0">
+          <h2>UTC ↔ Local Time Converter</h2>
+          <div class="field">
+            <label>Paste UTC timestamp (e.g. 2026-12-08 14:30 or 14:30)</label>
+            <input id="utcInput" placeholder="YYYY-MM-DD HH:MM or HH:MM" oninput="convertUtc()" />
+          </div>
+          <button class="btn sm" onclick="fillNowUtc()">Fill Current UTC</button>
+          <div id="utcResult" style="margin-top:10px;font-size:0.88rem"></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 5: SYNCED FLOWS -->
+  <!-- TAB 5: KNOWLEDGE BASE (FLOWS) -->
   <section id="tab-flows" class="panel">
     <div class="card">
-      <h2>База Флоу — автосинхронізація з flows/*.md (пошук через / зверху)</h2>
+      <h2>
+        <span data-i18n="kb_heading">Knowledge Base — Synced SOP Cards</span>
+        <button class="btn sm success" onclick="openStudioSub('flows')">+ Add / Import SOP in Studio</button>
+      </h2>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center" id="flowTags"></div>
       <div class="macro-grid" id="flowList"></div>
+    </div>
+  </section>
 
-      <details style="margin-top:14px">
-        <summary>+ Додати власну локальну картку флоу (не затирається при sync.bat)</summary>
-        <div class="vars-bar" style="margin-top:8px">
-          <div class="field"><label>Заголовок кейсу</label><input id="newFlowTitle" placeholder="Напр. BFG Staking Payout Missing" /></div>
-          <div class="field"><label>Тег / Категорія</label><input id="newFlowTag" placeholder="Crypto / KYC / Bonus / Tech" /></div>
+  <!-- TAB 6: VISUAL STUDIO (NO CODE / NO MARKDOWN / NO JSON REQUIRED!) -->
+  <section id="tab-studio" class="panel">
+    <div id="offlineBanner" class="banner hidden">
+      <strong>Running in Offline Static Mode:</strong> Changes save in your browser storage and you can download ready-to-use files below.
+      For automatic direct saving to <code>flows/</code>, <code>macros/</code>, and 1-click AutoHotkey/LLM sync, launch via <strong><code>start.bat</code></strong> (or <code>python app.py</code>).
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>✦ Knowledge Base Studio — Visual Editor (No Code Needed)</span>
+        <div class="sub-tabs" style="margin-bottom:0" id="studioSubTabs">
+          <button class="btn sm active" data-sub="flows">📄 Flows &amp; File Drop</button>
+          <button class="btn sm" data-sub="macros">💬 Macros &amp; Hotkeys</button>
+          <button class="btn sm" data-sub="wizard">🧭 Flow Wizard Builder</button>
+          <button class="btn sm" data-sub="exports">📦 Exports &amp; Backup</button>
         </div>
-        <div class="field">
-          <label>Покроковий алгоритм дій</label>
-          <textarea id="newFlowBody" rows="4" placeholder="1. Перевір в адмінці...&#10;2. Звір у експлорері...&#10;3. Ескалація: ..."></textarea>
+      </h2>
+
+      <!-- STUDIO SUB 1: FLOWS & DRAG-AND-DROP IMPORTER -->
+      <div id="studio-flows" class="studio-sub">
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('flowFilePicker').click()">
+          <strong>📂 Drag &amp; Drop any .md or .txt guideline file here (or click to browse)</strong>
+          <span>Plain text or Markdown works automatically — we format it into clean SOP cards and sync your AI prompt in 1 click!</span>
+          <input type="file" id="flowFilePicker" accept=".md,.txt,.markdown" class="hidden" onchange="handleFlowFilePick(event)" />
         </div>
-        <button class="btn primary" style="margin-top:8px" onclick="addFlow()">Зберегти картку</button>
-      </details>
+
+        <div class="studio-layout">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong style="font-size:0.84rem;color:var(--muted)">YOUR SOP FILES</strong>
+              <button class="btn sm primary" onclick="newFlowEditor()">+ New Flow</button>
+            </div>
+            <div class="sidebar-list" id="studioFlowSidebar"></div>
+          </div>
+
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px">
+            <div class="grid-2" style="gap:8px">
+              <div class="field"><label>SOP Title</label><input id="edFlowTitle" placeholder="e.g. Refund & Chargeback Policy" /></div>
+              <div class="field"><label>Category Tag</label><input id="edFlowTag" placeholder="e.g. Billing / Crypto / KYC" /></div>
+            </div>
+            <div class="field">
+              <label>File Name (auto-generated if blank)</label>
+              <input id="edFlowFile" placeholder="e.g. refund_policy.md" />
+            </div>
+            <div class="field">
+              <label>Guideline Content (paste plain text or use quick formatting buttons)</label>
+              <div class="toolbar">
+                <button class="btn sm" onclick="insertFlowSnippet('\n## New Section Title\n- ')">+ Section (##)</button>
+                <button class="btn sm" onclick="insertFlowSnippet('\n- **Check:** ')">+ Check Bullet</button>
+                <button class="btn sm" onclick="insertFlowSnippet('\n- **Escalation:** Yes — Department (required fields)')">+ Escalation Rule</button>
+                <button class="btn sm" onclick="insertFlowSnippet('\n- **SLA:** ')">+ SLA Note</button>
+              </div>
+              <textarea id="edFlowBody" rows="12" style="font-family:ui-monospace,Consolas,monospace;font-size:0.83rem" placeholder="Paste your company guidelines here — plain text or Markdown!&#10;&#10;## 1. Main Rule&#10;- Step 1: Check Admin...&#10;- Step 2: Escalate if needed..."></textarea>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn danger" id="btnDelFlow" onclick="deleteCurrentFlow()">Delete Flow</button>
+              <div style="display:flex;gap:6px">
+                <button class="btn" onclick="downloadCurrentFlowMd()">Download .md</button>
+                <button class="btn primary" onclick="saveCurrentFlow()">💾 Save Flow &amp; Auto-Sync</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDIO SUB 2: VISUAL MACRO EDITOR -->
+      <div id="studio-macros" class="studio-sub hidden">
+        <div class="grid-2">
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px">
+            <h3 style="margin:0 0 10px;font-size:0.92rem;color:var(--accent)" id="macroFormHeading">+ Add New Macro</h3>
+            <input type="hidden" id="edMacroIdx" value="-1" />
+            <div class="field"><label>Macro Title</label><input id="edMacroTitle" placeholder="e.g. Request Transaction Hash" /></div>
+            <div class="grid-2" style="gap:8px">
+              <div class="field"><label>Category</label>
+                <input id="edMacroCat" list="macroCatSuggestions" placeholder="General / Crypto / KYC" value="General" />
+                <datalist id="macroCatSuggestions"><option value="General"></option><option value="Crypto"></option><option value="KYC"></option><option value="Billing"></option><option value="De-escalation"></option><option value="Escalations"></option></datalist>
+              </div>
+              <div class="field"><label>Hotkey Trigger (AutoHotkey / Espanso)</label><input id="edMacroKey" placeholder="e.g. ;tx or ;wait" /></div>
+            </div>
+            <div class="field">
+              <label>Reply Text (click variable chips to insert)</label>
+              <div class="toolbar">
+                <button class="btn sm" onclick="insertMacroVar('{COIN}')">+ {COIN}</button>
+                <button class="btn sm" onclick="insertMacroVar('{NETWORK}')">+ {NETWORK}</button>
+                <button class="btn sm" onclick="insertMacroVar('{AMOUNT}')">+ {AMOUNT}</button>
+                <button class="btn sm" onclick="insertMacroVar('{TIME}')">+ {TIME}</button>
+              </div>
+              <textarea id="edMacroText" rows="5" placeholder="Write polite, ready-to-send Support English reply..."></textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px">
+              <button class="btn" onclick="resetMacroForm()">Cancel / New</button>
+              <button class="btn primary" onclick="saveMacroStudio()">💾 Save Macro &amp; Sync</button>
+            </div>
+          </div>
+
+          <div>
+            <strong style="display:block;font-size:0.84rem;color:var(--muted);margin-bottom:8px">EXISTING MACROS (CLICK TO EDIT)</strong>
+            <div class="sidebar-list" id="studioMacroList" style="max-height:420px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDIO SUB 3: VISUAL FLOW WIZARD BUILDER -->
+      <div id="studio-wizard" class="studio-sub hidden">
+        <p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted)">
+          Build your 3-click decision tree visually — zero JSON editing required! Pick a Category → Scenario → Condition, or add new ones with one click.
+        </p>
+        <div class="wiz-steps">
+          <div class="wiz-col">
+            <div class="wiz-col-title"><span>1. Categories</span><button class="btn sm primary" onclick="wizAddCategory()">+ Add</button></div>
+            <div id="stWizCats"></div>
+          </div>
+          <div class="wiz-col">
+            <div class="wiz-col-title"><span>2. Scenarios</span><button class="btn sm primary" onclick="wizAddScenario()">+ Add</button></div>
+            <div id="stWizScens"></div>
+          </div>
+          <div class="wiz-col">
+            <div class="wiz-col-title"><span>3. Conditions</span><button class="btn sm primary" onclick="wizAddCondition()">+ Add</button></div>
+            <div id="stWizConds"></div>
+          </div>
+        </div>
+
+        <div id="stWizEditorBox" style="background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px">
+          <div class="grid-2" style="gap:8px">
+            <div class="field"><label>Condition Label</label><input id="wEdLabel" /></div>
+            <div class="field"><label>Source SOP Reference</label><input id="wEdSource" placeholder="flows/deposits_withdrawals.md" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Fee / Policy</label><input id="wEdFee" placeholder="None / Per policy" /></div>
+            <div class="field"><label>SLA / Wait Time</label><input id="wEdSla" placeholder="24–48 hours" /></div>
+            <div class="field"><label>Escalation Summary</label><input id="wEdEsc" placeholder="No / Yes — Payments L2" /></div>
+          </div>
+          <div class="field">
+            <label>Admin Checklist Steps (one step per line)</label>
+            <textarea id="wEdChecks" rows="4" placeholder="Check TxID on explorer&#10;Verify destination address&#10;Escalate if >30 min"></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Option 1 — Standard Reply (EN)</label><textarea id="wEdRep1" rows="3"></textarea></div>
+            <div class="field"><label>Option 2 — De-escalation Reply (EN)</label><textarea id="wEdRep2" rows="3"></textarea></div>
+          </div>
+          <div class="grid-2" style="margin-top:6px">
+            <div class="field"><label>Auto-fill Escalation Dept (leave blank if no escalation)</label><input id="wEdEscDept" placeholder="Payments / Finance" /></div>
+            <div class="field"><label>Auto-fill Escalation Issue Type</label><input id="wEdEscType" placeholder="Confirmed Deposit Not Credited" /></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px">
+            <button class="btn danger" onclick="wizDeleteCurrentCondition()">Delete Condition</button>
+            <button class="btn primary" onclick="wizSaveEditor()">💾 Save Flow Wizard &amp; Sync</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDIO SUB 4: EXPORTS & BACKUPS -->
+      <div id="studio-exports" class="studio-sub hidden">
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;background:var(--surface-2)">
+            <h2>Generated Sync Outputs (1-Click Download)</h2>
+            <p style="font-size:0.83rem;color:var(--muted);margin-top:0">
+              Every time you save in Studio Mode, these files are automatically rebuilt from your single source of truth:
+            </p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="stat-row"><span><strong>AutoHotkey v2 Hotkeys</strong> (<code>support_macros.ahk</code>)</span><button class="btn sm primary" onclick="downloadExport('support_macros.ahk')">Download .ahk</button></div>
+              <div class="stat-row"><span><strong>Espanso Config</strong> (<code>espanso_support.yml</code>)</span><button class="btn sm primary" onclick="downloadExport('espanso_support.yml')">Download .yml</button></div>
+              <div class="stat-row"><span><strong>LLM Grounding System Prompt</strong> (<code>support_system_prompt.txt</code>)</span><button class="btn sm primary" onclick="downloadExport('support_system_prompt.txt')">Download .txt</button></div>
+              <div class="stat-row" style="border:none"><span><strong>Flow Wizard JSON</strong> (<code>wizard.json</code>)</span><button class="btn sm" onclick="downloadWizardJson()">Download .json</button></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;background:var(--surface-2)">
+            <h2>JSON Snapshot Backup / Restore</h2>
+            <p style="font-size:0.83rem;color:var(--muted);margin-top:0">
+              Export or restore your entire Macros + Flows + Wizard snapshot as a portable JSON file (works in both Studio and Offline modes).
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" onclick="exportFullBackup()">Export Full JSON Backup</button>
+              <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON Backup</button>
+              <input id="importFile" type="file" accept=".json" class="hidden" onchange="importFullBackup(event)" />
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
-<div id="toast" class="toast">Скопійовано!</div>
+<div id="toast" class="toast">Copied!</div>
 
 <script src="data.js"></script>
 <script>
-const SYNCED = window.COPILOT_DATA || {
-  syncedAt: "Запусти sync.bat",
-  macros: [],
-  flows: [],
-  wizard: { categories: [] }
+// ==================== STATE & I18N ====================
+let STUDIO_MODE = false;
+let state = {
+  syncedAt: (window.COPILOT_DATA && window.COPILOT_DATA.syncedAt) || "Offline",
+  macros: (window.COPILOT_DATA && window.COPILOT_DATA.macros) || [],
+  flows: (window.COPILOT_DATA && window.COPILOT_DATA.flows) || [],
+  flowFiles: [],
+  wizard: (window.COPILOT_DATA && window.COPILOT_DATA.wizard) || { version: "2.0", categories: [] }
 };
 
-let customMacros = JSON.parse(localStorage.getItem("bf_custom_macros_v2") || "[]");
-let customFlows = JSON.parse(localStorage.getItem("bf_custom_flows_v2") || "[]");
 let activeMacroCat = "ALL";
 let activeFlowTag = "ALL";
+let wizCatId = null, wizScenId = null, wizCondId = null;
+let stWizCatIdx = 0, stWizScenIdx = 0, stWizCondIdx = 0;
+let currentLang = localStorage.getItem("copilot_lang") || "en";
 
-// Wizard state
-let wizCatId = null;
-let wizScenId = null;
-let wizCondId = null;
+const I18N = {
+  en: {
+    tab_wizard: "1. Flow Wizard",
+    tab_macros: "2. Macros & Hotkeys",
+    tab_crypto: "3. Crypto Explorers",
+    tab_tools: "4. Utilities & Escalations",
+    tab_flows: "5. Knowledge Base",
+    tab_studio: "✦ 6. Studio (Add / Edit)",
+    btn_parser: "⚡ Parse Customer Message",
+    parser_title: "⚡ Offline Message Parser — auto-fills Macros, Explorer & Escalation Ticket (100% local)",
+    btn_clear_vars: "Clear Variables",
+    wiz_heading: "Flow Wizard — 3-Click Decision Tree",
+    step1: "Step 1. Category",
+    step2: "Step 2. Scenario",
+    step3: "Step 3. Condition",
+    macros_heading: "Reply Macros & Hotkey Triggers",
+    kb_heading: "Knowledge Base — Synced SOP Cards"
+  },
+  uk: {
+    tab_wizard: "1. Flow Wizard (3 кліки)",
+    tab_macros: "2. Макроси & Хоткеї",
+    tab_crypto: "3. Крипто & Експлорери",
+    tab_tools: "4. Утиліти & Ескалації",
+    tab_flows: "5. База Флоу",
+    tab_studio: "✦ 6. Студія (Додати / Редагувати)",
+    btn_parser: "⚡ Розбір повідомлення",
+    parser_title: "⚡ Офлайн-парсер повідомлення — автопідстановка в Макроси, Експлорер і Тікет",
+    btn_clear_vars: "Очистити змінні",
+    wiz_heading: "Flow Wizard — Дерево рішень у 3 кліки",
+    step1: "Крок 1. Категорія",
+    step2: "Крок 2. Ситуація",
+    step3: "Крок 3. Умова",
+    macros_heading: "Швидкі макроси (EN) і тригери хоткеїв",
+    kb_heading: "База Знань — Картки SOP"
+  }
+};
 
-const EXPLORERS = [
-  {id:"btc", name:"BTC (Mempool)", tx:"https://mempool.space/tx/", addr:"https://mempool.space/address/"},
-  {id:"eth", name:"ETH / ERC-20", tx:"https://etherscan.io/tx/", addr:"https://etherscan.io/address/"},
-  {id:"bsc", name:"BSC / BEP-20 (BFG)", tx:"https://bscscan.com/tx/", addr:"https://bscscan.com/address/"},
-  {id:"tron", name:"TRON / TRC-20", tx:"https://tronscan.org/#/transaction/", addr:"https://tronscan.org/#/address/"},
-  {id:"sol", name:"Solana (Solscan)", tx:"https://solscan.io/tx/", addr:"https://solscan.io/account/"},
-  {id:"ton", name:"TON (Tonviewer)", tx:"https://tonviewer.com/transaction/", addr:"https://tonviewer.com/"},
-  {id:"poly", name:"Polygon", tx:"https://polygonscan.com/tx/", addr:"https://polygonscan.com/address/"},
-  {id:"arb", name:"Arbitrum", tx:"https://arbiscan.io/tx/", addr:"https://arbiscan.io/address/"},
-  {id:"xrp", name:"XRP (XRPSCAN)", tx:"https://xrpscan.com/tx/", addr:"https://xrpscan.com/account/"},
-  {id:"ltc", name:"LTC (Blockchair)", tx:"https://blockchair.com/litecoin/transaction/", addr:"https://blockchair.com/litecoin/address/"},
-  {id:"doge", name:"DOGE (Blockchair)", tx:"https://blockchair.com/dogecoin/transaction/", addr:"https://blockchair.com/dogecoin/address/"}
-];
-
-function getAllMacros() { return [...customMacros, ...(SYNCED.macros || [])]; }
-function getAllFlows() { return [...customFlows, ...(SYNCED.flows || [])]; }
-
-function saveCustomState() {
-  localStorage.setItem("bf_custom_macros_v2", JSON.stringify(customMacros));
-  localStorage.setItem("bf_custom_flows_v2", JSON.stringify(customFlows));
+function applyLang() {
+  const dict = I18N[currentLang] || I18N.en;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.getElementById("langBtn").textContent = currentLang === "en" ? "UA" : "EN";
 }
 
-function toast(msg = "Скопійовано!") {
+function toggleLang() {
+  currentLang = currentLang === "en" ? "uk" : "en";
+  localStorage.setItem("copilot_lang", currentLang);
+  applyLang();
+}
+
+function toast(msg = "Done!") {
   const t = document.getElementById("toast");
   t.textContent = msg;
   t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 1500);
+  setTimeout(() => t.classList.remove("show"), 1800);
 }
 
 function copyText(txt) {
-  navigator.clipboard.writeText(txt).then(() => toast("Скопійовано в буфер!"));
+  navigator.clipboard.writeText(txt).then(() => toast("Copied to clipboard!"));
 }
 
 function escapeHtml(s) {
@@ -837,24 +859,117 @@ function switchTab(tabName) {
   document.getElementById("sharedVarsCard").classList.toggle("hidden", !showVars);
 }
 
+function openStudioSub(sub) {
+  switchTab("studio");
+  document.querySelectorAll("#studioSubTabs [data-sub]").forEach(b => {
+    b.classList.toggle("active", b.dataset.sub === sub);
+  });
+  document.querySelectorAll(".studio-sub").forEach(el => {
+    el.classList.toggle("hidden", el.id !== "studio-" + sub);
+  });
+  if (sub === "wizard") renderStudioWizard();
+  if (sub === "macros") renderStudioMacros();
+  if (sub === "flows") renderStudioFlows();
+}
+
+// ==================== STUDIO API CONNECTION ====================
+async function initStudioConnection() {
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    try {
+      const res = await fetch("/api/state", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.studioMode) {
+          STUDIO_MODE = true;
+          applyServerState(data);
+          document.getElementById("modeBadge").textContent = "● Studio Live • Sync: " + (data.syncedAt || "OK");
+          document.getElementById("modeBadge").className = "mode-badge live";
+          document.getElementById("syncNowBtn").classList.remove("hidden");
+          document.getElementById("offlineBanner").classList.add("hidden");
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+  // Offline fallback: merge any localStorage overrides
+  STUDIO_MODE = false;
+  document.getElementById("modeBadge").textContent = "● Offline Mode • " + (state.syncedAt || "Static");
+  document.getElementById("modeBadge").className = "mode-badge offline";
+  document.getElementById("offlineBanner").classList.remove("hidden");
+  const savedLocal = JSON.parse(localStorage.getItem("copilot_offline_state_v2") || "null");
+  if (savedLocal) {
+    if (Array.isArray(savedLocal.macros) && savedLocal.macros.length) state.macros = savedLocal.macros;
+    if (Array.isArray(savedLocal.flows) && savedLocal.flows.length) state.flows = savedLocal.flows;
+    if (savedLocal.wizard && Array.isArray(savedLocal.wizard.categories)) state.wizard = savedLocal.wizard;
+  }
+  buildFallbackFlowFiles();
+  renderAll();
+}
+
+function buildFallbackFlowFiles() {
+  if (state.flowFiles && state.flowFiles.length) return;
+  const byFile = {};
+  (state.flows || []).forEach(f => {
+    const fn = f.fileName || (f.source || "custom.md").replace("flows/", "");
+    if (!byFile[fn]) byFile[fn] = { fileName: fn, title: fn.replace(".md",""), tag: f.tag || "General", sections: [], content: `<!-- tag: ${f.tag || "General"} -->\n# ${fn.replace(".md","")}\n` };
+    byFile[fn].sections.push(f.title);
+    byFile[fn].content += `\n## ${f.title}\n${f.body}\n`;
+  });
+  state.flowFiles = Object.values(byFile);
+}
+
+function saveOfflineState() {
+  localStorage.setItem("copilot_offline_state_v2", JSON.stringify({
+    macros: state.macros,
+    flows: state.flows,
+    wizard: state.wizard
+  }));
+}
+
+function applyServerState(data) {
+  state.syncedAt = data.syncedAt || state.syncedAt;
+  state.macros = data.macros || [];
+  state.flows = data.flows || [];
+  state.flowFiles = data.flowFiles || [];
+  state.wizard = data.wizard || { version: "2.0", categories: [] };
+  document.getElementById("modeBadge").textContent = "● Studio Live • Sync: " + state.syncedAt;
+  renderAll();
+}
+
+async function triggerServerSync() {
+  if (!STUDIO_MODE) return;
+  const res = await fetch("/api/sync", { method: "POST", headers: {"Content-Type":"application/json"}, body: "{}" });
+  if (res.ok) {
+    applyServerState(await res.json());
+    toast("All outputs synced (.js, .ahk, .yml, LLM prompt)!");
+  }
+}
+
+function renderAll() {
+  renderWizard();
+  renderMacroCats();
+  renderMacros();
+  renderFlowTags();
+  renderFlows();
+  renderStudioFlows();
+  renderStudioMacros();
+  renderStudioWizard();
+}
+
 // ==================== HOLD TIMERS ====================
-const holdTimers = [null, null, null]; // target end timestamp ms or null
-const HOLD_SECONDS = 150; // 2m 30s
+const holdTimers = [null, null, null];
+const HOLD_SECONDS = 150;
 
 function startNextFreeHoldTimer() {
-  const freeIdx = holdTimers.findIndex(t => t === null);
-  if (freeIdx === -1) return -1;
-  holdTimers[freeIdx] = Date.now() + HOLD_SECONDS * 1000;
+  const idx = holdTimers.findIndex(t => t === null);
+  if (idx === -1) return -1;
+  holdTimers[idx] = Date.now() + HOLD_SECONDS * 1000;
   renderHoldTimers();
-  return freeIdx;
+  return idx;
 }
 
 function toggleHold(idx) {
-  if (holdTimers[idx] !== null) {
-    holdTimers[idx] = null;
-  } else {
-    holdTimers[idx] = Date.now() + HOLD_SECONDS * 1000;
-  }
+  holdTimers[idx] = holdTimers[idx] !== null ? null : Date.now() + HOLD_SECONDS * 1000;
   renderHoldTimers();
 }
 
@@ -863,19 +978,16 @@ function renderHoldTimers() {
   holdTimers.forEach((end, i) => {
     const btn = document.getElementById("hold" + i);
     btn.classList.remove("running", "warn", "expired");
-    if (end === null) {
-      btn.textContent = `Чат ${i + 1}: --:--`;
-      return;
-    }
-    const leftSec = Math.ceil((end - now) / 1000);
-    if (leftSec <= 0) {
-      btn.textContent = `Чат ${i + 1}: 00:00!`;
+    if (end === null) { btn.textContent = `Chat ${i + 1}: --:--`; return; }
+    const left = Math.ceil((end - now) / 1000);
+    if (left <= 0) {
+      btn.textContent = `Chat ${i + 1}: 00:00!`;
       btn.classList.add("expired");
     } else {
-      const m = String(Math.floor(leftSec / 60)).padStart(2, "0");
-      const s = String(leftSec % 60).padStart(2, "0");
-      btn.textContent = `Чат ${i + 1}: ${m}:${s}`;
-      btn.classList.add(leftSec <= 45 ? "warn" : "running");
+      const m = String(Math.floor(left / 60)).padStart(2, "0");
+      const s = String(left % 60).padStart(2, "0");
+      btn.textContent = `Chat ${i + 1}: ${m}:${s}`;
+      btn.classList.add(left <= 45 ? "warn" : "running");
     }
   });
 }
@@ -884,9 +996,7 @@ function renderHoldTimers() {
 function toggleParser() {
   const box = document.getElementById("parserDrawer");
   box.classList.toggle("hidden");
-  if (!box.classList.contains("hidden")) {
-    document.getElementById("rawMsgInput").focus();
-  }
+  if (!box.classList.contains("hidden")) document.getElementById("rawMsgInput").focus();
 }
 
 function clearParser() {
@@ -901,8 +1011,6 @@ function parseCustomerMessage() {
   if (!txt) return;
 
   const found = {};
-
-  // 1. TxID / Address detection
   const evmTx = txt.match(/\b0x[a-fA-F0-9]{64}\b/);
   const hex64 = txt.match(/\b[a-fA-F0-9]{64}\b/);
   const solTx = txt.match(/\b[1-9A-HJ-NP-Za-km-z]{84,90}\b/);
@@ -915,25 +1023,17 @@ function parseCustomerMessage() {
   found.tx = (evmTx && evmTx[0]) || (hex64 && hex64[0]) || (solTx && solTx[0]) || "";
   found.addr = (evmAddr && evmAddr[0]) || (tronAddr && tronAddr[0]) || (btcAddr && btcAddr[0]) || (tonAddr && tonAddr[0]) || (xrpAddr && xrpAddr[0]) || "";
 
-  // 2. Coin detection
-  const coinMatch = txt.match(/\b(USDT|USDC|BFG|BTC|ETH|BNB|TRX|SOL|TON|XRP|LTC|DOGE|MATIC|POL|ADA|AVAX)\b/i);
+  const coinMatch = txt.match(/\b(USDT|USDC|BTC|ETH|BNB|TRX|SOL|TON|XRP|LTC|DOGE|MATIC|POL|ADA|AVAX)\b/i);
   if (coinMatch) found.coin = coinMatch[1].toUpperCase();
 
-  // 3. Amount + Coin detection
-  const amtMatch = txt.match(/\b(\d+(?:[.,]\d+)?)\s*(USDT|USDC|BFG|BTC|ETH|BNB|TRX|SOL|TON|XRP|LTC|DOGE|MATIC|POL|USD|\$)\b/i)
-    || txt.match(/\$\s*(\d+(?:[.,]\d+)?)\b/);
+  const amtMatch = txt.match(/\b(\d+(?:[.,]\d+)?)\s*(USDT|USDC|BTC|ETH|BNB|TRX|SOL|TON|XRP|LTC|DOGE|USD|\$)\b/i) || txt.match(/\$\s*(\d+(?:[.,]\d+)?)\b/);
   if (amtMatch) {
     if (amtMatch[2]) {
       found.amount = `${amtMatch[1]} ${amtMatch[2].toUpperCase()}`;
-      if (!found.coin && amtMatch[2] !== "$" && amtMatch[2].toUpperCase() !== "USD") {
-        found.coin = amtMatch[2].toUpperCase();
-      }
-    } else {
-      found.amount = `$${amtMatch[1]}`;
-    }
+      if (!found.coin && amtMatch[2] !== "$" && amtMatch[2].toUpperCase() !== "USD") found.coin = amtMatch[2].toUpperCase();
+    } else found.amount = `$${amtMatch[1]}`;
   }
 
-  // 4. Network detection
   const netPatterns = [
     [/\b(TRC[-\s]?20|TRON)\b/i, "TRC-20"],
     [/\b(BEP[-\s]?20|BSC|BNB\s*Smart\s*Chain)\b/i, "BEP-20"],
@@ -946,9 +1046,7 @@ function parseCustomerMessage() {
     [/\b(Ripple|XRP)\b/i, "XRP"],
     [/\b(Bitcoin)\b/i, "BTC"]
   ];
-  for (const [re, label] of netPatterns) {
-    if (re.test(txt)) { found.network = label; break; }
-  }
+  for (const [re, label] of netPatterns) { if (re.test(txt)) { found.network = label; break; } }
   if (!found.network) {
     if (tronAddr) found.network = "TRC-20";
     else if (tonAddr) found.network = "TON";
@@ -957,7 +1055,6 @@ function parseCustomerMessage() {
     else if (solTx) found.network = "Solana";
   }
 
-  // Apply extracted values live across Cockpit
   if (found.coin) document.getElementById("varCoin").value = found.coin;
   if (found.network) document.getElementById("varNet").value = found.network;
   if (found.amount) document.getElementById("varAmt").value = found.amount;
@@ -969,20 +1066,17 @@ function parseCustomerMessage() {
     detectNetwork();
   }
   const assetParts = [found.coin, found.network, found.amount].filter(Boolean);
-  if (assetParts.length) {
-    document.getElementById("eAsset").value = assetParts.join(" / ");
-  }
+  if (assetParts.length) document.getElementById("eAsset").value = assetParts.join(" / ");
 
   renderMacros();
   renderWizardResult();
   buildEsc();
 
-  // Display status chips
   const addChip = (label, cls = "") => {
-    const span = document.createElement("span");
-    span.className = "pill " + cls;
-    span.textContent = label;
-    chips.appendChild(span);
+    const s = document.createElement("span");
+    s.className = "pill " + cls;
+    s.textContent = label;
+    chips.appendChild(s);
   };
   if (found.coin) addChip("Coin: " + found.coin, "ok");
   if (found.network) addChip("Net: " + found.network, "ok");
@@ -990,79 +1084,61 @@ function parseCustomerMessage() {
   if (found.tx) addChip("TxID: " + found.tx.slice(0, 12) + "…", "ok");
   else if (found.addr) addChip("Address: " + found.addr.slice(0, 12) + "…", "ok");
 
-  if (!found.coin && !found.network && !found.amount && !ref) {
-    addChip("Не знайдено крипто-реквізитів у тексті", "warn");
-  } else if (ref) {
-    const goBtn = document.createElement("button");
-    goBtn.className = "btn primary";
-    goBtn.style.padding = "3px 9px";
-    goBtn.style.fontSize = "0.75rem";
-    goBtn.textContent = "→ Відкрити в Експлорерах";
-    goBtn.addEventListener("click", () => switchTab("crypto"));
-    chips.appendChild(goBtn);
+  if (!found.coin && !found.network && !found.amount && !ref) addChip("No crypto identifiers detected", "warn");
+  else if (ref) {
+    const btn = document.createElement("button");
+    btn.className = "btn sm primary";
+    btn.textContent = "→ Open in Explorers";
+    btn.addEventListener("click", () => switchTab("crypto"));
+    chips.appendChild(btn);
   }
 }
 
-// ==================== FLOW WIZARD ====================
+// ==================== FLOW WIZARD (VIEW) ====================
 function renderWizard() {
-  const cats = (SYNCED.wizard && SYNCED.wizard.categories) || [];
+  const cats = (state.wizard && state.wizard.categories) || [];
   const s1 = document.getElementById("wizStep1");
   const s2 = document.getElementById("wizStep2");
   const s3 = document.getElementById("wizStep3");
   s1.innerHTML = ""; s2.innerHTML = ""; s3.innerHTML = "";
 
   if (!cats.length) {
-    s1.innerHTML = `<div style="color:var(--muted);font-size:0.84rem">Запусти sync.bat, щоб завантажити flows/wizard.json</div>`;
+    s1.innerHTML = `<div style="color:var(--muted);font-size:0.84rem">No wizard categories yet. Click <b>Edit Tree in Studio</b> to create one!</div>`;
+    document.getElementById("wizResult").innerHTML = "";
     return;
   }
 
-  if (!wizCatId) wizCatId = cats[0].id;
+  if (!wizCatId || !cats.some(c => c.id === wizCatId)) wizCatId = cats[0].id;
   const activeCat = cats.find(c => c.id === wizCatId) || cats[0];
-  wizCatId = activeCat.id;
 
   cats.forEach(c => {
     const btn = document.createElement("button");
     btn.className = "wiz-opt" + (c.id === wizCatId ? " selected" : "");
-    btn.innerHTML = `<span>${escapeHtml(c.icon || "•")}</span><span>${escapeHtml(c.label)}</span>`;
-    btn.addEventListener("click", () => {
-      wizCatId = c.id;
-      wizScenId = null;
-      wizCondId = null;
-      renderWizard();
-    });
+    btn.innerHTML = `<span>${escapeHtml(c.icon || "•")} ${escapeHtml(c.label || c.title || "Category")}</span>`;
+    btn.addEventListener("click", () => { wizCatId = c.id; wizScenId = null; wizCondId = null; renderWizard(); });
     s1.appendChild(btn);
   });
 
   const scens = activeCat.scenarios || [];
-  if (!wizScenId && scens.length) wizScenId = scens[0].id;
-  const activeScen = scens.find(s => s.id === wizScenId) || scens[0];
-  if (activeScen) wizScenId = activeScen.id;
+  if (!wizScenId || !scens.some(s => s.id === wizScenId)) wizScenId = scens[0] ? scens[0].id : null;
+  const activeScen = scens.find(s => s.id === wizScenId);
 
   scens.forEach(sc => {
     const btn = document.createElement("button");
     btn.className = "wiz-opt" + (sc.id === wizScenId ? " selected" : "");
-    btn.textContent = sc.label;
-    btn.addEventListener("click", () => {
-      wizScenId = sc.id;
-      wizCondId = null;
-      renderWizard();
-    });
+    btn.textContent = sc.label || sc.title || "Scenario";
+    btn.addEventListener("click", () => { wizScenId = sc.id; wizCondId = null; renderWizard(); });
     s2.appendChild(btn);
   });
 
   const conds = (activeScen && activeScen.conditions) || [];
-  if (!wizCondId && conds.length) wizCondId = conds[0].id;
-  const activeCond = conds.find(cn => cn.id === wizCondId) || conds[0];
-  if (activeCond) wizCondId = activeCond.id;
+  if (!wizCondId || !conds.some(cn => cn.id === wizCondId)) wizCondId = conds[0] ? conds[0].id : null;
 
   conds.forEach(cn => {
     const btn = document.createElement("button");
     btn.className = "wiz-opt" + (cn.id === wizCondId ? " selected" : "");
-    btn.textContent = cn.label;
-    btn.addEventListener("click", () => {
-      wizCondId = cn.id;
-      renderWizard();
-    });
+    btn.textContent = cn.label || "Condition";
+    btn.addEventListener("click", () => { wizCondId = cn.id; renderWizard(); });
     s3.appendChild(btn);
   });
 
@@ -1070,7 +1146,7 @@ function renderWizard() {
 }
 
 function getActiveWizardCondition() {
-  const cats = (SYNCED.wizard && SYNCED.wizard.categories) || [];
+  const cats = (state.wizard && state.wizard.categories) || [];
   const cat = cats.find(c => c.id === wizCatId);
   const scen = cat && (cat.scenarios || []).find(s => s.id === wizScenId);
   return scen && (scen.conditions || []).find(cn => cn.id === wizCondId);
@@ -1081,11 +1157,10 @@ function renderWizardResult() {
   const cond = getActiveWizardCondition();
   if (!cond) { box.innerHTML = ""; return; }
 
-  const isVerified = cond.status === "verified";
+  const isVerified = cond.status !== "draft";
   const statusPill = isVerified
-    ? `<span class="pill ok">✅ Перевірено за базою знань SOP</span>`
-    : `<span class="pill warn">⚠️ Базова заготовка — уточнити точні ліміти на навчанні</span>`;
-
+    ? `<span class="pill ok">✓ Verified SOP</span>`
+    : `<span class="pill warn">⚠ Draft — Verify Internally</span>`;
   const stdReply = applyVars(cond.replyStandard || "");
   const deescReply = applyVars(cond.replyDeescalation || "");
   const facts = cond.facts || {};
@@ -1101,15 +1176,13 @@ function renderWizardResult() {
       </div>
 
       <div class="grid-3" style="margin-bottom:12px">
-        <div class="fact-box"><small>Комісія / Recovery Fee</small><strong>${escapeHtml(facts.fee || "—")}</strong></div>
-        <div class="fact-box"><small>SLA / Очікування</small><strong>${escapeHtml(facts.sla || "—")}</strong></div>
-        <div class="fact-box"><small>Ескалація</small><strong>${escapeHtml(facts.escalation || "—")}</strong></div>
+        <div class="fact-box"><small>Fee / Policy</small><strong>${escapeHtml(facts.fee || "—")}</strong></div>
+        <div class="fact-box"><small>SLA / Timeline</small><strong>${escapeHtml(facts.sla || "—")}</strong></div>
+        <div class="fact-box"><small>Escalation</small><strong>${escapeHtml(facts.escalation || "—")}</strong></div>
       </div>
 
       <div style="margin-bottom:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong style="font-size:0.86rem;color:var(--accent)">Чекліст дій в адмінці (клікай, щоб відмічати):</strong>
-        </div>
+        <strong style="font-size:0.86rem;color:var(--accent)">Action Checklist (click items to check off):</strong>
         <ul class="check-list" id="wizChecks"></ul>
       </div>
 
@@ -1117,7 +1190,6 @@ function renderWizardResult() {
     </div>
   `;
 
-  // Render interactive checklist
   const ul = document.getElementById("wizChecks");
   (cond.checks || []).forEach((step, idx) => {
     const li = document.createElement("li");
@@ -1134,17 +1206,11 @@ function renderWizardResult() {
     ul.appendChild(li);
   });
 
-  // Render replies with safe event listeners (no apostrophe bugs!)
   const repWrap = document.getElementById("wizReplies");
   const makeReplyCard = (label, text, pillCls) => {
     const div = document.createElement("div");
     div.className = "reply-box";
-    div.innerHTML = `
-      <div>
-        <div class="item-head"><span class="item-title">${label}</span><span class="pill ${pillCls}">EN</span></div>
-        <div class="macro-text" style="margin-top:6px">${escapeHtml(text)}</div>
-      </div>
-    `;
+    div.innerHTML = `<div><div class="item-head"><span class="item-title">${label}</span><span class="pill ${pillCls}">EN</span></div><div class="macro-text" style="margin-top:6px">${escapeHtml(text)}</div></div>`;
     const act = document.createElement("div");
     act.className = "item-actions";
     const copyBtn = document.createElement("button");
@@ -1158,11 +1224,10 @@ function renderWizardResult() {
   if (stdReply) repWrap.appendChild(makeReplyCard("Option 1 — Standard / Clear", stdReply, ""));
   if (deescReply) repWrap.appendChild(makeReplyCard("Option 2 — De-escalation / Empathetic", deescReply, "warn"));
 
-  // Escalation autofill button
-  if (cond.escalationTicket) {
+  if (cond.escalationTicket && cond.escalationTicket.dept) {
     const escBtn = document.createElement("button");
     escBtn.className = "btn success";
-    escBtn.textContent = "→ Заповнити тікет ескалації";
+    escBtn.textContent = "→ Fill Escalation Ticket";
     escBtn.addEventListener("click", () => {
       const t = cond.escalationTicket;
       const deptSel = document.getElementById("eDept");
@@ -1178,32 +1243,24 @@ function renderWizardResult() {
       document.getElementById("eChecks").value = applyVars(t.checks || "");
       buildEsc();
       switchTab("tools");
-      toast("Тікет ескалації заповнено!");
+      toast("Escalation ticket pre-filled!");
     });
     document.getElementById("wizTopActions").appendChild(escBtn);
   }
 }
 
-function resetWizard() {
-  wizCatId = null; wizScenId = null; wizCondId = null;
-  renderWizard();
-}
+function resetWizard() { wizCatId = null; wizScenId = null; wizCondId = null; renderWizard(); }
 
-// ==================== MACROS ====================
+// ==================== MACROS (VIEW) ====================
 function renderMacroCats() {
-  const all = getAllMacros();
-  const cats = ["ALL", ...new Set(all.map(m => m.cat || "General"))];
+  const cats = ["ALL", ...new Set((state.macros || []).map(m => m.cat || "General"))];
   const wrap = document.getElementById("macroCats");
   wrap.innerHTML = "";
   cats.forEach(cat => {
     const btn = document.createElement("button");
-    btn.className = "btn" + (activeMacroCat === cat ? " active" : "");
-    btn.textContent = cat === "ALL" ? "Усі" : cat;
-    btn.addEventListener("click", () => {
-      activeMacroCat = cat;
-      renderMacroCats();
-      renderMacros();
-    });
+    btn.className = "btn sm" + (activeMacroCat === cat ? " active" : "");
+    btn.textContent = cat === "ALL" ? "All" : cat;
+    btn.addEventListener("click", () => { activeMacroCat = cat; renderMacroCats(); renderMacros(); });
     wrap.appendChild(btn);
   });
 }
@@ -1212,7 +1269,7 @@ function renderMacros() {
   const q = document.getElementById("globalSearch").value.trim().toLowerCase();
   const box = document.getElementById("macroList");
   box.innerHTML = "";
-  getAllMacros().forEach(m => {
+  (state.macros || []).forEach((m, idx) => {
     if (activeMacroCat !== "ALL" && m.cat !== activeMacroCat) return;
     const rendered = applyVars(m.text);
     const hay = (m.title + " " + m.cat + " " + (m.key || "") + " " + rendered).toLowerCase();
@@ -1225,7 +1282,7 @@ function renderMacros() {
         <div class="item-head">
           <span class="item-title">${escapeHtml(m.title)}</span>
           <div style="display:flex;gap:5px;align-items:center">
-            ${m.key ? `<span class="pill key" title="AutoHotkey / Espanso тригер">${escapeHtml(m.key)}</span>` : ""}
+            ${m.key ? `<span class="pill key">${escapeHtml(m.key)}</span>` : ""}
             <span class="pill">${escapeHtml(m.cat)}</span>
           </div>
         </div>
@@ -1234,52 +1291,28 @@ function renderMacros() {
     `;
     const act = document.createElement("div");
     act.className = "item-actions";
-    if (m.custom) {
-      const del = document.createElement("button");
-      del.className = "btn danger";
-      del.textContent = "Видалити";
-      del.addEventListener("click", () => deleteMacro(m.id));
-      act.appendChild(del);
-    }
+    const editBtn = document.createElement("button");
+    editBtn.className = "btn sm";
+    editBtn.textContent = "Edit";
+    editBtn.addEventListener("click", () => { openStudioSub("macros"); loadMacroIntoForm(idx); });
+    act.appendChild(editBtn);
+
     const copy = document.createElement("button");
-    copy.className = "btn primary";
-    const isHoldMacro = m.key === ";wait" || /\bhold\b/i.test(m.title);
-    copy.textContent = isHoldMacro ? "Copy + Hold 2:30" : "Copy";
+    copy.className = "btn sm primary";
+    const isHold = m.key === ";wait" || /\bhold\b/i.test(m.title);
+    copy.textContent = isHold ? "Copy + Hold 2:30" : "Copy";
     copy.addEventListener("click", () => {
-      if (isHoldMacro) {
+      if (isHold) {
         const slot = startNextFreeHoldTimer();
         navigator.clipboard.writeText(rendered).then(() => {
-          toast(slot >= 0 ? `Скопійовано + Hold Чат ${slot + 1} (2:30)!` : "Скопійовано (усі таймери зайняті)!");
+          toast(slot >= 0 ? `Copied + Chat ${slot + 1} Hold Timer (2:30)!` : "Copied (all timers active)!");
         });
-      } else {
-        copyText(rendered);
-      }
+      } else copyText(rendered);
     });
     act.appendChild(copy);
     div.appendChild(act);
     box.appendChild(div);
   });
-}
-
-function addMacro() {
-  const title = document.getElementById("newMacroTitle").value.trim();
-  const cat = document.getElementById("newMacroCat").value;
-  const text = document.getElementById("newMacroText").value.trim();
-  if (!title || !text) { toast("Заповни назву і текст!"); return; }
-  customMacros.unshift({id:"cm_" + Date.now(), cat, title, text, custom:true});
-  saveCustomState();
-  document.getElementById("newMacroTitle").value = "";
-  document.getElementById("newMacroText").value = "";
-  renderMacroCats();
-  renderMacros();
-  toast("Локальний макрос збережено!");
-}
-
-function deleteMacro(id) {
-  customMacros = customMacros.filter(m => m.id !== id);
-  saveCustomState();
-  renderMacroCats();
-  renderMacros();
 }
 
 function clearVars() {
@@ -1288,21 +1321,16 @@ function clearVars() {
   renderWizardResult();
 }
 
-// ==================== FLOWS ====================
+// ==================== FLOWS (VIEW) ====================
 function renderFlowTags() {
-  const all = getAllFlows();
-  const tags = ["ALL", ...new Set(all.map(f => f.tag || "General"))];
+  const tags = ["ALL", ...new Set((state.flows || []).map(f => f.tag || "General"))];
   const wrap = document.getElementById("flowTags");
   wrap.innerHTML = "";
   tags.forEach(tag => {
     const btn = document.createElement("button");
-    btn.className = "btn" + (activeFlowTag === tag ? " active" : "");
-    btn.textContent = tag === "ALL" ? "Усі" : tag;
-    btn.addEventListener("click", () => {
-      activeFlowTag = tag;
-      renderFlowTags();
-      renderFlows();
-    });
+    btn.className = "btn sm" + (activeFlowTag === tag ? " active" : "");
+    btn.textContent = tag === "ALL" ? "All" : tag;
+    btn.addEventListener("click", () => { activeFlowTag = tag; renderFlowTags(); renderFlows(); });
     wrap.appendChild(btn);
   });
 }
@@ -1311,7 +1339,7 @@ function renderFlows() {
   const q = document.getElementById("globalSearch").value.trim().toLowerCase();
   const box = document.getElementById("flowList");
   box.innerHTML = "";
-  getAllFlows().forEach(f => {
+  (state.flows || []).forEach(f => {
     if (activeFlowTag !== "ALL" && f.tag !== activeFlowTag) return;
     const hay = (f.title + " " + f.tag + " " + (f.source || "") + " " + f.body).toLowerCase();
     if (q && !hay.includes(q)) return;
@@ -1332,52 +1360,515 @@ function renderFlows() {
     `;
     const act = document.createElement("div");
     act.className = "item-actions";
-    if (f.custom) {
-      const del = document.createElement("button");
-      del.className = "btn danger";
-      del.textContent = "Видалити";
-      del.addEventListener("click", () => deleteFlow(f.id));
-      act.appendChild(del);
+    const fn = f.fileName || (f.source || "").replace("flows/", "");
+    if (fn) {
+      const ed = document.createElement("button");
+      ed.className = "btn sm";
+      ed.textContent = "Edit in Studio";
+      ed.addEventListener("click", () => { openStudioSub("flows"); selectStudioFlow(fn); });
+      act.appendChild(ed);
     }
-    const copy = document.createElement("button");
-    copy.className = "btn";
-    copy.textContent = "Copy";
-    copy.addEventListener("click", () => copyText(f.title + "\n" + f.body));
-    act.appendChild(copy);
+    const cp = document.createElement("button");
+    cp.className = "btn sm";
+    cp.textContent = "Copy";
+    cp.addEventListener("click", () => copyText(f.title + "\n" + f.body));
+    act.appendChild(cp);
     div.appendChild(act);
     box.appendChild(div);
   });
 }
 
-function addFlow() {
-  const title = document.getElementById("newFlowTitle").value.trim();
-  const tag = document.getElementById("newFlowTag").value.trim() || "Custom";
-  const body = document.getElementById("newFlowBody").value.trim();
-  if (!title || !body) { toast("Заповни заголовок і кроки!"); return; }
-  customFlows.unshift({id:"cf_" + Date.now(), tag, title, body, custom:true});
-  saveCustomState();
-  document.getElementById("newFlowTitle").value = "";
-  document.getElementById("newFlowTag").value = "";
-  document.getElementById("newFlowBody").value = "";
-  renderFlowTags();
-  renderFlows();
-  toast("Локальну картку збережено!");
+// ==================== STUDIO 1: FLOWS & FILE DROP ====================
+function renderStudioFlows() {
+  const list = document.getElementById("studioFlowSidebar");
+  list.innerHTML = "";
+  const activeFile = document.getElementById("edFlowFile").value.trim();
+  (state.flowFiles || []).forEach(file => {
+    const btn = document.createElement("button");
+    btn.className = "wiz-opt" + (file.fileName === activeFile ? " selected" : "");
+    btn.innerHTML = `<span>📄 ${escapeHtml(file.title)}<br><small style="color:var(--muted);font-weight:400">${escapeHtml(file.fileName)}</small></span><span class="pill">${escapeHtml(file.tag)}</span>`;
+    btn.addEventListener("click", () => selectStudioFlow(file.fileName));
+    list.appendChild(btn);
+  });
 }
 
-function deleteFlow(id) {
-  customFlows = customFlows.filter(f => f.id !== id);
-  saveCustomState();
-  renderFlowTags();
-  renderFlows();
+function selectStudioFlow(fileName) {
+  const file = (state.flowFiles || []).find(f => f.fileName === fileName);
+  if (!file) return;
+  document.getElementById("edFlowTitle").value = file.title || "";
+  document.getElementById("edFlowTag").value = file.tag || "General";
+  document.getElementById("edFlowFile").value = file.fileName || "";
+  document.getElementById("edFlowBody").value = (file.content || "").replace(/<!--\s*tag:.*?-->\s*/g, "").trim();
+  renderStudioFlows();
 }
 
-// ==================== EXPLORERS ====================
-function renderExplorers(recommendedIds = []) {
+function newFlowEditor() {
+  document.getElementById("edFlowTitle").value = "";
+  document.getElementById("edFlowTag").value = "";
+  document.getElementById("edFlowFile").value = "";
+  document.getElementById("edFlowBody").value = "";
+  renderStudioFlows();
+  document.getElementById("edFlowTitle").focus();
+}
+
+function insertFlowSnippet(snippet) {
+  const ta = document.getElementById("edFlowBody");
+  const start = ta.selectionStart || ta.value.length;
+  ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(start);
+  ta.focus();
+}
+
+function handleFlowFilePick(e) {
+  const file = e.target.files[0];
+  if (file) loadDroppedFlowFile(file);
+  e.target.value = "";
+}
+
+function loadDroppedFlowFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const raw = String(reader.result || "").trim();
+    const baseName = file.name.replace(/\.(txt|md|markdown)$/i, "");
+    const title = baseName.replace(/[_-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+    document.getElementById("edFlowTitle").value = title;
+    document.getElementById("edFlowTag").value = title.split(" ")[0] || "General";
+    document.getElementById("edFlowFile").value = baseName.toLowerCase().replace(/[^a-z0-9_-]+/g, "_") + ".md";
+    document.getElementById("edFlowBody").value = raw;
+    toast(`Loaded "${file.name}" — review & click Save Flow & Auto-Sync!`);
+  };
+  reader.readAsText(file);
+}
+
+async function saveCurrentFlow() {
+  const title = document.getElementById("edFlowTitle").value.trim();
+  const tag = document.getElementById("edFlowTag").value.trim() || "General";
+  const fileName = document.getElementById("edFlowFile").value.trim();
+  const content = document.getElementById("edFlowBody").value.trim();
+  if (!content) { toast("Please enter or drop flow content first!"); return; }
+
+  if (STUDIO_MODE) {
+    const res = await fetch("/api/flow/save", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ fileName, title, tag, content })
+    });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error || "Save failed"); return; }
+    applyServerState(data);
+    if (data.savedFile) selectStudioFlow(data.savedFile);
+    toast(`Saved ${data.savedFile} & synced all outputs!`);
+  } else {
+    const safeName = (fileName || title || "custom_flow").toLowerCase().replace(/[^a-z0-9_-]+/g, "_") + ".md";
+    state.flows.unshift({ id: "cf_" + Date.now(), tag, source: "flows/" + safeName, fileName: safeName, title: title || safeName, body: content });
+    state.flowFiles.unshift({ fileName: safeName, title: title || safeName, tag, sections: [], content });
+    saveOfflineState();
+    renderAll();
+    toast("Saved locally (launch start.bat to write directly to flows/)!");
+  }
+}
+
+async function deleteCurrentFlow() {
+  const fileName = document.getElementById("edFlowFile").value.trim();
+  if (!fileName) { toast("Select a flow file first."); return; }
+  if (!confirm(`Delete flows/${fileName}?`)) return;
+
+  if (STUDIO_MODE) {
+    const res = await fetch("/api/flow/delete", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ fileName })
+    });
+    if (res.ok) {
+      applyServerState(await res.json());
+      newFlowEditor();
+      toast(`Deleted ${fileName} & re-synced!`);
+    }
+  } else {
+    state.flows = state.flows.filter(f => f.fileName !== fileName);
+    state.flowFiles = state.flowFiles.filter(f => f.fileName !== fileName);
+    saveOfflineState();
+    newFlowEditor();
+    renderAll();
+    toast("Removed locally.");
+  }
+}
+
+function downloadCurrentFlowMd() {
+  const title = document.getElementById("edFlowTitle").value.trim() || "custom_flow";
+  const tag = document.getElementById("edFlowTag").value.trim() || "General";
+  const fn = document.getElementById("edFlowFile").value.trim() || title.toLowerCase().replace(/[^a-z0-9_-]+/g, "_") + ".md";
+  const body = document.getElementById("edFlowBody").value.trim();
+  const full = `<!-- tag: ${tag} -->\n` + (body.startsWith("# ") ? body : `# ${title}\n\n${body}`) + "\n";
+  triggerDownload(fn.endsWith(".md") ? fn : fn + ".md", full, "text/markdown");
+}
+
+// ==================== STUDIO 2: VISUAL MACRO EDITOR ====================
+function renderStudioMacros() {
+  const wrap = document.getElementById("studioMacroList");
+  wrap.innerHTML = "";
+  (state.macros || []).forEach((m, idx) => {
+    const row = document.createElement("div");
+    row.className = "wiz-opt";
+    row.innerHTML = `<span><strong>${escapeHtml(m.title)}</strong> ${m.key ? `<span class="pill key">${escapeHtml(m.key)}</span>` : ""} <span class="pill">${escapeHtml(m.cat)}</span></span>`;
+    const del = document.createElement("button");
+    del.className = "btn sm danger";
+    del.textContent = "×";
+    del.title = "Delete macro";
+    del.addEventListener("click", (e) => { e.stopPropagation(); deleteMacroStudio(idx); });
+    row.appendChild(del);
+    row.addEventListener("click", () => loadMacroIntoForm(idx));
+    wrap.appendChild(row);
+  });
+}
+
+function loadMacroIntoForm(idx) {
+  const m = state.macros[idx];
+  if (!m) return;
+  document.getElementById("edMacroIdx").value = String(idx);
+  document.getElementById("macroFormHeading").textContent = "✎ Edit Macro: " + m.title;
+  document.getElementById("edMacroTitle").value = m.title || "";
+  document.getElementById("edMacroCat").value = m.cat || "General";
+  document.getElementById("edMacroKey").value = m.key || "";
+  document.getElementById("edMacroText").value = m.text || "";
+}
+
+function resetMacroForm() {
+  document.getElementById("edMacroIdx").value = "-1";
+  document.getElementById("macroFormHeading").textContent = "+ Add New Macro";
+  document.getElementById("edMacroTitle").value = "";
+  document.getElementById("edMacroCat").value = "General";
+  document.getElementById("edMacroKey").value = "";
+  document.getElementById("edMacroText").value = "";
+}
+
+function insertMacroVar(v) {
+  const ta = document.getElementById("edMacroText");
+  const pos = ta.selectionStart || ta.value.length;
+  ta.value = ta.value.slice(0, pos) + v + ta.value.slice(pos);
+  ta.focus();
+}
+
+async function persistMacros(list) {
+  if (STUDIO_MODE) {
+    const res = await fetch("/api/macros/save", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ macros: list })
+    });
+    if (res.ok) {
+      applyServerState(await res.json());
+      toast("Macros saved & synced to AHK / Espanso / Cockpit!");
+    }
+  } else {
+    state.macros = list;
+    saveOfflineState();
+    renderAll();
+    toast("Macro saved locally!");
+  }
+}
+
+async function saveMacroStudio() {
+  const idx = parseInt(document.getElementById("edMacroIdx").value, 10);
+  const title = document.getElementById("edMacroTitle").value.trim();
+  const cat = document.getElementById("edMacroCat").value.trim() || "General";
+  const key = document.getElementById("edMacroKey").value.trim();
+  const text = document.getElementById("edMacroText").value.trim();
+  if (!title || !text) { toast("Please fill Title and Reply Text!"); return; }
+
+  const list = [...state.macros];
+  const entry = { id: "m_" + Date.now(), title, cat, key, text };
+  if (idx >= 0 && idx < list.length) list[idx] = entry;
+  else list.push(entry);
+
+  await persistMacros(list);
+  resetMacroForm();
+}
+
+async function deleteMacroStudio(idx) {
+  if (!confirm(`Delete macro "${state.macros[idx].title}"?`)) return;
+  const list = state.macros.filter((_, i) => i !== idx);
+  await persistMacros(list);
+  resetMacroForm();
+}
+
+// ==================== STUDIO 3: VISUAL FLOW WIZARD BUILDER ====================
+function renderStudioWizard() {
+  const cats = (state.wizard && state.wizard.categories) || [];
+  const cWrap = document.getElementById("stWizCats");
+  const sWrap = document.getElementById("stWizScens");
+  const kWrap = document.getElementById("stWizConds");
+  cWrap.innerHTML = ""; sWrap.innerHTML = ""; kWrap.innerHTML = "";
+
+  if (!cats.length) {
+    document.getElementById("stWizEditorBox").classList.add("hidden");
+    return;
+  }
+  stWizCatIdx = Math.min(stWizCatIdx, cats.length - 1);
+  const activeCat = cats[stWizCatIdx];
+
+  cats.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "wiz-opt" + (i === stWizCatIdx ? " selected" : "");
+    b.textContent = `${c.icon || "•"} ${c.label || c.title}`;
+    b.addEventListener("click", () => { stWizCatIdx = i; stWizScenIdx = 0; stWizCondIdx = 0; renderStudioWizard(); });
+    cWrap.appendChild(b);
+  });
+
+  const scens = activeCat.scenarios || [];
+  stWizScenIdx = Math.min(stWizScenIdx, Math.max(0, scens.length - 1));
+  const activeScen = scens[stWizScenIdx];
+
+  scens.forEach((sc, i) => {
+    const b = document.createElement("button");
+    b.className = "wiz-opt" + (i === stWizScenIdx ? " selected" : "");
+    b.textContent = sc.label || sc.title;
+    b.addEventListener("click", () => { stWizScenIdx = i; stWizCondIdx = 0; renderStudioWizard(); });
+    sWrap.appendChild(b);
+  });
+
+  const conds = (activeScen && activeScen.conditions) || [];
+  stWizCondIdx = Math.min(stWizCondIdx, Math.max(0, conds.length - 1));
+  const activeCond = conds[stWizCondIdx];
+
+  conds.forEach((cn, i) => {
+    const b = document.createElement("button");
+    b.className = "wiz-opt" + (i === stWizCondIdx ? " selected" : "");
+    b.textContent = cn.label;
+    b.addEventListener("click", () => { stWizCondIdx = i; renderStudioWizard(); });
+    kWrap.appendChild(b);
+  });
+
+  const ed = document.getElementById("stWizEditorBox");
+  if (!activeCond) { ed.classList.add("hidden"); return; }
+  ed.classList.remove("hidden");
+
+  document.getElementById("wEdLabel").value = activeCond.label || "";
+  document.getElementById("wEdSource").value = activeCond.source || "";
+  document.getElementById("wEdFee").value = (activeCond.facts && activeCond.facts.fee) || "";
+  document.getElementById("wEdSla").value = (activeCond.facts && activeCond.facts.sla) || "";
+  document.getElementById("wEdEsc").value = (activeCond.facts && activeCond.facts.escalation) || "";
+  document.getElementById("wEdChecks").value = (activeCond.checks || []).join("\n");
+  document.getElementById("wEdRep1").value = activeCond.replyStandard || "";
+  document.getElementById("wEdRep2").value = activeCond.replyDeescalation || "";
+  document.getElementById("wEdEscDept").value = (activeCond.escalationTicket && activeCond.escalationTicket.dept) || "";
+  document.getElementById("wEdEscType").value = (activeCond.escalationTicket && activeCond.escalationTicket.issueType) || "";
+}
+
+function wizAddCategory() {
+  const label = prompt("New Category Name (e.g. Billing & Refunds):");
+  if (!label || !label.trim()) return;
+  const icon = prompt("Optional emoji icon (e.g. 💳):", "📌") || "📌";
+  state.wizard.categories.push({
+    id: "cat_" + Date.now(),
+    icon: icon.trim(),
+    label: label.trim(),
+    scenarios: [{
+      id: "scen_" + Date.now(),
+      label: "New Scenario",
+      conditions: [{
+        id: "cond_" + Date.now(),
+        label: "Default Condition",
+        status: "verified",
+        source: "flows/",
+        facts: { fee: "None", sla: "Standard", escalation: "No" },
+        checks: ["Verify customer account in Admin."],
+        replyStandard: "Hello! I'd be happy to help you with this right away.",
+        replyDeescalation: "I completely understand your frustration and I'm here to help sort this out.",
+        escalationTicket: null
+      }]
+    }]
+  });
+  stWizCatIdx = state.wizard.categories.length - 1;
+  stWizScenIdx = 0; stWizCondIdx = 0;
+  renderStudioWizard();
+  toast("Category added — edit details below and click Save Flow Wizard!");
+}
+
+function wizAddScenario() {
+  const cat = state.wizard.categories[stWizCatIdx];
+  if (!cat) { wizAddCategory(); return; }
+  const label = prompt("New Scenario Name (e.g. Duplicate Charge):");
+  if (!label || !label.trim()) return;
+  cat.scenarios.push({
+    id: "scen_" + Date.now(),
+    label: label.trim(),
+    conditions: [{
+      id: "cond_" + Date.now(),
+      label: "Default Condition",
+      status: "verified",
+      source: "flows/",
+      facts: { fee: "None", sla: "Standard", escalation: "No" },
+      checks: ["Verify transaction in Admin."],
+      replyStandard: "Thank you for reaching out! Let me check this for you.",
+      replyDeescalation: "I'm truly sorry for the inconvenience — let's get this sorted right away.",
+      escalationTicket: null
+    }]
+  });
+  stWizScenIdx = cat.scenarios.length - 1;
+  stWizCondIdx = 0;
+  renderStudioWizard();
+}
+
+function wizAddCondition() {
+  const cat = state.wizard.categories[stWizCatIdx];
+  const scen = cat && cat.scenarios[stWizScenIdx];
+  if (!scen) { wizAddScenario(); return; }
+  const label = prompt("New Condition Label (e.g. Under 24 hours):");
+  if (!label || !label.trim()) return;
+  scen.conditions.push({
+    id: "cond_" + Date.now(),
+    label: label.trim(),
+    status: "verified",
+    source: "flows/",
+    facts: { fee: "None", sla: "Standard", escalation: "No" },
+    checks: ["Check details in Admin."],
+    replyStandard: "",
+    replyDeescalation: "",
+    escalationTicket: null
+  });
+  stWizCondIdx = scen.conditions.length - 1;
+  renderStudioWizard();
+}
+
+async function wizDeleteCurrentCondition() {
+  const cat = state.wizard.categories[stWizCatIdx];
+  const scen = cat && cat.scenarios[stWizScenIdx];
+  if (!scen || !scen.conditions[stWizCondIdx]) return;
+  if (!confirm("Delete this condition?")) return;
+  scen.conditions.splice(stWizCondIdx, 1);
+  if (!scen.conditions.length) cat.scenarios.splice(stWizScenIdx, 1);
+  if (!cat.scenarios.length) state.wizard.categories.splice(stWizCatIdx, 1);
+  await persistWizard();
+}
+
+async function wizSaveEditor() {
+  const cat = state.wizard.categories[stWizCatIdx];
+  const scen = cat && cat.scenarios[stWizScenIdx];
+  const cond = scen && scen.conditions[stWizCondIdx];
+  if (!cond) return;
+
+  cond.label = document.getElementById("wEdLabel").value.trim() || "Condition";
+  cond.source = document.getElementById("wEdSource").value.trim() || "flows/";
+  cond.status = "verified";
+  cond.facts = {
+    fee: document.getElementById("wEdFee").value.trim() || "—",
+    sla: document.getElementById("wEdSla").value.trim() || "—",
+    escalation: document.getElementById("wEdEsc").value.trim() || "—"
+  };
+  cond.checks = document.getElementById("wEdChecks").value.split("\n").map(s => s.trim()).filter(Boolean);
+  cond.replyStandard = document.getElementById("wEdRep1").value.trim();
+  cond.replyDeescalation = document.getElementById("wEdRep2").value.trim();
+
+  const escDept = document.getElementById("wEdEscDept").value.trim();
+  const escType = document.getElementById("wEdEscType").value.trim();
+  cond.escalationTicket = escDept ? {
+    dept: escDept,
+    issueType: escType || cond.label,
+    summary: cond.label,
+    checks: cond.checks.join("; ")
+  } : null;
+
+  await persistWizard();
+}
+
+async function persistWizard() {
+  if (STUDIO_MODE) {
+    const res = await fetch("/api/wizard/save", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ wizard: state.wizard })
+    });
+    if (res.ok) {
+      applyServerState(await res.json());
+      toast("Flow Wizard saved & synced!");
+    }
+  } else {
+    saveOfflineState();
+    renderAll();
+    toast("Flow Wizard saved locally!");
+  }
+}
+
+// ==================== EXPORTS & BACKUP ====================
+function triggerDownload(filename, content, mime = "text/plain") {
+  const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function downloadExport(artifact) {
+  if (STUDIO_MODE) {
+    window.location.href = "/api/download/" + encodeURIComponent(artifact);
+    return;
+  }
+  // Offline client-side generator!
+  if (artifact === "support_macros.ahk") {
+    const lines = ["#Requires AutoHotkey v2.0", "#SingleInstance Force", "PasteMacro(t){", "  s:=ClipboardAll(), A_Clipboard:=t", '  if ClipWait(1){ Send "^v", Sleep 120 }', "  A_Clipboard:=s", "}", ""];
+    (state.macros || []).forEach(m => {
+      if (!m.key) return;
+      const esc = m.text.replace(/`/g,"``").replace(/"/g,'`"').replace(/\n/g,"`n");
+      lines.push(`:O:${m.key}:: {`, `  PasteMacro("${esc}")`, "}", "");
+    });
+    triggerDownload(artifact, lines.join("\n"));
+  } else if (artifact === "espanso_support.yml") {
+    const lines = ["matches:"];
+    (state.macros || []).forEach(m => {
+      if (!m.key) return;
+      lines.push(`  - trigger: "${m.key}"`, `    replace: "${m.text.replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/\n/g,"\\n")}"`);
+    });
+    triggerDownload(artifact, lines.join("\n"));
+  } else if (artifact === "support_system_prompt.txt") {
+    const body = (state.flows || []).map(f => `## ${f.title} [${f.tag}]\n${f.body}`).join("\n\n");
+    triggerDownload(artifact, "You are a QA-grade AI Customer Support Copilot.\n\n" + body);
+  }
+}
+
+function downloadWizardJson() {
+  triggerDownload("wizard.json", JSON.stringify(state.wizard, null, 2), "application/json");
+}
+
+function exportFullBackup() {
+  triggerDownload("support-copilot-backup.json", JSON.stringify({ macros: state.macros, flows: state.flows, wizard: state.wizard }, null, 2), "application/json");
+}
+
+function importFullBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (Array.isArray(data.macros)) await persistMacros(data.macros);
+      if (data.wizard && Array.isArray(data.wizard.categories)) { state.wizard = data.wizard; await persistWizard(); }
+      toast("Backup restored!");
+    } catch { toast("Invalid JSON backup file."); }
+  };
+  reader.readAsText(file);
+}
+
+// ==================== EXPLORERS, GEO, WAGER, UTC, ESCALATIONS ====================
+const EXPLORERS = [
+  {id:"btc", name:"BTC (Mempool)", tx:"https://mempool.space/tx/", addr:"https://mempool.space/address/"},
+  {id:"eth", name:"ETH / ERC-20", tx:"https://etherscan.io/tx/", addr:"https://etherscan.io/address/"},
+  {id:"bsc", name:"BSC / BEP-20", tx:"https://bscscan.com/tx/", addr:"https://bscscan.com/address/"},
+  {id:"tron", name:"TRON / TRC-20", tx:"https://tronscan.org/#/transaction/", addr:"https://tronscan.org/#/address/"},
+  {id:"sol", name:"Solana (Solscan)", tx:"https://solscan.io/tx/", addr:"https://solscan.io/account/"},
+  {id:"ton", name:"TON (Tonviewer)", tx:"https://tonviewer.com/transaction/", addr:"https://tonviewer.com/"},
+  {id:"poly", name:"Polygon", tx:"https://polygonscan.com/tx/", addr:"https://polygonscan.com/address/"},
+  {id:"arb", name:"Arbitrum", tx:"https://arbiscan.io/tx/", addr:"https://arbiscan.io/address/"},
+  {id:"xrp", name:"XRP (XRPSCAN)", tx:"https://xrpscan.com/tx/", addr:"https://xrpscan.com/account/"},
+  {id:"ltc", name:"LTC (Blockchair)", tx:"https://blockchair.com/litecoin/transaction/", addr:"https://blockchair.com/litecoin/address/"},
+  {id:"doge", name:"DOGE (Blockchair)", tx:"https://blockchair.com/dogecoin/transaction/", addr:"https://blockchair.com/dogecoin/address/"}
+];
+
+function renderExplorers(rec = []) {
   const wrap = document.getElementById("explorerBtns");
   wrap.innerHTML = "";
   EXPLORERS.forEach((ex, i) => {
     const btn = document.createElement("button");
-    btn.className = "btn explorer-btn" + (recommendedIds.includes(ex.id) ? " recommended" : "");
+    btn.className = "btn explorer-btn" + (rec.includes(ex.id) ? " recommended" : "");
     btn.textContent = ex.name;
     btn.addEventListener("click", () => openExplorer(i));
     wrap.appendChild(btn);
@@ -1388,38 +1879,16 @@ function detectNetwork() {
   const val = document.getElementById("txInput").value.trim();
   const box = document.getElementById("netHint");
   if (!val) { box.classList.remove("show"); renderExplorers([]); return; }
-  let msg = "";
-  let rec = [];
-  if (/^0x[a-fA-F0-9]{64}$/.test(val)) {
-    msg = "EVM TxID (66 символів, 0x...): перевір Etherscan, BscScan (BEP-20/BFG), Polygon або Arbitrum.";
-    rec = ["bsc", "eth", "poly", "arb"];
-  } else if (/^0x[a-fA-F0-9]{40}$/.test(val)) {
-    msg = "EVM-адреса (42 символи, 0x...): ERC-20 / BEP-20 / Polygon / Arbitrum.";
-    rec = ["bsc", "eth", "poly", "arb"];
-  } else if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(val)) {
-    msg = "Адреса TRON (TRC-20, починається на T).";
-    rec = ["tron"];
-  } else if (/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62}$/.test(val)) {
-    msg = "Bitcoin-адреса (BTC).";
-    rec = ["btc"];
-  } else if (/^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(val)) {
-    msg = "TON-адреса — обов'язково перевір Memo/Comment!";
-    rec = ["ton"];
-  } else if (/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(val)) {
-    msg = "XRP-адреса — обов'язково перевір Destination Tag!";
-    rec = ["xrp"];
-  } else if (/^[a-fA-F0-9]{64}$/.test(val)) {
-    msg = "64-символьний hex TxID: найчастіше TRON (TRC-20), BTC, XRP, LTC або DOGE.";
-    rec = ["tron", "btc", "xrp", "ltc", "doge"];
-  } else if (/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(val)) {
-    msg = "Solana TxID (Base58) — перевір Solscan.";
-    rec = ["sol"];
-  } else {
-    msg = "Введено рядок — натисни потрібний експлорер нижче.";
-  }
-  box.textContent = msg;
-  box.classList.add("show");
-  renderExplorers(rec);
+  let msg = "Select an explorer below.", rec = [];
+  if (/^0x[a-fA-F0-9]{64}$/.test(val)) { msg = "EVM TxID (66 chars, 0x...): Check Etherscan, BscScan, Polygon, or Arbitrum."; rec = ["eth","bsc","poly","arb"]; }
+  else if (/^0x[a-fA-F0-9]{40}$/.test(val)) { msg = "EVM Address (42 chars, 0x...): ERC-20 / BEP-20 / Polygon / Arbitrum."; rec = ["eth","bsc","poly","arb"]; }
+  else if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(val)) { msg = "TRON Address (TRC-20)."; rec = ["tron"]; }
+  else if (/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62}$/.test(val)) { msg = "Bitcoin Address (BTC)."; rec = ["btc"]; }
+  else if (/^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(val)) { msg = "TON Address — remember to check Memo/Comment!"; rec = ["ton"]; }
+  else if (/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(val)) { msg = "XRP Address — remember to check Destination Tag!"; rec = ["xrp"]; }
+  else if (/^[a-fA-F0-9]{64}$/.test(val)) { msg = "64-char hex TxID: commonly TRON, BTC, XRP, LTC, or DOGE."; rec = ["tron","btc","xrp","ltc","doge"]; }
+  else if (/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(val)) { msg = "Solana TxID (Base58) — check Solscan."; rec = ["sol"]; }
+  box.textContent = msg; box.classList.add("show"); renderExplorers(rec);
 }
 
 function openExplorer(idx) {
@@ -1430,209 +1899,63 @@ function openExplorer(idx) {
   window.open((isAddr ? ex.addr : ex.tx) + encodeURIComponent(val), "_blank");
 }
 
-// ==================== UTILITIES & ESCALATIONS ====================
-const RESTRICTED_GEOS = [
-  {name:"Afghanistan", aliases:["af","афганістан"]},
-  {name:"Algeria", aliases:["dz","алжир"]},
-  {name:"Antigua & Barbuda", aliases:["ag","антигуа"]},
-  {name:"Aruba", aliases:["aw","аруба"]},
-  {name:"Australia", aliases:["au","австралія"]},
-  {name:"Austria", aliases:["at","австрія"]},
-  {name:"Bahrain", aliases:["bh","бахрейн"]},
-  {name:"Belarus", aliases:["by","білорусь"]},
-  {name:"Belgium", aliases:["be","бельгія"]},
-  {name:"Bhutan", aliases:["bt","бутан"]},
-  {name:"Bonaire", aliases:["bq","бонейр"]},
-  {name:"Brunei", aliases:["bn","бруней"]},
-  {name:"Central African Republic", aliases:["cf","цар"]},
-  {name:"Chad", aliases:["td","чад"]},
-  {name:"Côte d'Ivoire", aliases:["ci","ivory coast","кот д івуар"]},
-  {name:"Croatia", aliases:["hr","хорватія"]},
-  {name:"Cuba", aliases:["cu","куба"]},
-  {name:"Curacao", aliases:["cw","кюрасао","curaçao"]},
-  {name:"Czech Republic", aliases:["cz","czechia","чехія"]},
-  {name:"Democratic People's Republic of Korea (North Korea)", aliases:["kp","dprk","north korea","кндр","північна корея"]},
-  {name:"Democratic Republic of the Congo", aliases:["cd","drc","congo","конго"]},
-  {name:"Denmark", aliases:["dk","данія"]},
-  {name:"Estonia", aliases:["ee","естонія"]},
-  {name:"France", aliases:["fr","франція"]},
-  {name:"Germany", aliases:["de","deutschland","німеччина"]},
-  {name:"Greece", aliases:["gr","греція"]},
-  {name:"Guinea-Bissau", aliases:["gw","гвінея"]},
-  {name:"Hungary", aliases:["hu","угорщина"]},
-  {name:"Iceland", aliases:["is","ісландія"]},
-  {name:"Iran", aliases:["ir","іран"]},
-  {name:"Iraq", aliases:["iq","ірак"]},
-  {name:"Israel", aliases:["il","ізраїль"]},
-  {name:"Italy", aliases:["it","італія"]},
-  {name:"Jordan", aliases:["jo","йорданія"]},
-  {name:"Kuwait", aliases:["kw","кувейт"]},
-  {name:"Latvia", aliases:["lv","латвія"]},
-  {name:"Lebanon", aliases:["lb","ліван"]},
-  {name:"Liberia", aliases:["lr","ліберія"]},
-  {name:"Lithuania", aliases:["lt","литва"]},
-  {name:"Mali", aliases:["ml","малі"]},
-  {name:"Malta", aliases:["mt","мальта"]},
-  {name:"Myanmar", aliases:["mm","burma","мянма"]},
-  {name:"Netherlands", aliases:["nl","holland","нідерланди","голландія"]},
-  {name:"Netherlands Antilles (Curacao, Sint Maarten, Bonaire, Sint Eustatius, Saba, Aruba)", aliases:["an","sint maarten","sint eustatius","антильські"]},
-  {name:"Norway", aliases:["no","норвегія"]},
-  {name:"Oman", aliases:["om","оман"]},
-  {name:"Pakistan", aliases:["pk","пакистан"]},
-  {name:"Palestine", aliases:["ps","палестина"]},
-  {name:"Poland", aliases:["pl","polska","польща"]},
-  {name:"Portugal", aliases:["pt","португалія"]},
-  {name:"Qatar", aliases:["qa","катар"]},
-  {name:"Romania", aliases:["ro","румунія"]},
-  {name:"Russia", aliases:["ru","russian federation","росія","рф"]},
-  {name:"Saba", aliases:["саба"]},
-  {name:"Saint Martin", aliases:["mf","sx","сент-мартен"]},
-  {name:"Saudi Arabia", aliases:["sa","саудівська аравія"]},
-  {name:"Serbia", aliases:["rs","сербія"]},
-  {name:"Slovenia", aliases:["si","словенія"]},
-  {name:"Somalia", aliases:["so","сомалі"]},
-  {name:"Spain", aliases:["es","espana","іспанія"]},
-  {name:"Statia (Sint Eustatius)", aliases:["statia","статія"]},
-  {name:"Sudan", aliases:["sd","судан"]},
-  {name:"Switzerland", aliases:["ch","швейцарія"]},
-  {name:"Syrian Arab Republic", aliases:["sy","syria","сирія"]},
-  {name:"Trinidad and Tobago", aliases:["tt","тринідад"]},
-  {name:"Turkey", aliases:["tr","türkiye","turkiye","туреччина"]},
-  {name:"Ukraine", aliases:["ua","україна"]},
-  {name:"United Arab Emirates", aliases:["ae","uae","dubai","оае","емірати"]},
-  {name:"United Kingdom", aliases:["uk","gb","britain","england","великобританія","британія"]},
-  {name:"United States (and territories)", aliases:["us","usa","america","сша","америка","virgin islands"]},
-  {name:"Vanuatu", aliases:["vu","вануату"]},
-  {name:"Yemen", aliases:["ye","ємен"]},
-  {name:"Zimbabwe", aliases:["zw","зімбабве"]}
+const DEMO_RESTRICTED_GEOS = [
+  {name:"United States", aliases:["us","usa","america"]},{name:"United Kingdom", aliases:["uk","gb","britain"]},
+  {name:"France", aliases:["fr"]},{name:"Germany", aliases:["de"]},{name:"Netherlands", aliases:["nl","holland"]},
+  {name:"Spain", aliases:["es"]},{name:"Italy", aliases:["it"]},{name:"Australia", aliases:["au"]},
+  {name:"Iran", aliases:["ir"]},{name:"North Korea (DPRK)", aliases:["kp","dprk"]},{name:"Cuba", aliases:["cu"]},
+  {name:"Syria", aliases:["sy"]},{name:"Myanmar", aliases:["mm","burma"]},{name:"Russia", aliases:["ru"]},
+  {name:"Belarus", aliases:["by"]},{name:"Sudan", aliases:["sd"]},{name:"Yemen", aliases:["ye"]}
 ];
 
 function checkGeo() {
   const q = document.getElementById("geoInput").value.trim().toLowerCase();
   const out = document.getElementById("geoResult");
-  if (!q) { out.innerHTML = `<span style="color:var(--muted)">У списку ToS §3.3 зараз ${RESTRICTED_GEOS.length} юрисдикцій.</span>`; return; }
-  const matches = RESTRICTED_GEOS.filter(g => {
-    if (g.name.toLowerCase().includes(q)) return true;
-    return g.aliases.some(a => q.length <= 2 ? a === q : a.includes(q));
-  });
-  if (matches.length) {
-    const names = matches.map(m => `<strong>${escapeHtml(m.name)}</strong>`).join(", ");
-    out.innerHTML = `<div style="padding:8px 10px;border-radius:7px;background:var(--red-bg);border:1px solid var(--red);color:var(--red)">🚫 <strong>RESTRICTED GEO (ToS §3.3):</strong> ${names}</div>`;
-  } else {
-    out.innerHTML = `<div style="padding:8px 10px;border-radius:7px;background:var(--green-bg);border:1px solid var(--green);color:var(--green)">✅ Не знайдено у списку заборонених країн ToS §3.3 (для провайдерів слотів можуть діяти окремі обмеження — §4.4).</div>`;
-  }
+  if (!q) { out.innerHTML = `<span style="color:var(--muted)">Demo list (${DEMO_RESTRICTED_GEOS.length} common restricted jurisdictions — customize per company SOP).</span>`; return; }
+  const hits = DEMO_RESTRICTED_GEOS.filter(g => g.name.toLowerCase().includes(q) || g.aliases.some(a => q.length <= 2 ? a === q : a.includes(q)));
+  out.innerHTML = hits.length
+    ? `<div style="padding:8px 10px;border-radius:7px;background:var(--red-bg);border:1px solid var(--red);color:var(--red)">🚫 <strong>RESTRICTED (Demo List):</strong> ${hits.map(h => escapeHtml(h.name)).join(", ")}</div>`
+    : `<div style="padding:8px 10px;border-radius:7px;background:var(--green-bg);border:1px solid var(--green);color:var(--green)">✓ Not in the demo restricted list (always confirm with your company's active Terms).</div>`;
 }
 
-function setWagerPreset(mult) {
-  document.getElementById("wMult").value = mult;
-  calcWager();
-}
-
-function calcStaking() {
-  const p = parseFloat(document.getElementById("stPrin").value) || 0;
-  const c = parseFloat(document.getElementById("stClaimed").value) || 0;
-  const fee = Math.max(0, p * 0.05);
-  const out = Math.max(0, p - fee - c);
-  document.getElementById("stFee").textContent = fee.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
-  document.getElementById("stOut").textContent = out.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
-}
-
-function calcMaxCashout() {
-  const init = parseFloat(document.getElementById("mcInit").value) || 0;
-  const mult = parseFloat(document.getElementById("mcType").value) || 1.2;
-  const res = Math.max(0, init * mult);
-  document.getElementById("mcMax").textContent = res.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
-}
-
+function setWagerPreset(mult) { document.getElementById("wMult").value = mult; calcWager(); }
 function calcWager() {
   const b = parseFloat(document.getElementById("wBonus").value) || 0;
   const m = parseFloat(document.getElementById("wMult").value) || 0;
   const d = parseFloat(document.getElementById("wDone").value) || 0;
-  const total = Math.max(0, b * m);
-  const left = Math.max(0, total - d);
-  const pct = total > 0 ? Math.min(100, (d / total) * 100) : 0;
+  const total = Math.max(0, b * m), left = Math.max(0, total - d), pct = total > 0 ? Math.min(100, (d / total) * 100) : 0;
   document.getElementById("wTotal").textContent = total.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
   document.getElementById("wLeft").textContent = left.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
   document.getElementById("wPct").textContent = pct.toFixed(1) + "%";
   document.getElementById("wBar").style.width = pct + "%";
 }
 
-function fillNowUtc() {
-  const now = new Date();
-  const iso = now.toISOString().replace("T", " ").slice(0, 16);
-  document.getElementById("utcInput").value = iso;
-  convertUtc();
-}
-
+function fillNowUtc() { document.getElementById("utcInput").value = new Date().toISOString().replace("T"," ").slice(0,16); convertUtc(); }
 function convertUtc() {
-  const raw = document.getElementById("utcInput").value.trim();
-  const out = document.getElementById("utcResult");
+  const raw = document.getElementById("utcInput").value.trim(), out = document.getElementById("utcResult");
   if (!raw) { out.innerHTML = ""; return; }
-  let normalized = raw;
-  if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(raw)) {
-    const today = new Date().toISOString().slice(0, 10);
-    normalized = `${today}T${raw.length === 4 ? "0" + raw : raw}Z`;
-  } else {
-    normalized = raw.replace(" ", "T");
-    if (!normalized.endsWith("Z")) normalized += "Z";
-  }
-  const dt = new Date(normalized);
-  if (isNaN(dt.getTime())) { out.innerHTML = "<span style='color:var(--red)'>Невірний формат. Приклад: 2026-12-03 10:15 або 10:15</span>"; return; }
-  const diffMin = Math.round((Date.now() - dt.getTime()) / 60000);
-  const absMin = Math.abs(diffMin);
-  const hrs = Math.floor(absMin / 60);
-  const mins = absMin % 60;
-  const rel = diffMin >= 0 ? `${hrs} год ${mins} хв тому` : `через ${hrs} год ${mins} хв`;
-  out.innerHTML = `
-    <div class="stat-row"><span>UTC:</span><strong>${dt.toISOString().replace("T"," ").slice(0,19)} UTC</strong></div>
-    <div class="stat-row"><span>Твій локальний час:</span><strong>${dt.toLocaleString()}</strong></div>
-    <div class="stat-row" style="border:none"><span>Різниця з тепер:</span><strong>${rel}</strong></div>
-  `;
+  let norm = /^\d{1,2}:\d{2}(:\d{2})?$/.test(raw) ? `${new Date().toISOString().slice(0,10)}T${raw.length===4?"0"+raw:raw}Z` : raw.replace(" ","T") + (raw.endsWith("Z")?"":"Z");
+  const dt = new Date(norm);
+  if (isNaN(dt.getTime())) { out.innerHTML = "<span style='color:var(--red)'>Invalid format. Example: 2026-12-08 14:30 or 14:30</span>"; return; }
+  const diffMin = Math.round((Date.now() - dt.getTime()) / 60000), abs = Math.abs(diffMin);
+  const rel = diffMin >= 0 ? `${Math.floor(abs/60)}h ${abs%60}m ago` : `in ${Math.floor(abs/60)}h ${abs%60}m`;
+  out.innerHTML = `<div class="stat-row"><span>UTC:</span><strong>${dt.toISOString().replace("T"," ").slice(0,19)} UTC</strong></div><div class="stat-row"><span>Local Time:</span><strong>${dt.toLocaleString()}</strong></div><div class="stat-row" style="border:none"><span>Elapsed:</span><strong>${rel}</strong></div>`;
 }
 
 function buildEsc() {
-  const txt = [
+  document.getElementById("ePreview").value = [
     `Department: ${document.getElementById("eDept").value}`,
     `Issue Type: ${document.getElementById("eType").value.trim() || "-"}`,
     `User ID: ${document.getElementById("eUser").value.trim() || "[fill in admin]"}`,
-    `Coin / Network / Amount: ${document.getElementById("eAsset").value.trim() || "-"}`,
-    `TxID / Round / Bet ID: ${document.getElementById("eRef").value.trim() || "-"}`,
+    `Asset / Network / Amount: ${document.getElementById("eAsset").value.trim() || "-"}`,
+    `TxID / Order / Ref ID: ${document.getElementById("eRef").value.trim() || "-"}`,
     `Summary: ${document.getElementById("eSummary").value.trim() || "-"}`,
     `L1 Checks Completed: ${document.getElementById("eChecks").value.trim() || "-"}`,
-    `Requested Action: Please review and advise / process accordingly.`
+    `Requested Action: Please review and process accordingly.`
   ].join("\n");
-  document.getElementById("ePreview").value = txt;
 }
-
 function copyEsc() { buildEsc(); copyText(document.getElementById("ePreview").value); }
-function clearEsc() {
-  ["eType","eUser","eAsset","eRef","eSummary","eChecks"].forEach(id => document.getElementById(id).value = "");
-  buildEsc();
-}
-
-function exportBackup() {
-  const blob = new Blob([JSON.stringify({customMacros, customFlows}, null, 2)], {type:"application/json"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "support-cockpit-custom-backup.json";
-  a.click();
-}
-
-function importBackup(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      if (Array.isArray(data.customMacros)) customMacros = data.customMacros;
-      if (Array.isArray(data.customFlows)) customFlows = data.customFlows;
-      saveCustomState(); renderMacroCats(); renderMacros(); renderFlowTags(); renderFlows();
-      toast("Кастомні нотатки імпортовано!");
-    } catch { toast("Помилка JSON-файлу!"); }
-  };
-  reader.readAsText(file);
-}
+function clearEsc() { ["eType","eUser","eAsset","eRef","eSummary","eChecks"].forEach(id => document.getElementById(id).value = ""); buildEsc(); }
 
 function tickClocks() {
   const now = new Date();
@@ -1641,24 +1964,21 @@ function tickClocks() {
   renderHoldTimers();
 }
 
-// ==================== EVENTS & INIT ====================
-document.querySelectorAll("#tabBar [data-tab]").forEach(btn => {
-  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-});
-
-["varCoin","varNet","varAmt","varTime"].forEach(id => {
-  document.getElementById(id).addEventListener("input", () => {
-    renderMacros();
-    renderWizardResult();
-  });
-});
-
-document.getElementById("globalSearch").addEventListener("input", () => {
-  renderMacros();
-  renderFlows();
-});
-
+// ==================== EVENTS & BOOT ====================
+document.querySelectorAll("#tabBar [data-tab]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+document.querySelectorAll("#studioSubTabs [data-sub]").forEach(btn => btn.addEventListener("click", () => openStudioSub(btn.dataset.sub)));
+["varCoin","varNet","varAmt","varTime"].forEach(id => document.getElementById(id).addEventListener("input", () => { renderMacros(); renderWizardResult(); }));
+document.getElementById("globalSearch").addEventListener("input", () => { renderMacros(); renderFlows(); });
 document.getElementById("rawMsgInput").addEventListener("input", parseCustomerMessage);
+
+// Drag & Drop support for SOP files
+const dz = document.getElementById("dropZone");
+["dragenter","dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("dragover"); }));
+["dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("dragover"); }));
+dz.addEventListener("drop", e => {
+  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) loadDroppedFlowFile(file);
+});
 
 document.addEventListener("keydown", e => {
   if (e.key === "/" && !["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) {
@@ -1672,20 +1992,14 @@ document.getElementById("themeBtn").addEventListener("click", function() {
   this.textContent = light ? "Dark" : "Light";
 });
 
-document.getElementById("syncBadge").textContent = "Sync: " + (SYNCED.syncedAt || "—");
-renderWizard();
-renderMacroCats();
-renderMacros();
-renderFlowTags();
-renderFlows();
+applyLang();
 renderExplorers([]);
 checkGeo();
 calcWager();
-calcStaking();
-calcMaxCashout();
 buildEsc();
 tickClocks();
 setInterval(tickClocks, 1000);
+initStudioConnection();
 </script>
 </body>
 </html>

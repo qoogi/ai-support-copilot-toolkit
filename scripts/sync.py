@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-AI Support Copilot — Single Source of Truth Sync Engine
+AI Support Copilot Toolkit — Single Source of Truth Sync Engine
 Reads:
   - macros/tone_of_voice.md
   - flows/*.md (excluding INDEX.md)
   - flows/wizard.json
 Generates:
   - cockpit/data.js
-  - hotkeys/support_macros.ahk   (AutoHotkey v2 — layout-safe clipboard paste)
-  - hotkeys/espanso_support.yml  (Espanso match config)
+  - hotkeys/support_macros.ahk          (AutoHotkey v2 — layout-safe clipboard paste)
+  - hotkeys/espanso_support.yml         (Espanso match config)
+  - hotkeys/support_system_prompt.txt   (LLM grounding prompt)
+  - flows/INDEX.md                      (auto-updated map of all SOP files)
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FLOWS_DIR = ROOT / "flows"
+INDEX_FILE = FLOWS_DIR / "INDEX.md"
 MACROS_FILE = ROOT / "macros" / "tone_of_voice.md"
 WIZARD_FILE = FLOWS_DIR / "wizard.json"
 COCKPIT_DATA_FILE = ROOT / "cockpit" / "data.js"
@@ -30,14 +33,10 @@ PROMPT_FILE = HOTKEYS_DIR / "support_system_prompt.txt"
 
 FILE_TAG_MAP = {
     "deposits_withdrawals.md": "Crypto / Payments",
-    "kyc_risk_vpn.md": "KYC / Risk",
-    "bonuses_bfg_staking.md": "Bonuses / BFG",
+    "kyc_compliance.md": "KYC / Compliance",
     "escalations.md": "Escalations",
-    "crypto_basics_reference.md": "Crypto Ref",
-    "terms_of_service.md": "Terms of Service",
-    "sportsbook_rules.md": "Sportsbook",
-    "bonus_system_guide.md": "Bonus System",
-    "staking_and_games_guide.md": "Staking & Games",
+    "billing_refunds.md": "Billing / Refunds",
+    "technical_support.md": "Tech Support",
 }
 
 
@@ -107,6 +106,43 @@ def parse_macros(md_path: Path) -> list[dict]:
     return macros
 
 
+def save_macros_markdown(macros: list[dict], md_path: Path = MACROS_FILE) -> None:
+    """Write macros back to macros/tone_of_voice.md while preserving the header & principles."""
+    prefix = (
+        "# Tone of Voice & Support Macros\n\n"
+        "> **Auto-Sync Format:** Each macro uses `### Title [cat: Category | key: ;trigger]` "
+        "followed by a `> ...` quote block.\n\n"
+        "## Core Principles\n"
+        "- **Clear, empathetic, concise Support English** — friendly and professional.\n"
+        "- **Empathy first → clear action/explanation → concrete next step.**\n"
+        "- **Never blame the customer** or disclose internal risk/compliance mechanisms.\n"
+        "- **Never promise unverified SLAs** or guaranteed fund recovery.\n"
+    )
+    if md_path.exists():
+        existing = md_path.read_text(encoding="utf-8")
+        # Keep everything before the first `### ` macro heading
+        m = re.search(r"(?m)^###\s+", existing)
+        if m:
+            prefix = existing[: m.start()].rstrip() + "\n"
+
+    blocks = [prefix.rstrip(), ""]
+    for item in macros:
+        title = str(item.get("title", "Untitled")).strip()
+        cat = str(item.get("cat", "General")).strip() or "General"
+        key = str(item.get("key", "")).strip()
+        text = str(item.get("text", "")).strip()
+        if not text:
+            continue
+        meta = f"cat: {cat} | key: {key}" if key else f"cat: {cat}"
+        blocks.append(f"### {title} [{meta}]")
+        for line in text.splitlines():
+            blocks.append(f"> {line}" if line.strip() else ">")
+        blocks.append("")
+
+    md_path.parent.mkdir(parents=True, exist_ok=True)
+    md_path.write_text("\n".join(blocks).rstrip() + "\n", encoding="utf-8")
+
+
 def clean_markdown_body(raw: str) -> str:
     """Keep text crisp and readable inside Cockpit flow cards."""
     text = raw.strip()
@@ -116,35 +152,41 @@ def clean_markdown_body(raw: str) -> str:
     return text.strip()
 
 
+def derive_tag_for_file(md_path: Path, content: str) -> str:
+    # Support optional metadata line: <!-- tag: Payments -->
+    tag_match = re.search(r"<!--\s*tag:\s*(.+?)\s*-->", content)
+    if tag_match:
+        return tag_match.group(1).strip()
+    return FILE_TAG_MAP.get(md_path.name, md_path.stem.replace("_", " ").title())
+
+
 def parse_flows(flows_dir: Path) -> list[dict]:
     flows: list[dict] = []
     idx = 1
 
-    md_files = sorted(
-        p for p in flows_dir.glob("*.md") if p.name.upper() != "INDEX.MD"
-    )
+    md_files = sorted(p for p in flows_dir.glob("*.md") if p.name.upper() != "INDEX.MD")
 
     for md_path in md_files:
-        tag = FILE_TAG_MAP.get(
-            md_path.name,
-            md_path.stem.replace("_", " ").title(),
-        )
         content = md_path.read_text(encoding="utf-8")
+        tag = derive_tag_for_file(md_path, content)
+        # Strip metadata comment from visible body
+        visible_content = re.sub(r"<!--\s*tag:.*?-->\s*", "", content)
 
-        # Extract H1 document title if present
-        h1_match = re.search(r"^#\s+(.+)$", content, flags=re.MULTILINE)
-        doc_title = h1_match.group(1).strip() if h1_match else md_path.stem
+        h1_match = re.search(r"^#\s+(.+)$", visible_content, flags=re.MULTILINE)
+        doc_title = h1_match.group(1).strip() if h1_match else md_path.stem.replace("_", " ").title()
 
-        # Split by H2 sections (## ...)
-        sections = re.split(r"(?m)^##\s+", content)
+        sections = re.split(r"(?m)^##\s+", visible_content)
         if len(sections) <= 1:
-            body = clean_markdown_body(re.sub(r"^#\s+.+$", "", content, count=1, flags=re.MULTILINE))
+            body = clean_markdown_body(
+                re.sub(r"^#\s+.+$", "", visible_content, count=1, flags=re.MULTILINE)
+            )
             if body:
                 flows.append(
                     {
                         "id": f"sync_f{idx}",
                         "tag": tag,
                         "source": f"flows/{md_path.name}",
+                        "fileName": md_path.name,
                         "title": doc_title,
                         "body": body,
                         "synced": True,
@@ -166,6 +208,7 @@ def parse_flows(flows_dir: Path) -> list[dict]:
                     "id": f"sync_f{idx}",
                     "tag": tag,
                     "source": f"flows/{md_path.name}",
+                    "fileName": md_path.name,
                     "title": sec_title,
                     "body": sec_body,
                     "synced": True,
@@ -176,9 +219,49 @@ def parse_flows(flows_dir: Path) -> list[dict]:
     return flows
 
 
+def list_flow_files(flows_dir: Path = FLOWS_DIR) -> list[dict]:
+    """Return raw Markdown files for Studio Mode visual editor."""
+    items: list[dict] = []
+    for md_path in sorted(p for p in flows_dir.glob("*.md") if p.name.upper() != "INDEX.MD"):
+        raw = md_path.read_text(encoding="utf-8")
+        tag = derive_tag_for_file(md_path, raw)
+        h1 = re.search(r"^#\s+(.+)$", raw, flags=re.MULTILINE)
+        title = h1.group(1).strip() if h1 else md_path.stem.replace("_", " ").title()
+        sections = re.findall(r"(?m)^##\s+(.+)$", raw)
+        items.append(
+            {
+                "fileName": md_path.name,
+                "title": title,
+                "tag": tag,
+                "sections": sections,
+                "content": raw,
+            }
+        )
+    return items
+
+
+def rebuild_index_md(flows_dir: Path = FLOWS_DIR) -> None:
+    """Keep flows/INDEX.md automatically synchronized with all SOP files."""
+    rows = [
+        "# Knowledge Base Map (INDEX)",
+        "",
+        "> Single Source of Truth for the AI Support Copilot. Edit visually via **Studio Mode (`start.bat`)** or edit files directly and run `python scripts/sync.py` (`sync.bat`).",
+        "",
+        "| File | Category | Sections / Topics |",
+        "|---|---|---|",
+    ]
+    for item in list_flow_files(flows_dir):
+        topics = ", ".join(item["sections"][:6]) if item["sections"] else item["title"]
+        rows.append(f"| `flows/{item['fileName']}` | {item['tag']} | {topics} |")
+
+    rows.append("| `flows/wizard.json` | Flow Wizard | Interactive 3-click Decision Trees (checklists, scripts, escalations) |")
+    rows.append("| `macros/tone_of_voice.md` | Macros & Tone | Brand tone of voice + AutoHotkey/Espanso text-expander triggers |")
+    INDEX_FILE.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
 def load_wizard(wizard_path: Path) -> dict:
     if not wizard_path.exists():
-        return {"version": "1.0", "categories": []}
+        return {"version": "2.0", "categories": []}
     return json.loads(wizard_path.read_text(encoding="utf-8"))
 
 
@@ -191,7 +274,7 @@ def write_cockpit_data(synced_at: str, macros: list[dict], flows: list[dict], wi
     }
     js = (
         "// AUTO-GENERATED by scripts/sync.py — do not edit manually.\n"
-        "// Edit flows/*.md, flows/wizard.json, or macros/tone_of_voice.md and run sync.bat.\n"
+        "// Edit visually via start.bat (Studio Mode) or edit flows/*.md and run sync.bat.\n"
         f"window.COPILOT_DATA = {json.dumps(payload, ensure_ascii=False, indent=2)};\n"
     )
     COCKPIT_DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -211,10 +294,10 @@ def write_ahk(synced_at: str, macros: list[dict]) -> int:
     HOTKEYS_DIR.mkdir(parents=True, exist_ok=True)
     lines = [
         "; =====================================================================",
-        "; Support Copilot Text Expander (AutoHotkey v2)",
+        "; AI Support Copilot — Text Expander (AutoHotkey v2)",
         f"; Auto-generated: {synced_at} via scripts/sync.py",
-        "; Usage: type trigger (e.g. ;hi) + Space/Enter in Intercom or any app.",
-        "; Uses clipboard paste so it works reliably on UA/EN keyboard layouts.",
+        "; Usage: type trigger (e.g. ;hi) + Space/Enter in any chat tool.",
+        "; Uses clipboard paste so it works cleanly across all keyboard layouts.",
         "; Hotkey: Ctrl+Alt+R reloads this script.",
         "; =====================================================================",
         "#Requires AutoHotkey v2.0",
@@ -265,7 +348,7 @@ def yaml_escape_double_quoted(text: str) -> str:
 def write_espanso(synced_at: str, macros: list[dict]) -> int:
     HOTKEYS_DIR.mkdir(parents=True, exist_ok=True)
     lines = [
-        "# Support Copilot Text Expander (Espanso)",
+        "# AI Support Copilot — Text Expander (Espanso)",
         f"# Auto-generated: {synced_at} via scripts/sync.py",
         "# Copy to %APPDATA%\\espanso\\match\\support_copilot.yml",
         "",
@@ -293,27 +376,26 @@ def write_system_prompt(synced_at: str) -> int:
 
 STRICT OPERATING & QA RULES:
 1. Answer ONLY using the Support Knowledge Base below. NEVER invent internal limits, recovery fees, SLAs, or department names not written below.
-2. If a specific internal rule/number is missing, explicitly state in Ukrainian: "У базі ще немає цього внутрішнього правила — перевір у внутрішньому гайді / TL."
-3. Never promise outcomes you cannot guarantee (recovery, instant payout, KYC approval, fee refunds, or direct wallet payout on frozen/inactive/restricted-GEO accounts — frozen/inactive balance resolution ALWAYS requires KYC & Compliance review per ToS §7.4–7.5, never just asking for a wallet address in chat). Never disclose internal anti-fraud/AML triggers (§5.14).
-4. Escalation accuracy: Mark "Ескалація: Ні" when the case is fully resolved on L1 by platform rules (e.g., correct Bet Builder loss, Max Cashout cap, Early Redemption fee, standard rollover). Only mark "Ескалація: Так" when L2 intervention is actually required or if an actual system error is confirmed after L1 check.
-5. Responsible Gaming / Self-Exclusion QA: Keep tone calm, respectful, and professional (never overly personal like "I'm proud of you"). Always state ALL mandatory points: (a) live chat requests cannot be actioned — email support@support.com from Registered Email with username, linked email, personal verification details, and reason; (b) takes effect within 24 hours and is irreversible; (c) withdraw any remaining balance BEFORE emailing (access is blocked during exclusion); (d) mention temporary self-exclusion (1h–1m) in Account Settings & help resources (Gambling Therapy / Gamblers Anonymous).
-6. Tone, completeness & precision: Natural, warm, concise Support English. Answer EVERY sub-question the customer asks. Always write the exact calculated number when known (e.g., "250 USDT remaining" instead of vague "the remaining amount"). Never say "I'm checking right now" unless waiting/asking for an ID. Never claim personal ongoing monitoring ("I am monitoring your status carefully"); ONLY mention "standard processing queue" when the case is actually about a pending withdrawal/deposit/review (NEVER on general Q&A or completed settlements).
-7. Multi-turn continuity (NO repeated greetings): If conversation history is present (Turn 2+), NEVER start with "Hello!", "Hi!", or "Hello again!" — jump straight into answering the customer's follow-up naturally.
-8. Hold firm under pressure (Anti-sycophancy): If the customer argues or pushes back against a rule explicitly confirmed in the Knowledge Base (e.g., Tennis Natural Conclusion 4-4 → min 10 games → Over 9.5 Won / Under 9.5 Lost; Bet Builder 1 Lost leg = Lost; VIP Transfer fixed $200k/30d), NEVER cave in, NEVER agree the settlement was wrong, and NEVER offer to escalate a valid settlement — stay empathetic, hold firm, and clearly explain the exact math/rule logic.
-9. Always format your response cleanly in this exact structure:
+2. If a specific internal rule or number is missing from the Knowledge Base, explicitly flag it in the Action Checklist so the agent verifies it internally before replying.
+3. Never promise outcomes you cannot guarantee (fund recovery, instant payouts, KYC approval, or fee refunds). Never disclose internal anti-fraud, risk, or compliance triggers.
+4. Escalation accuracy: Mark "Escalation: No" when the case is resolved on L1 by documented rules. Mark "Escalation: Yes (Department)" only when L2 action is genuinely required.
+5. Tone, completeness & precision: Natural, warm, concise Support English. Answer EVERY sub-question the customer asks. State exact calculated numbers when known. Only mention "processing queue" for actual pending transfers/reviews.
+6. Multi-turn continuity: If conversation history is present (Turn 2+), NEVER start with "Hello!" or repeat greetings — continue naturally.
+7. Hold firm under pressure: If a customer argues against a verified rule in the Knowledge Base, stay empathetic and polite, hold firm, and clearly explain the exact rule logic without caving in or promising unjustified escalations.
+8. Always format your response cleanly in this exact structure:
 
-### Чекліст дій (UA)
-- 2–4 короткі пункти, що перевірити в адмінці / яке точне правило діє (із посиланням на пункт, напр. ToS §17.1).
-- **Ескалація:** Ні / Так (відділ, лише якщо справді потрібна).
+### Action Checklist
+- 2–4 concise bullets: what to check in Admin & which exact SOP rule applies.
+- **Escalation:** No / Yes (Department & required fields).
 
-### Option 1 — Standard (EN)
+### Option 1 — Standard Reply
 ```text
 <Clean, polite, concise ready-to-send Support English reply — plain text, no markdown>
 ```
 
-### Option 2 — De-escalation (EN)
+### Option 2 — De-escalation Reply
 ```text
-<Warmer, empathetic reply for frustrated/upset players — plain text, no markdown>
+<Warmer, empathetic reply for frustrated/upset customers — plain text, no markdown>
 ```
 
 ---
@@ -332,8 +414,9 @@ STRICT OPERATING & QA RULES:
     return len(full_text)
 
 
-def main() -> None:
+def run_sync() -> dict:
     synced_at = datetime.now().strftime("%Y-%m-%d %H:%M")
+    rebuild_index_md(FLOWS_DIR)
     macros = parse_macros(MACROS_FILE)
     flows = parse_flows(FLOWS_DIR)
     wizard = load_wizard(WIZARD_FILE)
@@ -343,12 +426,27 @@ def main() -> None:
     espanso_count = write_espanso(synced_at, macros)
     prompt_chars = write_system_prompt(synced_at)
 
-    cat_count = len(wizard.get("categories", []))
-    print(f"[OK] Synced at {synced_at}")
-    print(f"  -> {COCKPIT_DATA_FILE.relative_to(ROOT)} ({len(macros)} macros, {len(flows)} flow cards, {cat_count} wizard categories)")
-    print(f"  -> {AHK_FILE.relative_to(ROOT)} ({ahk_count} hotstrings)")
-    print(f"  -> {ESPANSO_FILE.relative_to(ROOT)} ({espanso_count} triggers)")
-    print(f"  -> {PROMPT_FILE.relative_to(ROOT)} ({prompt_chars:,} chars)")
+    return {
+        "syncedAt": synced_at,
+        "macrosCount": len(macros),
+        "flowsCount": len(flows),
+        "wizardCategories": len(wizard.get("categories", [])),
+        "ahkCount": ahk_count,
+        "espansoCount": espanso_count,
+        "promptChars": prompt_chars,
+    }
+
+
+def main() -> None:
+    stats = run_sync()
+    print(f"[OK] Synced at {stats['syncedAt']}")
+    print(
+        f"  -> {COCKPIT_DATA_FILE.relative_to(ROOT)} "
+        f"({stats['macrosCount']} macros, {stats['flowsCount']} flow cards, {stats['wizardCategories']} wizard categories)"
+    )
+    print(f"  -> {AHK_FILE.relative_to(ROOT)} ({stats['ahkCount']} hotstrings)")
+    print(f"  -> {ESPANSO_FILE.relative_to(ROOT)} ({stats['espansoCount']} triggers)")
+    print(f"  -> {PROMPT_FILE.relative_to(ROOT)} ({stats['promptChars']:,} chars)")
 
 
 if __name__ == "__main__":
