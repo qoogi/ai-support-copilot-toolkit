@@ -1,0 +1,16 @@
+# Support Copilot Text Expander (Espanso)
+# Auto-generated: 2026-12-08 21:05 via scripts/sync.py
+# Copy to %APPDATA%\espanso\match\support_copilot.yml
+
+matches:
+  # Greeting [General]
+  - trigger: ";hi"
+    replace: "Hello! Thank you for reaching out to Support. I'll be happy to look into this for you right away."
+
+  # Request TxID & Network [Crypto]
+  - trigger: ";tx"
+    replace: "Could you please share the Transaction ID (TxID / hash), the coin, and the network you used for this transfer? That will let me check it immediately."
+
+  # Escalation Confirmation [Escalations]
+  - trigger: ";esc"
+    replace: "Thank you for your patience. I have escalated your case to our specialized team with all the details. We will update you as soon as the review is complete."

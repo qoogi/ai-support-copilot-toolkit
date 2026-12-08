@@ -1,0 +1,70 @@
+{
+  "categories": [
+    {
+      "id": "crypto",
+      "icon": "💸",
+      "title": "Crypto Deposits & Withdrawals",
+      "subtitle": "Missing deposits, TxID checks, wrong network, pending withdrawals",
+      "scenarios": [
+        {
+          "id": "missing_deposit",
+          "title": "Deposit not credited (Confirmed on-chain)",
+          "verified": true,
+          "summary": "Verify TxID, destination address, network, minimum threshold, and Memo/Tag before escalating to Payments L2.",
+          "checklist": [
+            "Request TxID, coin, network, and exact amount.",
+            "Open the relevant blockchain explorer and confirm status is Success/Confirmed.",
+            "Verify destination address matches the user's assigned deposit address.",
+            "Check minimum deposit threshold and Memo/Tag requirement (XRP/TON/XLM).",
+            "If all match and >30 min elapsed, escalate to Payments L2."
+          ],
+          "escalation": {
+            "needed": true,
+            "dept": "Payments L2",
+            "fields": "User ID, Coin, Network, Amount, TxID, Explorer Link"
+          },
+          "replies": [
+            {
+              "label": "Standard Check",
+              "text": "Could you please share the Transaction ID (TxID), coin, and network used for this deposit? I will check it on the blockchain right away."
+            },
+            {
+              "label": "Escalated (De-escalation)",
+              "text": "I completely understand how frustrating it is to wait for your deposit. I have verified the transaction details and escalated this to our Payments team as a priority — we will update you as soon as it is credited."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kyc",
+      "icon": "🛡️",
+      "title": "KYC & Account Security",
+      "subtitle": "Document review, 2FA reset, compliance holds",
+      "scenarios": [
+        {
+          "id": "kyc_pending",
+          "title": "KYC verification pending review",
+          "verified": true,
+          "summary": "Standard review takes 24–48 hours; verify all document corners are clear and unexpired.",
+          "checklist": [
+            "Check submission timestamp in admin panel.",
+            "Confirm document type is supported and not expired.",
+            "If within 48h, reassure the user; if >72h, escalate to Risk/KYC."
+          ],
+          "escalation": {
+            "needed": false,
+            "dept": "Risk / KYC (if >72h)",
+            "fields": "User ID, Submission Timestamp, Document Type"
+          },
+          "replies": [
+            {
+              "label": "Within SLA",
+              "text": "Thank you for submitting your documents! Standard verification reviews take 24–48 hours. You will receive an email notification as soon as the review is complete."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
