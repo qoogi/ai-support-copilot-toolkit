@@ -13,7 +13,7 @@ A zero-dependency **Customer Support Operations Toolkit** built for everyday sup
   - **3-Click Flow Wizard** with interactive checklists, SLA/fee badges, Standard + De-escalation replies, and 1-click Escalation Ticket pre-fill.
   - **Offline Message Parser:** paste a customer message to auto-extract TxID, wallet address, coin, network, and amount locally in the browser (no data leaves your PC).
   - **Multi-Chat Hold Timers** (`Chat 1`, `Chat 2`, `Chat 3`) with auto-start when copying Hold macros.
-  - **Blockchain Explorer Launcher**, **Escalation Ticket Builder**, **Rollover/Wagering Calculator**, **UTC ↔ Local Time Converter**, **Restricted GEO Quick-Check**, Dark/Light themes, and **EN / UA** UI switcher.
+  - **Blockchain Explorer Launcher**, **7-Department Escalation Ticket Builder**, **Rollover/Wagering & Bonus Max Cashout Calculators**, **UTC ↔ Local Time Converter**, **Restricted GEO Quick-Check (EN + UA)**, Dark/Light themes, and **full EN / UA UI localization**.
 - **4 Auto-Synced Outputs from One Source of Truth:**
   1. `cockpit/data.js` — Offline Web UI bundle
   2. `hotkeys/support_macros.ahk` — AutoHotkey v2 layout-safe clipboard-paste hotstrings
@@ -46,9 +46,20 @@ Your browser opens automatically at `http://127.0.0.1:8765` with **Studio Live (
 ### Option 2 — 100% Offline Static Mode *(No Python Required)*
 Simply open `cockpit/index.html` directly in any modern browser. Everything works offline using `cockpit/data.js` + browser `localStorage`, and you can still download generated `.md`, `.json`, `.ahk`, `.yml`, and `.txt` exports right from the Studio tab.
 
-## Included Demo Data
+## Included Industry-Standard Demo Kit (iGaming / Crypto Support)
 
-Ships with clean, company-agnostic demo SOPs (`deposits_withdrawals.md`, `kyc_compliance.md`, `escalations.md`), 10 starter macros, and a 3-category Flow Wizard so you can test the entire workflow immediately.
+Ships with a ready-to-use, 100% company-agnostic iGaming & Crypto Support starter kit so you can test or adapt the entire workflow immediately:
+
+- **6 SOP Knowledge Base Files (`flows/*.md`):**
+  - `deposits_withdrawals.md` — Missing crypto deposits, wrong network, missing Memo/Tag, below minimum, withdrawal phases (review vs blockchain), fiat/card payments
+  - `kyc_compliance.md` — KYC Tiers 1–3 & rejection reasons, AML rollover (1x/3x), Risk Holds & non-disclosure, restricted GEOs/VPN/multi-accounting, lost 2FA, Responsible Gaming / Self-Exclusion
+  - `bonuses_vip.md` — Deposit bonus wagering, max bet, contribution rates, max cashout caps, Free Spins troubleshooting, Cashback/Rakeback/VIP rules
+  - `games_sportsbook.md` — Stuck slot rounds, Provably Fair & RNG, Sportsbook settlement (regular time vs OT, Bet Builder, Cash Out, 48h postponed, Tennis walkover vs retirement, Free Bets)
+  - `escalations.md` — 7-department L2 escalation matrix, formal complaints / ADR procedure, and structured ticket template
+  - `crypto_reference.md` — Confirmations, TxID/Memo basics, and 7 common crypto networks
+- **Expanded Flow Wizard (`flows/wizard.json`):** 6 categories, 11 scenarios, 22 interactive decision-tree conditions with checklists, SLA/fee badges, Standard + De-escalation scripts, and 1-click Escalation Ticket pre-fill.
+- **25 Text-Expander Macros (`macros/tone_of_voice.md`):** organized across 7 categories (`;hi`, `;wait`, `;tx`, `;deppend`, `;wrongnet`, `;wdpend`, `;rollover`, `;fiatpend`, `;kyc`, `;risk`, `;2fa`, `;rg`, `;wager`, `;slot`, `;calm`, `;esc`, etc.) synced to AHK v2 & Espanso.
+- **Full Bilingual UI (`EN / UA`):** switch the entire Cockpit & Visual Studio interface between English and Ukrainian on the fly.
 
 ## License
 

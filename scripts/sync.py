@@ -32,9 +32,12 @@ ESPANSO_FILE = HOTKEYS_DIR / "espanso_support.yml"
 PROMPT_FILE = HOTKEYS_DIR / "support_system_prompt.txt"
 
 FILE_TAG_MAP = {
-    "deposits_withdrawals.md": "Crypto / Payments",
-    "kyc_compliance.md": "KYC / Compliance",
+    "deposits_withdrawals.md": "Crypto & Fiat Payments",
+    "kyc_compliance.md": "KYC & Compliance",
+    "bonuses_vip.md": "Bonuses & VIP",
+    "games_sportsbook.md": "Games & Sportsbook",
     "escalations.md": "Escalations",
+    "crypto_reference.md": "Crypto Reference",
     "billing_refunds.md": "Billing / Refunds",
     "technical_support.md": "Tech Support",
 }

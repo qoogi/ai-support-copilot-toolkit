@@ -2,119 +2,132 @@
   "version": "2.0",
   "categories": [
     {
-      "id": "crypto",
+      "id": "deposits",
       "icon": "💸",
-      "label": "Crypto Deposits & Withdrawals",
+      "label": "Crypto Deposits",
       "scenarios": [
         {
-          "id": "missing_deposit",
+          "id": "dep_missing",
           "label": "Deposit Not Credited / Pending",
           "conditions": [
             {
               "id": "dep_unconfirmed",
               "label": "Unconfirmed on blockchain (waiting confirmations)",
               "status": "verified",
-              "source": "flows/deposits_withdrawals.md",
+              "source": "flows/deposits_withdrawals.md (§1)",
               "facts": {
                 "fee": "None (network gas only)",
-                "sla": "Automatic once confirmations complete",
-                "escalation": "No — blockchain confirmation wait"
+                "sla": "Automatic after network confirmations",
+                "escalation": "No — blockchain wait"
               },
               "checks": [
                 "Request TxID (hash), coin, network, and exact amount.",
-                "Open the matching blockchain explorer and verify status is Pending / Unconfirmed.",
-                "Verify destination address, network match, minimum amount, and Memo/Tag (for XRP/TON/XLM).",
-                "Reassure the user that funds credit automatically once network confirmations complete."
+                "Open matching blockchain explorer and verify status is Pending / Unconfirmed.",
+                "Confirm destination address, network match, minimum deposit, and Memo/Tag (XRP/TON/XLM).",
+                "Reassure user funds credit automatically once confirmations complete."
               ],
-              "replyStandard": "I checked your {AMOUNT} ({COIN}) deposit on {NETWORK} and can see it is currently waiting for standard blockchain confirmations. As soon as the network confirms the transaction, it will be credited to your balance automatically.",
-              "replyDeescalation": "I completely understand how stressful it is waiting for a deposit to arrive. The good news is your {AMOUNT} transfer is already visible on the {NETWORK} blockchain — it simply needs the standard network confirmations, and it will appear on your balance automatically right after.",
+              "replyStandard": "I checked your {AMOUNT} ({COIN}) deposit on {NETWORK} and can see it is currently waiting for standard blockchain confirmations. Once the required confirmations complete, the funds will be credited to your balance automatically.",
+              "replyDeescalation": "I completely understand how stressful it is waiting for a deposit to arrive. The good news is your {AMOUNT} transfer is already visible on the {NETWORK} blockchain and simply needs standard network confirmations — it will appear on your balance automatically right after.",
               "escalationTicket": null
             },
             {
               "id": "dep_confirmed_missing",
               "label": "Confirmed on-chain >30 min, all details match, still missing",
               "status": "verified",
-              "source": "flows/deposits_withdrawals.md",
+              "source": "flows/deposits_withdrawals.md (§1)",
               "facts": {
                 "fee": "None",
                 "sla": "Payments L2 review (2–4 hours)",
-                "escalation": "Yes — Payments L2"
+                "escalation": "Yes — Payments / Finance"
               },
               "checks": [
-                "Confirm status is Success / Confirmed in the blockchain explorer for >30 minutes.",
-                "Verify destination address matches the user's assigned deposit address in Admin.",
-                "Verify deposit amount is above the currency minimum and Memo/Tag was included (if required).",
-                "Escalate to Payments L2 with User ID, Coin, Network, Amount, TxID, and explorer link."
+                "Verify status is Success / Confirmed on explorer for >30 minutes.",
+                "Match destination address against the user's assigned deposit address in Admin.",
+                "Verify amount >= minimum deposit and Memo/Tag is present (if required).",
+                "Escalate to Payments / Finance with User ID, Coin, Network, Amount, TxID, and explorer link."
               ],
-              "replyStandard": "Thank you for sharing the TxID! I confirmed your {AMOUNT} ({COIN}) deposit is completed on {NETWORK}. I have escalated this to our Payments team to manually verify the crediting — we will update you as soon as possible.",
-              "replyDeescalation": "I am truly sorry for the delay with your {AMOUNT} deposit — I know how frustrating it is when a transfer is already confirmed on {NETWORK}. I have gathered all verified details and escalated your case to our Payments team as a priority so we can get this credited for you right away.",
+              "replyStandard": "Thank you for sharing the TxID! I confirmed your {AMOUNT} ({COIN}) deposit is completed on {NETWORK}. I have escalated this to our Payments team to manually check the crediting — we will update you as soon as possible.",
+              "replyDeescalation": "I'm truly sorry for the delay with your {AMOUNT} deposit — I know how frustrating it is when a transfer is already confirmed on {NETWORK}. I have escalated all verified details directly to our Payments team as a priority and will update you right away.",
               "escalationTicket": {
                 "dept": "Payments / Finance",
-                "issueType": "Confirmed Deposit Not Credited",
-                "summary": "{AMOUNT} ({COIN}) deposit on {NETWORK} is confirmed on-chain >30 min but not reflected on user balance.",
-                "checks": "Verified Confirmed on explorer; matched destination address, network, minimum threshold, and Memo/Tag."
+                "issueType": "Confirmed Deposit Not Credited (>30m)",
+                "summary": "{AMOUNT} ({COIN}) deposit on {NETWORK} is confirmed on-chain >30 min but not credited to balance.",
+                "checks": "Verified Confirmed on explorer; matched destination address, network, minimum amount, and Memo/Tag."
               }
+            },
+            {
+              "id": "dep_below_min",
+              "label": "Deposit amount is below currency minimum",
+              "status": "verified",
+              "source": "flows/deposits_withdrawals.md (§4)",
+              "facts": {
+                "fee": "Non-recoverable automatically",
+                "sla": "Resolved on L1",
+                "escalation": "No (unless internal VIP exception applies)"
+              },
+              "checks": [
+                "Verify exact received amount on the blockchain explorer.",
+                "Compare against the currency minimum deposit listed on the Deposit page.",
+                "Politely explain why sub-minimum deposits cannot be auto-credited without blaming the user."
+              ],
+              "replyStandard": "I checked your transaction on {NETWORK} and unfortunately the sent amount ({AMOUNT}) is below the minimum deposit threshold for {COIN}. Deposits under the minimum cannot be credited automatically — please always check the minimum amount displayed on the Deposit page before sending.",
+              "replyDeescalation": "I truly understand how disappointing this is, and I'm very sorry for the inconvenience. Because {AMOUNT} is below the technical minimum deposit threshold on {NETWORK}, our system is unable to credit or recover it automatically. Please let me know if I can help verify the correct minimum before your next transfer.",
+              "escalationTicket": null
             }
           ]
         },
         {
-          "id": "wrong_network",
-          "label": "Wrong Network / Missing Memo",
+          "id": "dep_wrong_memo",
+          "label": "Wrong Network / Missing Memo-Tag",
           "conditions": [
             {
-              "id": "wrong_net_recovery",
-              "label": "Sent via unsupported chain or without required Memo/Tag",
+              "id": "dep_missing_memo",
+              "label": "Missing or wrong Memo / Destination Tag (XRP, TON, XLM)",
               "status": "verified",
-              "source": "flows/deposits_withdrawals.md",
+              "source": "flows/deposits_withdrawals.md (§3)",
               "facts": {
-                "fee": "Per internal recovery policy (do not guarantee)",
-                "sla": "Tech / Payments Recovery review (3–7 business days)",
-                "escalation": "Yes — Payments / Tech Recovery"
+                "fee": "Per internal policy (do not guarantee)",
+                "sla": "Payments L2 review (2–24 hours)",
+                "escalation": "Yes — Payments / Finance"
               },
               "checks": [
-                "NEVER promise guaranteed recovery before specialist review.",
-                "Collect TxID, sent network, token contract/coin, exact amount, and sender wallet screenshot.",
-                "Verify on explorer that destination address matches platform wallet.",
-                "Escalate to Payments / Tech Recovery with all collected evidence."
+                "Verify tx is Confirmed on XRPSCAN / Tonviewer and reached the platform deposit wallet.",
+                "Confirm Memo / Comment / Destination Tag was omitted or mistyped.",
+                "Collect TxID and a clear screenshot from the sender wallet/exchange showing sender address + TxID + amount.",
+                "Escalate to Payments / Finance."
               ],
-              "replyStandard": "I can see your {AMOUNT} ({COIN}) transfer was sent via {NETWORK} (or without the required Memo/Tag). Please share the TxID and a screenshot from your sender wallet showing the sender address and transaction details so our Payments Recovery team can evaluate recovery options.",
-              "replyDeescalation": "I completely understand how worrying it is when a crypto transfer goes through the wrong network or misses a Memo/Tag. Please send the TxID and a screenshot from your sender wallet showing the full transfer details — I will forward everything to our specialized Recovery team to review what options are available.",
+              "replyStandard": "I can see your {AMOUNT} ({COIN}) deposit was confirmed on {NETWORK}, but the required Memo/Tag wasn't included. Please share a screenshot from your sender wallet/exchange showing the sender address, amount, and TxID so I can escalate this to our Payments team to look into crediting it.",
+              "replyDeescalation": "Don't worry — I can see your {AMOUNT} transfer arrived on {NETWORK}, it just couldn't be matched to your account automatically without the Memo/Tag. Please send a screenshot from your sender wallet showing the transfer details, and I will escalate it to our Payments team right away.",
               "escalationTicket": {
                 "dept": "Payments / Finance",
-                "issueType": "Wrong Network / Missing Memo Recovery",
-                "summary": "User sent {AMOUNT} ({COIN}) via {NETWORK} (wrong network or missing Memo/Tag). Requesting recovery eligibility check.",
-                "checks": "Verified tx Confirmed on explorer; collected TxID and sender wallet screenshot; no recovery guarantee given."
+                "issueType": "Missing / Wrong Memo-Tag Deposit",
+                "summary": "User deposited {AMOUNT} ({COIN}) on {NETWORK} without correct Memo/Destination Tag.",
+                "checks": "Verified Confirmed on explorer; matched platform deposit wallet; collected TxID and sender screenshot."
               }
-            }
-          ]
-        },
-        {
-          "id": "pending_withdrawal",
-          "label": "Withdrawal Stuck in Pending",
-          "conditions": [
+            },
             {
-              "id": "wd_no_txid",
-              "label": "No TxID yet (platform queue / compliance check)",
+              "id": "dep_wrong_net",
+              "label": "Sent via unsupported / wrong blockchain network",
               "status": "verified",
-              "source": "flows/deposits_withdrawals.md",
+              "source": "flows/deposits_withdrawals.md (§2)",
               "facts": {
-                "fee": "Standard network fee",
-                "sla": "Standard queue: up to 24h",
-                "escalation": "Only if >24h with no KYC/Risk hold → Payments L2"
+                "fee": "Determined by Recovery team (never guess)",
+                "sla": "Tech / Payments Recovery (3–7 business days)",
+                "escalation": "Yes — Payments Recovery / Tech"
               },
               "checks": [
-                "Check withdrawal timestamp (UTC) and status in Admin.",
-                "Check if KYC verification, AML rollover, or Risk hold is active (NEVER disclose internal Risk triggers!).",
-                "If within 24h and clean, reassure user it is in standard processing.",
-                "If >24h with no holds, escalate to Payments L2."
+                "NEVER promise guaranteed recovery or invent a fixed fee/timeline.",
+                "Verify TxID on the sent network's explorer and confirm destination address.",
+                "Collect TxID, sent network, token contract/coin, amount, and sender wallet screenshot.",
+                "Escalate to Payments Recovery / Tech."
               ],
-              "replyStandard": "I checked your {AMOUNT} ({COIN}) withdrawal on {NETWORK} — it is currently in our standard processing queue. Once it is broadcast to the blockchain, the TxID will appear in your transaction history.",
-              "replyDeescalation": "I completely understand wanting your {AMOUNT} withdrawal as quickly as possible. I checked your request and confirmed it is safely in our processing queue — as soon as it broadcasts to {NETWORK}, you will see the TxID right in your history.",
+              "replyStandard": "I can see your {AMOUNT} ({COIN}) transfer was sent via {NETWORK}. Because cross-chain recovery requires manual technical review, I cannot guarantee recovery or a fixed timeline, but please share the TxID and a sender wallet screenshot so our Recovery team can check what options are available.",
+              "replyDeescalation": "I completely understand how stressful it is when funds go over the wrong network. While I cannot promise a guaranteed recovery in advance, please share the TxID and a screenshot from your sender wallet showing the full transfer details — I'll escalate this straight to our Payments Recovery team for evaluation.",
               "escalationTicket": {
                 "dept": "Payments / Finance",
-                "issueType": "Withdrawal Pending Over SLA",
-                "summary": "{AMOUNT} ({COIN}) withdrawal on {NETWORK} pending >24h without TxID.",
-                "checks": "Checked UTC timestamp; confirmed no pending KYC/Risk flags or rollover blocks."
+                "issueType": "Wrong Network Cross-Chain Recovery",
+                "summary": "User sent {AMOUNT} ({COIN}) via wrong network ({NETWORK}). Requesting recovery eligibility check.",
+                "checks": "Verified Confirmed on sent chain explorer; collected TxID and sender screenshot; no recovery guarantee given."
               }
             }
           ]
@@ -122,68 +135,234 @@
       ]
     },
     {
-      "id": "kyc",
-      "icon": "🛡️",
-      "label": "KYC & Account Security",
+      "id": "withdrawals",
+      "icon": "🏦",
+      "label": "Withdrawals (Crypto & Fiat)",
       "scenarios": [
         {
-          "id": "kyc_review",
-          "label": "KYC Verification Pending / Rejected",
+          "id": "wd_crypto_pending",
+          "label": "Crypto Withdrawal Pending",
           "conditions": [
             {
-              "id": "kyc_within_sla",
+              "id": "wd_within_sla",
+              "label": "No TxID yet — within standard SLA (<24h), no holds",
+              "status": "verified",
+              "source": "flows/deposits_withdrawals.md (§5)",
+              "facts": {
+                "fee": "Standard network fee",
+                "sla": "Up to 24 hours standard processing",
+                "escalation": "No (wait until SLA elapses)"
+              },
+              "checks": [
+                "Check UTC creation timestamp in Admin (verify elapsed time in UTC Converter).",
+                "Confirm no KYC request, Risk hold, or unmet AML rollover is blocking it.",
+                "Reassure user calmly without promising an exact minute of arrival."
+              ],
+              "replyStandard": "I checked your {AMOUNT} ({COIN}) withdrawal via {NETWORK} — it is safely in our standard processing queue (typically up to 24 hours). As soon as it broadcasts to the blockchain, the TxID will appear in your history.",
+              "replyDeescalation": "I completely understand wanting to receive your {AMOUNT} as quickly as possible. I checked your account and everything looks good — your withdrawal is safely in our standard processing queue, and you will see the TxID as soon as it is sent to {NETWORK}.",
+              "escalationTicket": null
+            },
+            {
+              "id": "wd_over_sla",
+              "label": "No TxID yet — exceeded SLA (>24h), clean account",
+              "status": "verified",
+              "source": "flows/deposits_withdrawals.md (§5)",
+              "facts": {
+                "fee": "None extra",
+                "sla": "Payments L2 check (2–12 hours)",
+                "escalation": "Yes — Payments / Finance"
+              },
+              "checks": [
+                "Confirm >24 hours have passed since UTC submission timestamp.",
+                "Double-check there are no hidden Risk/KYC holds (if Risk hold exists, switch to Risk flow!).",
+                "Escalate to Payments / Finance."
+              ],
+              "replyStandard": "Thank you for your patience! Since your {AMOUNT} ({COIN}) withdrawal on {NETWORK} has been pending longer than our standard timeframe, I have escalated it to our Payments team for a priority check. We will update you right away!",
+              "replyDeescalation": "I am truly sorry for the longer wait on your {AMOUNT} withdrawal — I know how frustrating that feels. I have escalated your payout directly to our Payments team for priority review and will reach back out as soon as we have an update.",
+              "escalationTicket": {
+                "dept": "Payments / Finance",
+                "issueType": "Crypto Withdrawal Pending Over SLA (>24h)",
+                "summary": "{AMOUNT} ({COIN}) withdrawal on {NETWORK} pending >24h without TxID.",
+                "checks": "Verified UTC timestamp >24h; confirmed no KYC, Risk, or rollover holds."
+              }
+            },
+            {
+              "id": "wd_has_txid",
+              "label": "TxID already exists — player hasn't seen funds in wallet",
+              "status": "verified",
+              "source": "flows/deposits_withdrawals.md (§5)",
+              "facts": {
+                "fee": "None",
+                "sla": "Depends on blockchain / receiving exchange",
+                "escalation": "No (if Confirmed on-chain)"
+              },
+              "checks": [
+                "Copy TxID from Admin and verify status in the blockchain explorer.",
+                "If Pending on-chain → explain network confirmations.",
+                "If Confirmed on-chain → share TxID and advise contacting the receiving wallet/exchange."
+              ],
+              "replyStandard": "Good news — your {AMOUNT} ({COIN}) withdrawal has already been processed and broadcast to {NETWORK}! You can verify it directly on the blockchain using the TxID in your history. If it shows Confirmed on-chain, please reach out to your receiving wallet/exchange with this TxID so they can locate the credit.",
+              "replyDeescalation": "I completely understand your concern — I just checked the blockchain and can confirm your {AMOUNT} withdrawal was successfully sent on {NETWORK}. If it hasn't shown up in your receiving wallet yet despite being confirmed on-chain, sharing the TxID with your wallet/exchange support will help them credit it right away.",
+              "escalationTicket": null
+            }
+          ]
+        },
+        {
+          "id": "wd_blocked",
+          "label": "Withdrawal Blocked (AML Rollover / Fiat Delay)",
+          "conditions": [
+            {
+              "id": "wd_aml_rollover",
+              "label": "Unmet AML deposit rollover (1x Casino / 3x Sports)",
+              "status": "verified",
+              "source": "flows/kyc_compliance.md (§2)",
+              "facts": {
+                "fee": "None",
+                "sla": "Unlocks immediately after rollover completion",
+                "escalation": "No — L1 calculation"
+              },
+              "checks": [
+                "Check last deposit amount and completed wager in Admin.",
+                "Calculate the exact remaining rollover using Utilities → Rollover Calculator.",
+                "Explain clearly that AML rollover (1x Casino / 3x Sports) is a standard regulatory security policy, separate from promotional bonuses."
+              ],
+              "replyStandard": "I checked your account — your withdrawal is currently paused due to our standard Anti-Money Laundering (AML) rollover policy, which requires wagering deposited funds 1x in Casino (or 3x in Sports) before withdrawal. Once you complete the remaining rollover amount, your withdrawal will unlock automatically!",
+              "replyDeescalation": "I completely understand how frustrating it feels when a withdrawal doesn't go through right away, especially without an active bonus. As part of standard AML security rules, deposits require a 1x Casino (or 3x Sports) playthrough before cashing out. I'm happy to check the exact remaining amount with you right now!",
+              "escalationTicket": null
+            },
+            {
+              "id": "wd_fiat_delay",
+              "label": "Fiat / Card withdrawal pending settlement",
+              "status": "verified",
+              "source": "flows/deposits_withdrawals.md (§6)",
+              "facts": {
+                "fee": "Per payment method",
+                "sla": "1–3 business days (up to 7 business days max)",
+                "escalation": "Only if >7 business days → Payments / Finance"
+              },
+              "checks": [
+                "Check payout approval date in Admin (count business days, excluding weekends/holidays).",
+                "Confirm payout was sent back to the same card/bank used for deposit.",
+                "If >7 business days elapsed, request bank statement screenshot and escalate to Payments / Finance."
+              ],
+              "replyStandard": "Your {AMOUNT} fiat withdrawal has been processed on our side. Card and bank payouts typically settle within 1–3 business days (and up to 7 business days in exceptional banking delays). If it hasn't arrived after 7 business days, please reach back out so our Payments team can trace it.",
+              "replyDeescalation": "I completely understand waiting for a bank payout feels slow compared to crypto. Your {AMOUNT} withdrawal is on its way — banks typically take 1–3 business days (up to 7 business days max) to post funds. If it still isn't visible after 7 business days, let us know right away and we'll trace it with our payment provider.",
+              "escalationTicket": {
+                "dept": "Payments / Finance",
+                "issueType": "Fiat Withdrawal Missing >7 Business Days",
+                "summary": "Approved fiat withdrawal of {AMOUNT} not received after 7 business days.",
+                "checks": "Verified approval timestamp (>7 business days); collected bank statement screenshot."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kyc_security",
+      "icon": "🛡️",
+      "label": "KYC, Risk & Security",
+      "scenarios": [
+        {
+          "id": "kyc_docs",
+          "label": "KYC Verification & Rejections",
+          "conditions": [
+            {
+              "id": "kyc_pending",
               "label": "Documents submitted within 24–48h SLA",
               "status": "verified",
-              "source": "flows/kyc_compliance.md",
+              "source": "flows/kyc_compliance.md (§1)",
               "facts": {
                 "fee": "None",
                 "sla": "24–48 hours standard review",
                 "escalation": "Only if >72h → KYC / Compliance"
               },
               "checks": [
-                "Check submission timestamp and KYC tier in Admin.",
-                "Verify uploaded documents are unexpired and all 4 corners are clearly visible.",
-                "If within 48h, reassure the customer without guaranteeing approval.",
-                "If >72h without update, escalate to KYC / Compliance."
+                "Verify submission timestamp and KYC tier in Admin.",
+                "Confirm no missing follow-up document (e.g. Proof of Address or SoF).",
+                "Reassure user without guaranteeing approval; escalate only if >72h."
               ],
-              "replyStandard": "Thank you for submitting your verification documents! Standard KYC reviews take 24–48 hours. You will receive an email notification as soon as our Compliance team completes the review.",
-              "replyDeescalation": "I completely understand how frustrating waiting for verification can feel, and I appreciate your patience. Your documents are safely in the queue with our Compliance team (standard review takes 24–48 hours), and we will notify you right away once it is finalized.",
+              "replyStandard": "Thank you for submitting your documents! Standard KYC verification reviews take 24–48 hours, and you will receive an email notification as soon as our Compliance team completes the review.",
+              "replyDeescalation": "I completely understand how frustrating it is to wait during verification, and I appreciate your patience. Your documents are safely in the queue with our Compliance team (standard reviews take 24–48 hours), and we'll notify you by email the moment it's complete.",
               "escalationTicket": {
                 "dept": "KYC / Compliance",
                 "issueType": "KYC Review Over SLA (>72h)",
-                "summary": "User submitted KYC documents >72h ago; status still Pending.",
+                "summary": "User's KYC submission has been pending for >72 hours.",
                 "checks": "Verified submission timestamp and document completeness in Admin."
               }
+            },
+            {
+              "id": "kyc_rejected",
+              "label": "Document rejected (blurry / cropped / expired / glare)",
+              "status": "verified",
+              "source": "flows/kyc_compliance.md (§1)",
+              "facts": {
+                "fee": "None",
+                "sla": "Re-reviewed within 24–48h after re-upload",
+                "escalation": "No — guide player to re-upload"
+              },
+              "checks": [
+                "Check exact rejection reason code in Admin KYC panel.",
+                "Guide user clearly: original unedited color photo, all 4 corners visible, sharp text, unexpired ID, POA dated within 3 months.",
+                "Confirm user can re-upload directly in Verification settings."
+              ],
+              "replyStandard": "I checked your verification status — the previous upload couldn't be approved because part of the document was unclear, cropped, or expired. Please upload a fresh, unedited color photo showing all four corners clearly with no glare (for Proof of Address, please use a utility bill or bank statement dated within the last 3 months).",
+              "replyDeescalation": "I'm sorry for the extra back-and-forth with verification — I know how annoying document rejections can be! To make sure it passes smoothly on the next try, please upload a clear, uncropped color photo with all four corners visible and no flash glare, and our Compliance team will review it right away.",
+              "escalationTicket": null
             }
           ]
         },
         {
-          "id": "account_2fa",
-          "label": "Lost 2FA / Account Access",
+          "id": "risk_security",
+          "label": "Risk Hold / Lost 2FA / Hacked Account",
           "conditions": [
             {
-              "id": "lost_2fa_reset",
-              "label": "User lost 2FA device and needs reset",
+              "id": "risk_hold_nda",
+              "label": "Account or payout under Risk / Anti-Fraud review",
               "status": "verified",
-              "source": "flows/kyc_compliance.md",
+              "source": "flows/kyc_compliance.md (§3)",
               "facts": {
                 "fee": "None",
-                "sla": "Security review: 24–48 hours",
-                "escalation": "Yes — Risk / Security (after ownership proof)"
+                "sla": "24–72h (may take longer per Risk Dept)",
+                "escalation": "Risk / Fraud (if requested by SOP)"
               },
               "checks": [
-                "Confirm user is contacting from their Registered Email Address.",
-                "Never disable 2FA manually on L1 without full ownership verification.",
-                "Collect selfie with ID + handwritten date note (per internal security SOP).",
-                "Escalate to Risk / Compliance for 2FA reset."
+                "CRITICAL: NEVER disclose internal anti-fraud triggers, VPN/GEO flags, linked accounts, or AML investigation notes!",
+                "Keep tone completely neutral, calm, and polite.",
+                "Check if Compliance requested any pending documents via email and remind user to reply there.",
+                "Never guarantee unblocking or a fixed release time."
               ],
-              "replyStandard": "For your account security, resetting 2FA requires a quick ownership verification. Please contact us from your registered email address and follow the identity confirmation steps so our Security team can safely reset 2FA for you.",
-              "replyDeescalation": "I know how stressful it is to be locked out of your account after losing your 2FA device, and we will help you get back in safely. To protect your funds, our Security team needs to verify account ownership first — once confirmed, we will reset your 2FA as quickly as possible.",
+              "replyStandard": "Your account is currently undergoing a standard security review by our specialized team. While the review is active, certain account features may be temporarily paused. Please check your registered email in case our team requested any additional details, and we will notify you as soon as the review is finalized.",
+              "replyDeescalation": "I completely understand how stressful it is to see a hold on your account, and I'm truly sorry for the inconvenience. Please rest assured our specialized team is reviewing your case carefully — kindly check your registered email for any pending document requests, and we'll update you as soon as there is news.",
               "escalationTicket": {
                 "dept": "Risk / Fraud",
-                "issueType": "2FA Reset Request",
-                "summary": "User lost 2FA authenticator device and requests manual 2FA reset.",
-                "checks": "Verified registered email contact; requested ownership verification materials."
+                "issueType": "Account / Payout Security Review Inquiry",
+                "summary": "User inquired about active Risk/Security hold.",
+                "checks": "Maintained neutral communication; zero internal triggers disclosed; no promises made."
+              }
+            },
+            {
+              "id": "lost_2fa",
+              "label": "Lost 2FA device or suspected account compromise",
+              "status": "verified",
+              "source": "flows/kyc_compliance.md (§4)",
+              "facts": {
+                "fee": "None",
+                "sla": "Security team review (24–48h; urgent if hacked)",
+                "escalation": "Yes — Risk / Fraud"
+              },
+              "checks": [
+                "NEVER disable 2FA manually on L1 without full ownership proof.",
+                "Verify contact from Registered Email Address and collect ID + selfie ownership proof per SOP.",
+                "If account compromise is suspected, immediately flag/lock withdrawals and escalate URGENTLY to Risk / Security."
+              ],
+              "replyStandard": "For your protection, resetting 2FA or securing an account requires ownership verification. Please contact us from your registered email address and complete the identity verification steps so our Security team can safely assist you right away.",
+              "replyDeescalation": "I know how stressful it is to be locked out or worried about your account security, and keeping your funds safe is our #1 priority. Please reach out from your registered email with the requested ownership proof — I am flagging this for our Security team so we can get everything secured and restored as fast as possible.",
+              "escalationTicket": {
+                "dept": "Risk / Fraud",
+                "issueType": "URGENT: 2FA Reset / Account Security",
+                "summary": "User requests 2FA reset or reports suspected unauthorized account access.",
+                "checks": "Verified registered email; initiated ownership verification steps."
               }
             }
           ]
@@ -191,37 +370,235 @@
       ]
     },
     {
-      "id": "general",
-      "icon": "⚡",
-      "label": "Billing, Bugs & General Support",
+      "id": "rg_account",
+      "icon": "💛",
+      "label": "Responsible Gaming & Account",
       "scenarios": [
         {
-          "id": "tech_bug",
-          "label": "App / Platform Technical Issue",
+          "id": "rg_self_excl",
+          "label": "Self-Exclusion / Limits / Closure",
           "conditions": [
             {
-              "id": "tech_bug_report",
-              "label": "Reproducible UI glitch or stuck transaction screen",
+              "id": "rg_permanent",
+              "label": "Player requests Self-Exclusion or Permanent Closure",
               "status": "verified",
-              "source": "flows/escalations.md",
+              "source": "flows/kyc_compliance.md (§5)",
               "facts": {
                 "fee": "None",
-                "sla": "Tech L2 triage: 2–12 hours",
-                "escalation": "Yes — Tech Support (if persists after cache clear)"
+                "sla": "Cooling-off: instant in Settings • Permanent: within 24h via email",
+                "escalation": "Email from Registered Email (or tag RG team per SOP)"
               },
               "checks": [
-                "Ask user to try hard refresh / clear cache / incognito mode first.",
-                "Collect device/OS, browser version, exact UTC timestamp, and screenshot/video.",
-                "Check internal status channel for known incidents.",
-                "If issue persists, escalate to Tech L2 with full reproduction steps."
+                "Keep tone calm, respectful, and supportive (never preachy or overly personal).",
+                "Explain temporary Cooling-Off / Self-Exclusion is available immediately in Account Settings.",
+                "For Permanent Self-Exclusion / Closure: must email Support from Registered Email with username, email, personal details, and reason — takes effect within 24h and is IRREVERSIBLE.",
+                "CRITICAL: Warn player to withdraw any remaining real balance BEFORE sending the request (login/withdrawals are blocked during exclusion)!",
+                "Share independent help resources (Gambling Therapy, Gamblers Anonymous)."
               ],
-              "replyStandard": "Thank you for reporting this! Could you first try clearing your browser cache or testing in an incognito window? If the issue persists, please share a screenshot, your browser/device type, and the approximate time (UTC) so our Technical team can investigate immediately.",
-              "replyDeescalation": "I am really sorry you ran into this technical glitch — I know how disruptive that is. If a quick refresh or incognito tab doesn't clear it up, please share a screenshot along with your device/browser details and I will escalate this straight to our Technical team right away.",
+              "replyStandard": "We take responsible gaming very seriously, and your well-being always comes first. You can set a temporary cooling-off period directly in Account Settings, or request permanent self-exclusion/closure by emailing Support from your registered email address (include your username, linked email, verification details, and reason). It takes effect within 24 hours and is irreversible, so please withdraw any remaining balance first. Independent support is also available anytime via Gambling Therapy and Gamblers Anonymous.",
+              "replyDeescalation": "Thank you for reaching out — your well-being always comes first, and I want to make sure you have clear steps right away. For an immediate break, you can enable temporary self-exclusion in Account Settings. For permanent self-exclusion or closure, please email Support from your registered email with your username and verification details (processed within 24 hours, irreversible). Please make sure to withdraw any remaining balance before emailing, as access will be disabled. Free confidential help is also available via Gambling Therapy and Gamblers Anonymous.",
+              "escalationTicket": {
+                "dept": "VIP / Account Management",
+                "issueType": "Responsible Gaming / Self-Exclusion Notice",
+                "summary": "Player requested permanent self-exclusion / expressed gambling distress in Live Chat.",
+                "checks": "Advised email from registered address; warned to withdraw remaining balance first; shared RG help resources."
+              }
+            },
+            {
+              "id": "acct_inactive",
+              "label": "Inactive / Dormant account frozen (12+ months)",
+              "status": "verified",
+              "source": "flows/kyc_compliance.md (§6)",
+              "facts": {
+                "fee": "Monthly dormancy fee per Terms (Compliance reviews waivers)",
+                "sla": "After KYC / ownership verification",
+                "escalation": "Yes — KYC / Compliance"
+              },
+              "checks": [
+                "Check last login date and current balance in Admin.",
+                "Verify user is NOT residing in a Restricted Jurisdiction.",
+                "NEVER promise direct wallet payout in chat or guaranteed fee refunds — reactivation & balance restoration ALWAYS require KYC / Compliance review."
+              ],
+              "replyStandard": "Accounts with no login activity for 12+ months are automatically locked for security under our Terms. To request reactivation and a review of your balance, please complete ownership verification (KYC) so our Compliance team can assess your account case by case.",
+              "replyDeescalation": "I completely understand how surprising it is to return and find your account locked. After 12+ months of inactivity, accounts are secured automatically under our Terms. Once you complete identity verification (KYC), our Compliance team will carefully review your reactivation and balance restoration request.",
+              "escalationTicket": {
+                "dept": "KYC / Compliance",
+                "issueType": "Dormant Account Reactivation & Balance Review",
+                "summary": "User requests reactivation of an inactive/frozen account (12+ months).",
+                "checks": "Checked last login date and GEO eligibility; advised KYC/Compliance review with no promises made."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bonuses",
+      "icon": "🎁",
+      "label": "Bonuses, Free Spins & VIP",
+      "scenarios": [
+        {
+          "id": "bonus_wager_cap",
+          "label": "Wagering, Max Cashout & Cancellation",
+          "conditions": [
+            {
+              "id": "bonus_active_rules",
+              "label": "Why isn't wagering moving / Max Bet / Eligible games",
+              "status": "verified",
+              "source": "flows/bonuses_vip.md (§1)",
+              "facts": {
+                "fee": "None",
+                "sla": "Resolved on L1",
+                "escalation": "No"
+              },
+              "checks": [
+                "Check active bonus in Admin: wager multiplier, remaining amount, expiry date.",
+                "Verify player is betting within Max Bet ($5–$10) and playing eligible games (Slots 100%; Table/Live/Sports typically 0–10%).",
+                "Calculate exact remaining amount in Utilities → Rollover/Wagering Calculator and share it clearly."
+              ],
+              "replyStandard": "I checked your active bonus — wagering is still in progress. Please make sure your bets stay within the Max Bet limit and are placed on eligible casino games (most Slots contribute 100%, while Table Games, Live Casino, and Sports bets typically do not count toward casino bonus wagering). Let me know if you'd like me to double-check your exact remaining amount!",
+              "replyDeescalation": "I completely understand how frustrating it feels when your wagering bar doesn't seem to move! Usually this happens when playing Table/Live games or Sports, which don't contribute to casino bonus wagering (unlike most Slots at 100%), or exceeding the Max Bet limit. Let's check your exact remaining progress together so it's crystal clear.",
+              "escalationTicket": null
+            },
+            {
+              "id": "bonus_canceled_cap",
+              "label": "Bonus disappeared (withdrawal) or Max Cashout cap deducted excess",
+              "status": "verified",
+              "source": "flows/bonuses_vip.md (§2)",
+              "facts": {
+                "fee": "Excess over Max Cashout cap auto-deducted",
+                "sla": "Resolved on L1 (no manual re-credit)",
+                "escalation": "No"
+              },
+              "checks": [
+                "Check Admin bonus history for exact reason: (a) withdrawal in bonus currency auto-canceled it, (b) balance dropped below dust limit, (c) expired, or (d) Max Cashout cap deducted excess on Claim.",
+                "Hold firm politely — L1 cannot reverse canceled bonuses or issue manual compensation bonuses.",
+                "Reassure user that other currencies on their account are unaffected."
+              ],
+              "replyStandard": "I checked your bonus history and can confirm this happened automatically per our Bonus Terms: requesting a withdrawal in the bonus currency cancels any active bonus, and completed promotions apply the stated Max Cashout cap when claiming (any amount above the cap is automatically deducted). Because these rules are enforced automatically, we cannot restore canceled bonuses or adjust payout caps.",
+              "replyDeescalation": "I completely understand how upsetting it is to see a bonus balance canceled or reduced upon claiming, and I'm truly sorry for the disappointment. Per our Bonus Terms, active bonuses are automatically forfeited upon withdrawing in the same currency, and Max Cashout caps apply automatically when claiming to the real balance. While support cannot manually override these rules, I'm here to help clarify any future promotion before you activate it.",
+              "escalationTicket": null
+            }
+          ]
+        },
+        {
+          "id": "bonus_fs_vip",
+          "label": "Free Spins Missing / Cashback / VIP",
+          "conditions": [
+            {
+              "id": "fs_not_showing",
+              "label": "Free Spins didn't appear after deposit",
+              "status": "verified",
+              "source": "flows/bonuses_vip.md (§3)",
+              "facts": {
+                "fee": "None",
+                "sla": "Resolved on L1 (Tech L2 only if real credit bug)",
+                "escalation": "Only if all qualifying conditions met and still missing"
+              },
+              "checks": [
+                "Confirm deposit met minimum qualifying amount from an external wallet/card (tips/internal transfers don't qualify).",
+                "Check if promo code / opt-in was activated BEFORE depositing.",
+                "Confirm the player opened the exact eligible slot named on the bonus card.",
+                "If all criteria met and spins still missing → escalate to Tech / Promotions."
+              ],
+              "replyStandard": "Let's get your Free Spins located! Please make sure you opted in before depositing, met the minimum qualifying deposit, and opened the exact eligible slot listed on the promotion card. If you already checked all of those and still don't see them, let me know the promo name and I'll check it in our system right away!",
+              "replyDeescalation": "I'm sorry your Free Spins didn't pop up right away — I know how exciting it is to jump in! Usually they appear once you open the exact eligible slot shown on the bonus card (as long as the offer was opted in prior to depositing). Share the promotion name if they're still missing and I'll look into it immediately.",
               "escalationTicket": {
                 "dept": "Tech Support",
-                "issueType": "Reproducible Platform Bug",
-                "summary": "User experiencing persistent technical issue after basic L1 troubleshooting.",
-                "checks": "Advised cache clear/incognito; collected OS/browser, UTC timestamp, and screenshot."
+                "issueType": "Qualifying Free Spins Not Credited",
+                "summary": "User met all deposit & opt-in criteria for Free Spins promo, but spins were not credited.",
+                "checks": "Verified opt-in timestamp, qualifying external deposit amount, and eligible game check."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "games_sports",
+      "icon": "🎰",
+      "label": "Games, Slots & Sportsbook",
+      "scenarios": [
+        {
+          "id": "slot_stuck",
+          "label": "Stuck Slot Round / Fairness Question",
+          "conditions": [
+            {
+              "id": "slot_round_stuck",
+              "label": "Slot froze mid-bonus or spin payout missing",
+              "status": "verified",
+              "source": "flows/games_sportsbook.md (§1)",
+              "facts": {
+                "fee": "None",
+                "sla": "Auto-settle 15–30m • Tech L2: 2–24h",
+                "escalation": "Yes — Tech Support (if stuck >30 min)"
+              },
+              "checks": [
+                "Advise clearing cache / logging out & back in / reopening the exact same game to resume unfinished rounds.",
+                "Check round history in Admin (`Completed`, `Open/Pending`, or `Rolled Back`).",
+                "If stuck >30 min, collect Game Name, Provider, Round ID, exact UTC timestamp, and screenshot → escalate to Tech Support."
+              ],
+              "replyStandard": "I'm sorry the game froze mid-round! First, please try clearing your cache and reopening the same slot so any unfinished round can resume automatically. If it's still stuck, please share the Game Name, Provider, Round ID, approximate UTC time, and a screenshot so our Technical team can resolve it with the provider.",
+              "replyDeescalation": "I completely understand how frustrating it is when a slot freezes right during a bonus round! Please rest assured your round data is logged on the provider's server. Try refreshing and reopening the same game first — if it stays stuck, send me the Round ID, game name, and a screenshot and I'll escalate it straight to our Technical team.",
+              "escalationTicket": {
+                "dept": "Tech Support",
+                "issueType": "Stuck Game Round / Provider Discrepancy",
+                "summary": "Game round remains stuck >30 min after cache clear and reload.",
+                "checks": "Checked Admin round history; collected Game/Provider, Round ID, UTC timestamp, and screenshot."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sb_disputes",
+          "label": "Sportsbook Settlement Disputes",
+          "conditions": [
+            {
+              "id": "sb_ot_builder",
+              "label": "Regular Time vs Overtime / Bet Builder (Void + Lost)",
+              "status": "verified",
+              "source": "flows/games_sportsbook.md (§3)",
+              "facts": {
+                "fee": "None",
+                "sla": "Resolved on L1 (hold firm on valid rules!)",
+                "escalation": "Only if real official-source data error → Sportsbook"
+              },
+              "checks": [
+                "Verify exact market name: standard match markets settle on Regular Time ONLY unless '(incl. OT)' is stated.",
+                "For Bet Builder / Same-Game Multi: if ANY leg lost, the ENTIRE bet is Lost (even if another leg is Void).",
+                "Hold firm politely if settlement matches rules & official governing-body data — do NOT escalate valid settlements!"
+              ],
+              "replyStandard": "I checked the settlement rules for this market: standard match markets settle strictly on Regular Time (excluding overtime/penalties unless explicitly stated in the market name), and in a Bet Builder any lost selection settles the entire bet as lost even if another leg is voided. If you believe there is a discrepancy against the official match result, please share your Bet ID so I can verify it!",
+              "replyDeescalation": "I completely understand how frustrating an unexpected bet settlement feels! Per our Sportsbook Rules, standard match markets count Regular Time only unless Overtime is stated in the market title, and in a Bet Builder any lost leg settles the whole ticket as lost regardless of a voided leg. Share your Bet ID if you'd like me to double-check the exact market wording for you.",
+              "escalationTicket": {
+                "dept": "Sportsbook Trading",
+                "issueType": "Sportsbook Settlement Discrepancy",
+                "summary": "Verified discrepancy between settled bet and official governing-body result.",
+                "checks": "Verified Bet ID, market rules (Regular Time vs OT), and official match statistics."
+              }
+            },
+            {
+              "id": "sb_postponed_tennis",
+              "label": "Postponed/Abandoned Match (48h) or Tennis Retirement",
+              "status": "verified",
+              "source": "flows/games_sportsbook.md (§3)",
+              "facts": {
+                "fee": "None",
+                "sla": "48h postponement window (Natural Conclusion applies)",
+                "escalation": "Only if unsettled >48h → Sportsbook"
+              },
+              "checks": [
+                "Postponed/Abandoned events: voided if not started/completed within 48h, EXCEPT already completed periods or Unconditionally Determined markets.",
+                "Tennis Walkover (before 1st point) = all Void. Tennis Retirement = Match Winner Void, but Natural Conclusion markets settle (e.g. set stopped at 4–4 → min 10 games → Over 9.5 Won / Under 9.5 Lost!).",
+                "Hold firm on Natural Conclusion math — do NOT cave in under pressure!"
+              ],
+              "replyStandard": "Under our Sportsbook Rules, postponed or interrupted matches wait up to 48 hours before unsettled markets are voided — except markets whose outcome was already unconditionally determined (Natural Conclusion). For tennis retirements, undecided match-winner bets are voided and refunded, while already-decided markets (such as Over 9.5 games when a set reaches 4–4, since any finish requires at least 10 games) settle normally.",
+              "replyDeescalation": "I completely understand why a retirement or postponed match makes bet settlement confusing! Because our rules follow the Natural Conclusion principle, undecided markets like Match Winner are voided and refunded upon retirement, while markets mathematically guaranteed to hit (like Over 9.5 games at 4–4, where a set must reach at least 10 games to finish) settle automatically. Share your Bet ID if it has stayed pending past 48 hours!",
+              "escalationTicket": {
+                "dept": "Sportsbook Trading",
+                "issueType": "Stuck Bet Past 48h Abandonment Window",
+                "summary": "Bet on postponed/abandoned event remains unsettled past 48 hours.",
+                "checks": "Confirmed event status and >48h elapsed past scheduled start; market not unconditionally determined."
               }
             }
           ]
