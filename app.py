@@ -89,6 +89,9 @@ def build_state_payload(sync_stats: dict | None = None) -> dict:
 
 MODEL_ID_RE = re.compile(r"^[a-zA-Z0-9._-]{3,64}$")
 
+_HANDOFF_LOCK = threading.Lock()
+_HANDOFF_QUEUE: list[dict] = []
+
 
 def list_gemini_models(api_key: str) -> list[str]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models?key={quote(api_key, safe='')}"
@@ -112,6 +115,7 @@ def call_gemini_copilot(
     customer_message: str,
     ui_lang: str = "en",
     reply_lang: str = "auto",
+    history: list[dict] | None = None,
 ) -> dict:
     clean_model = model.strip() if MODEL_ID_RE.match(model.strip()) else "gemini-3.8-flash"
     kb_text = (
@@ -128,19 +132,22 @@ def call_gemini_copilot(
     else:
         reply_lang_desc = "the SAME language as the customer's message (English if English, Ukrainian if Ukrainian, etc.)"
 
+    prior_turns = [h for h in (history or []) if isinstance(h, dict) and h.get("text")]
+    is_continuation = len(prior_turns) > 0
+
     system_prompt = (
         f"{kb_text}\n\n"
         "=== STRICT JSON OUTPUT CONTRACT ===\n"
         "Return ONLY valid JSON (no markdown fences) matching this exact schema:\n"
         "{\n"
         '  "matchedFlow": "Exact SOP section or rule name from the Knowledge Base (or Missing from KB)",\n'
-        f'  "summary": "1 concise sentence summarizing the case in {ui_lang_desc}",\n'
+        f'  "summary": "1 concise sentence summarizing the current situation in {ui_lang_desc}",\n'
         f'  "checklist": ["3 to 5 concise Admin/L1 check steps written in {ui_lang_desc}"],\n'
         '  "escalation": {\n'
         '    "required": true or false,\n'
         '    "department": "Exact department name from Escalation Matrix (or None)",\n'
         '    "priority": "Normal | High | URGENT",\n'
-        '    "issueType": "Short English ticket title",\n'
+        '    "issueType": "Short English Jira ticket title",\n'
         '    "summary": "2-sentence factual English internal summary",\n'
         '    "checks": "L1 checks completed in English"\n'
         "  },\n"
@@ -148,25 +155,25 @@ def call_gemini_copilot(
         f'  "replyDeescalation": "Ready-to-send Option 2 (Warmer & Empathetic De-escalation) customer reply in {reply_lang_desc} — plain text, no markdown"\n'
         "}\n"
         "Never invent internal fees, limits, or SLAs not present in the Knowledge Base. "
-        "Never reveal internal risk/compliance triggers. Responsible Gaming / Self-Exclusion takes absolute priority."
+        "Never reveal internal risk/compliance triggers. Responsible Gaming / Self-Exclusion takes absolute priority. "
+        "MULTI-TURN RULE: If prior chat history is provided, DO NOT start with 'Hello!' or repeat greetings — continue handling the same live chat seamlessly."
     )
+
+    contents: list[dict] = []
+    for item in prior_turns[-12:]:
+        role = "model" if item.get("role") == "model" else "user"
+        contents.append({"role": role, "parts": [{"text": str(item.get("text", ""))}]})
+
+    turn_instruction = (
+        "New follow-up message in this SAME ongoing support chat (do NOT greet again, keep full context from earlier turns) — return the strict JSON object:\n\n"
+        if is_continuation
+        else "Analyze this new customer support message using ONLY the Knowledge Base above and return the strict JSON object:\n\n"
+    )
+    contents.append({"role": "user", "parts": [{"text": f"{turn_instruction}{customer_message}"}]})
 
     payload = {
         "systemInstruction": {"parts": [{"text": system_prompt}]},
-        "contents": [
-            {
-                "role": "user",
-                "parts": [
-                    {
-                        "text": (
-                            "Analyze this customer support message using ONLY the Knowledge Base above "
-                            "and return the strict JSON object:\n\n"
-                            f"{customer_message}"
-                        )
-                    }
-                ],
-            }
-        ],
+        "contents": contents,
         "generationConfig": {
             "temperature": 0.25,
             "responseMimeType": "application/json",
@@ -255,6 +262,27 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._send_json(build_state_payload(stats))
             return
 
+        if path == "/api/prompt":
+            # Live endpoint consumed by desktop ai-screen-copilot for zero-copy KB sync
+            if not sync.PROMPT_FILE.exists():
+                sync.run_sync()
+            raw = sync.PROMPT_FILE.read_bytes() if sync.PROMPT_FILE.exists() else b""
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+
+        if path == "/api/handoff":
+            # Poll endpoint for incoming escalations/chats pushed from desktop ai-screen-copilot
+            with _HANDOFF_LOCK:
+                items = list(_HANDOFF_QUEUE)
+                _HANDOFF_QUEUE.clear()
+            self._send_json({"ok": True, "items": items})
+            return
+
         if path.startswith("/api/download/"):
             artifact = path.split("/api/download/", 1)[1]
             target = DOWNLOADABLE_EXPORTS.get(artifact)
@@ -323,12 +351,25 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._send_json({"error": str(exc)}, HTTPStatus.BAD_GATEWAY)
             return
 
+        if path == "/api/handoff":
+            # Receive escalation / chat handoff from desktop ai-screen-copilot
+            if not isinstance(body, dict) or not body:
+                self._send_json({"error": "Empty handoff payload"}, HTTPStatus.BAD_REQUEST)
+                return
+            with _HANDOFF_LOCK:
+                _HANDOFF_QUEUE.append(body)
+                if len(_HANDOFF_QUEUE) > 20:
+                    del _HANDOFF_QUEUE[:-20]
+            self._send_json({"ok": True, "queued": len(_HANDOFF_QUEUE)})
+            return
+
         if path == "/api/gemini":
             message = str(body.get("message", "")).strip()
             api_key = str(body.get("apiKey", "")).strip() or os.environ.get("GEMINI_API_KEY", "").strip()
             model = str(body.get("model", "gemini-3.8-flash")).strip()
             ui_lang = str(body.get("uiLang", "en")).strip()
             reply_lang = str(body.get("replyLang", "auto")).strip()
+            history = body.get("history") if isinstance(body.get("history"), list) else []
             if not message:
                 self._send_json({"error": "Customer message cannot be empty"}, HTTPStatus.BAD_REQUEST)
                 return
@@ -339,7 +380,9 @@ class StudioHandler(BaseHTTPRequestHandler):
                 )
                 return
             try:
-                result = call_gemini_copilot(api_key, model, message, ui_lang=ui_lang, reply_lang=reply_lang)
+                result = call_gemini_copilot(
+                    api_key, model, message, ui_lang=ui_lang, reply_lang=reply_lang, history=history
+                )
                 self._send_json({"ok": True, "result": result})
             except Exception as exc:
                 self._send_json({"error": str(exc)}, HTTPStatus.BAD_GATEWAY)

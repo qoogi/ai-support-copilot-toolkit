@@ -519,6 +519,34 @@
   .reply-lang-pill .btn.sm { border: none; background: transparent; padding: 3px 8px; }
   .reply-lang-pill .btn.sm.active { background: var(--accent); color: #062134; }
   body.light .reply-lang-pill .btn.sm.active { color: #ffffff; }
+  .ai-chat-tabs {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .ai-history-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 11px;
+    margin-bottom: 8px;
+    max-height: 150px;
+    overflow-y: auto;
+    font-size: 0.79rem;
+  }
+  .ai-hist-item { padding: 4px 0; border-bottom: 1px dashed var(--border); }
+  .ai-hist-item:last-child { border-bottom: none; }
+  .ai-hist-role { font-weight: 800; margin-right: 6px; font-size: 0.72rem; text-transform: uppercase; }
+  .ai-hist-role.user { color: var(--amber); }
+  .ai-hist-role.model { color: var(--green); }
+  @keyframes escFlash {
+    0% { box-shadow: 0 0 0 0 var(--accent-glow); border-color: var(--accent); }
+    40% { box-shadow: 0 0 0 5px var(--accent-glow); border-color: var(--accent); }
+    100% { box-shadow: var(--shadow-sm); border-color: var(--border); }
+  }
+  .esc-highlight { animation: escFlash 1.2s ease; }
   .parser-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; align-items: center; }
   .explorer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 10px; }
   .explorer-btn.recommended { border-color: var(--green); background: var(--green-bg); color: var(--green); }
@@ -670,6 +698,19 @@
       </div>
     </div>
 
+    <div class="ai-chat-tabs">
+      <div class="reply-lang-pill" id="aiChatTabs">
+        <button class="btn sm active" data-aichat="0" onclick="selectAiChat(0)">💬 Chat 1</button>
+        <button class="btn sm" data-aichat="1" onclick="selectAiChat(1)">💬 Chat 2</button>
+        <button class="btn sm" data-aichat="2" onclick="selectAiChat(2)">💬 Chat 3</button>
+      </div>
+      <span class="pill muted" id="aiTurnBadge">0 turns</span>
+      <button class="btn sm" onclick="toggleAiHistory()" id="btnToggleHist" data-i18n="btn_toggle_hist">📜 History</button>
+      <button class="btn sm danger" onclick="resetCurrentAiChat()" data-i18n="btn_reset_chat">🗑 New Chat</button>
+    </div>
+
+    <div id="aiHistoryBox" class="ai-history-box hidden"></div>
+
     <textarea id="rawMsgInput" rows="3" style="width:100%" data-i18n-ph="parser_ph" placeholder="Paste customer message or chat snippet (e.g. Hi, my €150 Visa deposit ending in 4242 failed, ref ARN884210...) — extracts details locally &amp; analyzes against your Knowledge Base with Gemini"></textarea>
 
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
@@ -756,14 +797,36 @@
 
   <!-- TAB 3: UTILITIES & ESCALATIONS -->
   <section id="tab-tools" class="panel">
-    <div class="card">
+    <div class="card" id="escCard" style="scroll-margin-top: 112px">
       <h2>
-        <span data-i18n="esc_heading">🎫 Internal Escalation Ticket Builder</span>
-        <div style="display:flex;gap:6px">
+        <span data-i18n="esc_heading">🎫 Jira / Internal Escalation Ticket Builder</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <div class="reply-lang-pill" id="escFormatGroup" title="Ticket output format">
+            <button class="btn sm active" data-efmt="jira" onclick="setEscFormat('jira')">Jira Wiki</button>
+            <button class="btn sm" data-efmt="md" onclick="setEscFormat('md')">Markdown</button>
+            <button class="btn sm" data-efmt="plain" onclick="setEscFormat('plain')">Plain</button>
+          </div>
+          <button class="btn sm" onclick="toggleJiraCfg()" data-i18n="btn_jira_cfg">⚙ Jira URL</button>
           <button class="btn sm" onclick="clearEsc()" data-i18n="btn_clear">Clear</button>
-          <button class="btn sm primary" onclick="copyEsc()" data-i18n="btn_copy_ticket">Copy Ticket</button>
+          <button class="btn sm" onclick="openInJira()" data-i18n="btn_open_jira">↗ Open in Jira</button>
         </div>
       </h2>
+
+      <div id="jiraCfgBar" class="ai-settings-bar hidden">
+        <div class="field" style="grid-column: span 2">
+          <label data-i18n="lbl_jira_base">Jira Base URL (saved locally, optional)</label>
+          <input id="jiraBaseUrl" placeholder="https://yourteam.atlassian.net" oninput="saveJiraCfg()" />
+        </div>
+        <div class="field">
+          <label data-i18n="lbl_jira_pid">Project ID (pid, optional)</label>
+          <input id="jiraPid" placeholder="e.g. 10001" oninput="saveJiraCfg()" />
+        </div>
+        <div class="field">
+          <label data-i18n="lbl_jira_itype">Issue Type ID (optional)</label>
+          <input id="jiraIssueType" placeholder="e.g. 10002" oninput="saveJiraCfg()" />
+        </div>
+      </div>
+
       <div class="vars-bar" style="margin-bottom:10px;background:var(--surface-2);box-shadow:none">
         <div class="field"><label data-i18n="lbl_dept">Department</label>
           <select id="eDept" onchange="buildEsc()">
@@ -792,9 +855,19 @@
         <div class="field"><label data-i18n="lbl_summary">Summary</label><textarea id="eSummary" rows="2" data-i18n-ph="ph_summary" placeholder="Concise, factual summary of the player issue..." oninput="buildEsc()"></textarea></div>
         <div class="field"><label data-i18n="lbl_checks">L1 Checks Completed</label><textarea id="eChecks" rows="2" data-i18n-ph="ph_checks" placeholder="Checked Admin logs; verified KYC/proof attached." oninput="buildEsc()"></textarea></div>
       </div>
+      <div class="field" style="margin-top:10px">
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          <span data-i18n="lbl_jira_summary">Jira Summary (1-line ticket title)</span>
+          <button type="button" class="btn sm" onclick="copyEscSummary()" data-i18n="btn_copy_summary">📋 Copy Summary</button>
+        </label>
+        <input id="eJiraTitle" readonly style="font-family:ui-monospace,Consolas,monospace;font-size:0.82rem" />
+      </div>
       <div class="field" style="margin-top:8px">
-        <label data-i18n="lbl_preview">Formatted Ticket Preview</label>
-        <textarea id="ePreview" rows="8" readonly style="font-family:ui-monospace,Consolas,monospace;font-size:0.82rem"></textarea>
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          <span data-i18n="lbl_preview">Jira Description / Ticket Body (paste directly into Jira!)</span>
+          <button type="button" class="btn sm primary" onclick="copyEsc()" data-i18n="btn_copy_ticket">📋 Copy Description</button>
+        </label>
+        <textarea id="ePreview" rows="10" readonly style="font-family:ui-monospace,Consolas,monospace;font-size:0.81rem"></textarea>
       </div>
     </div>
 
@@ -1144,6 +1217,17 @@ const I18N = {
     ai_esc_yes: "Escalation: YES",
     ai_esc_no: "Escalation: NO (L1)",
     lbl_reply_lang: "Reply:",
+    btn_toggle_hist: "📜 History",
+    btn_reset_chat: "🗑 New Chat",
+    btn_jira_cfg: "⚙ Jira URL",
+    btn_open_jira: "↗ Open in Jira",
+    lbl_jira_base: "Jira Base URL (saved locally, optional)",
+    lbl_jira_pid: "Project ID (pid, optional)",
+    lbl_jira_itype: "Issue Type ID (optional)",
+    lbl_jira_summary: "Jira Summary (1-line ticket title)",
+    btn_copy_summary: "📋 Copy Summary",
+    t_jira_no_url: "Set your Jira Base URL (⚙ Jira URL) first — or use Copy Summary & Copy Description!",
+    t_handoff_rx: "✓ Received ticket from AI Screen Copilot!",
     btn_clear: "Clear", btn_hide: "Hide", btn_clear_vars: "Clear Variables", btn_reset: "Reset", btn_copy: "Copy", btn_edit: "Edit",
     btn_edit_tree: "✎ Edit Tree in Studio", btn_add_macros_studio: "+ Add / Manage in Studio", btn_add_sop_studio: "+ Add / Import SOP in Studio",
     wiz_heading: "🧭 Flow Wizard — 3-Click Decision Tree",
@@ -1167,12 +1251,12 @@ const I18N = {
     tip_trc: "Fast & low cost (~1–3 min confirmations)", tip_btc: "Low-fee txs may stay in mempool 10–60+ min",
     tip_sol: "Fast, occasional congestion / dropped txs", tip_ton: "Missing Memo/Comment is the #1 deposit issue",
     tip_xrp: "Missing Destination Tag prevents auto-credit", tip_poly: "Always verify exact network on sender screenshot",
-    esc_heading: "🎫 Internal Escalation Ticket Builder", btn_copy_ticket: "Copy Ticket",
+    esc_heading: "🎫 Jira / Internal Escalation Ticket Builder", btn_copy_ticket: "📋 Copy Description",
     lbl_dept: "Department", lbl_priority: "Priority", lbl_issue_type: "Issue Type", ph_issue_type: "Missing Deposit / ARN Request / Stuck Round",
     ph_user_id: "[fill in admin]", lbl_asset: "Method / Amount / Currency", ph_ref: "Transaction, Round, or Bet ID",
     lbl_summary: "Summary", ph_summary: "Concise, factual summary of the player issue...",
     lbl_checks: "L1 Checks Completed", ph_checks: "Checked Admin logs; verified KYC/proof attached.",
-    lbl_preview: "Formatted Ticket Preview",
+    lbl_preview: "Jira Description / Ticket Body (paste directly into Jira!)",
     wager_heading: "🧮 Rollover / Wagering Calculator", lbl_base_amt: "Base Amount (Deposit / Bonus)",
     lbl_mult: "Multiplier (x)", lbl_done: "Already Completed", lbl_total_req: "Total Required:", lbl_remaining: "Remaining:", lbl_progress: "Progress:",
     maxcap_heading: "🎯 Bonus Max Cashout Calculator", lbl_init_bonus: "Initial Bonus Amount", lbl_cap_mult: "Max Cashout Multiplier", lbl_max_payout: "Max Transferable Payout:",
@@ -1247,6 +1331,17 @@ const I18N = {
     ai_esc_yes: "Ескалація: ТАК",
     ai_esc_no: "Ескалація: НІ (L1)",
     lbl_reply_lang: "Відповідь:",
+    btn_toggle_hist: "📜 Історія",
+    btn_reset_chat: "🗑 Новий чат",
+    btn_jira_cfg: "⚙ Jira URL",
+    btn_open_jira: "↗ Відкрити в Jira",
+    lbl_jira_base: "Базовий URL Jira (зберігається локально, опціонально)",
+    lbl_jira_pid: "Project ID (pid, опціонально)",
+    lbl_jira_itype: "Issue Type ID (опціонально)",
+    lbl_jira_summary: "Jira Summary (заголовок тікета в 1 рядок)",
+    btn_copy_summary: "📋 Копіювати Summary",
+    t_jira_no_url: "Вкажи свій Jira URL (⚙ Jira URL) — або скористайся Copy Summary та Copy Description!",
+    t_handoff_rx: "✓ Отримано тікет із AI Screen Copilot!",
     btn_clear: "Очистити", btn_hide: "Сховати", btn_clear_vars: "Очистити змінні", btn_reset: "Скинути", btn_copy: "Копіювати", btn_edit: "Редагувати",
     btn_edit_tree: "✎ Редагувати в Студії", btn_add_macros_studio: "+ Додати / Керувати", btn_add_sop_studio: "+ Додати / Імпортувати SOP",
     wiz_heading: "🧭 Flow Wizard — Дерево рішень у 3 кліки",
@@ -1270,12 +1365,12 @@ const I18N = {
     tip_trc: "Швидка й дешева (~1–3 хв підтвердження)", tip_btc: "При низькій комісії може висіти в mempool 10–60+ хв",
     tip_sol: "Швидка, але бувають перевантаження / dropped tx", tip_ton: "Забутий Memo/Comment — причина №1 затримок депозиту",
     tip_xrp: "Без Destination Tag не зараховується автоматично", tip_poly: "Завжди перевіряй точну мережу на скріні відправника",
-    esc_heading: "🎫 Конструктор внутрішнього тікета ескалації", btn_copy_ticket: "Копіювати тікет",
+    esc_heading: "🎫 Конструктор тікета для Jira / Ескалації", btn_copy_ticket: "📋 Копіювати Description",
     lbl_dept: "Відділ", lbl_priority: "Пріоритет", lbl_issue_type: "Тип кейсу", ph_issue_type: "Missing Deposit / ARN Request / Stuck Round",
     ph_user_id: "[заповни в адмінці]", lbl_asset: "Метод / Сума / Валюта", ph_ref: "ID транзакції, раунду або ставки",
     lbl_summary: "Короткий опис (Summary)", ph_summary: "Стислий, фактичний опис проблеми гравця...",
     lbl_checks: "Що вже перевірено (L1 Checks)", ph_checks: "Перевірено логи адмінки; KYC / квитанцію додано.",
-    lbl_preview: "Готовий тікет (прев'ю)",
+    lbl_preview: "Jira Description / Тіло тікета (вставляй напряму в Jira!)",
     wager_heading: "🧮 Калькулятор Вейджера / AML Rollover", lbl_base_amt: "Базова сума (Депозит / Бонус)",
     lbl_mult: "Множник (x)", lbl_done: "Вже відіграно", lbl_total_req: "Потрібно всього:", lbl_remaining: "Залишилось:", lbl_progress: "Прогрес:",
     maxcap_heading: "🎯 Калькулятор Max Cashout бонусу", lbl_init_bonus: "Початкова сума бонусу", lbl_cap_mult: "Множник Max Cashout", lbl_max_payout: "Макс. виплата на реал:",
@@ -1585,21 +1680,91 @@ function renderHoldTimers() {
   });
 }
 
-// ==================== MESSAGE PARSER (CLASSIC CASINO + CRYPTO) ====================
-function toggleParser() {
-  const box = document.getElementById("parserDrawer");
-  box.classList.toggle("hidden");
-  if (!box.classList.contains("hidden")) {
-    loadGeminiConfig();
-    document.getElementById("rawMsgInput").focus();
+// ==================== AI COPILOT (MULTI-CHAT) & MESSAGE PARSER ====================
+const aiChats = [
+  { draft: "", history: [], lastResult: null },
+  { draft: "", history: [], lastResult: null },
+  { draft: "", history: [], lastResult: null }
+];
+let activeAiChat = 0;
+
+function selectAiChat(idx) {
+  aiChats[activeAiChat].draft = document.getElementById("rawMsgInput").value;
+  activeAiChat = idx;
+  const ch = aiChats[activeAiChat];
+  document.getElementById("rawMsgInput").value = ch.draft || "";
+  document.getElementById("aiStatusBox").classList.add("hidden");
+  if (ch.lastResult) renderAiResult(ch.lastResult);
+  else {
+    document.getElementById("aiResultBox").classList.add("hidden");
+    document.getElementById("aiResultBox").innerHTML = "";
   }
+  renderAiChatTabs();
+  renderAiHistory();
+  parseCustomerMessage();
 }
-function clearParser() {
+
+function renderAiChatTabs() {
+  const cw = t("chat_word");
+  document.querySelectorAll("#aiChatTabs [data-aichat]").forEach(btn => {
+    const i = parseInt(btn.dataset.aichat, 10);
+    const turns = Math.floor(aiChats[i].history.length / 2);
+    btn.classList.toggle("active", i === activeAiChat);
+    btn.textContent = turns > 0 ? `💬 ${cw} ${i + 1} (${turns})` : `💬 ${cw} ${i + 1}`;
+  });
+  const activeTurns = Math.floor(aiChats[activeAiChat].history.length / 2);
+  document.getElementById("aiTurnBadge").textContent = currentLang === "uk"
+    ? `${activeTurns} повід. в контексті`
+    : `${activeTurns} turns in context`;
+}
+
+function renderAiHistory() {
+  const box = document.getElementById("aiHistoryBox");
+  const hist = aiChats[activeAiChat].history;
+  if (!hist.length) {
+    box.innerHTML = `<span style="color:var(--muted)">${escapeHtml(currentLang === "uk" ? "Історія цього чату ще порожня — перший запит почне новий контекст." : "No prior turns in this chat yet — your first prompt starts the context.")}</span>`;
+    return;
+  }
+  box.innerHTML = hist.map(item => {
+    const isUser = item.role === "user";
+    const lbl = isUser ? (currentLang === "uk" ? "Клієнт" : "Player") : "AI";
+    const preview = String(item.text || "").slice(0, 220) + (String(item.text || "").length > 220 ? "…" : "");
+    return `<div class="ai-hist-item"><span class="ai-hist-role ${isUser ? "user" : "model"}">${lbl}:</span>${escapeHtml(preview)}</div>`;
+  }).join("");
+}
+
+function toggleAiHistory() {
+  renderAiHistory();
+  document.getElementById("aiHistoryBox").classList.toggle("hidden");
+}
+
+function resetCurrentAiChat() {
+  aiChats[activeAiChat] = { draft: "", history: [], lastResult: null };
   document.getElementById("rawMsgInput").value = "";
   document.getElementById("parserChips").innerHTML = "";
   document.getElementById("aiStatusBox").classList.add("hidden");
   document.getElementById("aiResultBox").classList.add("hidden");
   document.getElementById("aiResultBox").innerHTML = "";
+  renderAiChatTabs();
+  renderAiHistory();
+  toast(currentLang === "uk" ? "Контекст чату скинуто!" : "Chat context cleared!");
+}
+
+function toggleParser() {
+  const box = document.getElementById("parserDrawer");
+  box.classList.toggle("hidden");
+  if (!box.classList.contains("hidden")) {
+    loadGeminiConfig();
+    renderAiChatTabs();
+    renderAiHistory();
+    document.getElementById("rawMsgInput").focus();
+  }
+}
+function clearParser() {
+  document.getElementById("rawMsgInput").value = "";
+  aiChats[activeAiChat].draft = "";
+  document.getElementById("parserChips").innerHTML = "";
+  document.getElementById("aiStatusBox").classList.add("hidden");
 }
 
 function toggleAiSettings() {
@@ -1697,28 +1862,39 @@ async function analyzeWithGemini() {
   resultBox.classList.add("hidden");
 
   try {
+    const ch = aiChats[activeAiChat];
+    const priorHistory = ch.history.slice(-12);
     let aiData;
     if (STUDIO_MODE) {
       const res = await fetch("/api/gemini", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: cleanMessage, apiKey, model, uiLang: currentLang, replyLang: aiReplyLang })
+        body: JSON.stringify({
+          message: cleanMessage,
+          apiKey,
+          model,
+          uiLang: currentLang,
+          replyLang: aiReplyLang,
+          history: priorHistory
+        })
       });
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error || ("HTTP " + res.status));
       aiData = json.result;
     } else {
-      // Direct browser call in Offline Static Mode
+      // Direct browser call in Offline Static Mode (with multi-turn history!)
       const kbDump = (state.flows || []).map(f => `## ${f.title} [${f.tag}]\n${f.body}`).join("\n\n");
       const uiLangDesc = currentLang === "uk" ? "Ukrainian" : "English";
       const rlDesc = aiReplyLang === "en" ? "Support English" : aiReplyLang === "uk" ? "Support Ukrainian" : "the same language as the customer's message";
-      const sysPrompt = `You are a QA-grade Online Casino Customer Support Copilot. Answer ONLY using the Knowledge Base below.\nReturn ONLY valid JSON: {"matchedFlow":"...","summary":"1 sentence in ${uiLangDesc}","checklist":["3-5 check steps in ${uiLangDesc}"],"escalation":{"required":false,"department":"None","priority":"Normal","issueType":"","summary":"","checks":""},"replyStandard":"polite reply in ${rlDesc}","replyDeescalation":"empathetic reply in ${rlDesc}"}\n\n${kbDump}`;
+      const sysPrompt = `You are a QA-grade Online Casino Customer Support Copilot. Answer ONLY using the Knowledge Base below.\nIf prior history exists, DO NOT greet again — continue seamlessly.\nReturn ONLY valid JSON: {"matchedFlow":"...","summary":"1 sentence in ${uiLangDesc}","checklist":["3-5 check steps in ${uiLangDesc}"],"escalation":{"required":false,"department":"None","priority":"Normal","issueType":"","summary":"","checks":""},"replyStandard":"polite reply in ${rlDesc}","replyDeescalation":"empathetic reply in ${rlDesc}"}\n\n${kbDump}`;
+      const contents = priorHistory.map(h => ({ role: h.role === "model" ? "model" : "user", parts: [{ text: h.text }] }));
+      contents.push({ role: "user", parts: [{ text: cleanMessage }] });
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: sysPrompt }] },
-          contents: [{ role: "user", parts: [{ text: cleanMessage }] }],
+          contents,
           generationConfig: { temperature: 0.25, responseMimeType: "application/json" }
         })
       });
@@ -1728,6 +1904,14 @@ async function analyzeWithGemini() {
       aiData = JSON.parse(txt);
       aiData._model = model;
     }
+    ch.history.push({ role: "user", text: cleanMessage });
+    ch.history.push({ role: "model", text: aiData.replyStandard || aiData.summary || "Answered" });
+    if (ch.history.length > 20) ch.history = ch.history.slice(-20);
+    ch.lastResult = aiData;
+    ch.draft = "";
+    document.getElementById("rawMsgInput").value = "";
+    renderAiChatTabs();
+    renderAiHistory();
     statusBox.classList.add("hidden");
     renderAiResult(aiData);
   } catch (err) {
@@ -1789,15 +1973,14 @@ function renderAiResult(data) {
   if (esc.required && esc.department) {
     const btn = document.createElement("button"); btn.className = "btn sm success"; btn.textContent = t("btn_fill_esc");
     btn.addEventListener("click", () => {
-      const deptSel = document.getElementById("eDept");
-      const match = [...deptSel.options].find(o => o.value.toLowerCase() === esc.department.toLowerCase() || o.value.toLowerCase().includes(esc.department.toLowerCase().split(" ")[0]));
-      if (match) deptSel.value = match.value;
-      const priSel = document.getElementById("ePriority");
-      if (esc.priority && [...priSel.options].some(o => o.value === esc.priority)) priSel.value = esc.priority;
-      if (esc.issueType) document.getElementById("eType").value = esc.issueType;
-      if (esc.summary) document.getElementById("eSummary").value = esc.summary;
-      if (esc.checks) document.getElementById("eChecks").value = esc.checks;
-      buildEsc(); switchTab("tools"); toast(t("t_esc_filled"));
+      fillEscalationForm({
+        dept: esc.department,
+        priority: esc.priority,
+        issueType: esc.issueType,
+        summary: esc.summary,
+        checks: esc.checks
+      });
+      openEscalationBuilder();
     });
     document.getElementById("aiResultActions").appendChild(btn);
   }
@@ -1907,7 +2090,7 @@ function parseCustomerMessage() {
     const escBtn = document.createElement("button");
     escBtn.className = "btn sm";
     escBtn.textContent = t("parser_open_esc");
-    escBtn.addEventListener("click", () => switchTab("tools"));
+    escBtn.addEventListener("click", () => openEscalationBuilder(false));
     chips.appendChild(escBtn);
 
     if (cryptoRef) {
@@ -2111,17 +2294,16 @@ function renderWizardResult() {
   if (tk && tk.dept) {
     const escBtn = document.createElement("button"); escBtn.className = "btn success"; escBtn.textContent = t("btn_fill_esc");
     escBtn.addEventListener("click", () => {
-      const deptSel = document.getElementById("eDept");
-      const matchOpt = [...deptSel.options].find(o => o.value.toLowerCase() === tk.dept.toLowerCase() || o.value.toLowerCase().includes(tk.dept.toLowerCase().split(" ")[0]));
-      if (matchOpt) deptSel.value = matchOpt.value;
-      const priSel = document.getElementById("ePriority");
-      if (tk.priority && [...priSel.options].some(o => o.value === tk.priority)) priSel.value = tk.priority;
-      document.getElementById("eType").value = applyVars(tk.issueType || cond.label || "");
       const method = document.getElementById("varMethod").value.trim(), amt = document.getElementById("varAmt").value.trim(), curr = document.getElementById("varCurr").value.trim();
-      if (!document.getElementById("eAsset").value.trim()) document.getElementById("eAsset").value = [method, amt ? `${amt} ${curr}`.trim() : ""].filter(Boolean).join(" / ");
-      document.getElementById("eSummary").value = applyVars(tk.summary || "");
-      document.getElementById("eChecks").value = applyVars(tk.checks || "");
-      buildEsc(); switchTab("tools"); toast(t("t_esc_filled"));
+      fillEscalationForm({
+        dept: tk.dept,
+        priority: tk.priority,
+        issueType: applyVars(tk.issueType || cond.label || ""),
+        asset: document.getElementById("eAsset").value.trim() || [method, amt ? `${amt} ${curr}`.trim() : ""].filter(Boolean).join(" / "),
+        summary: applyVars(tk.summary || ""),
+        checks: applyVars(tk.checks || "")
+      });
+      openEscalationBuilder();
     });
     document.getElementById("wizTopActions").appendChild(escBtn);
   }
@@ -2635,21 +2817,182 @@ function convertUtc() {
   out.innerHTML = `<div class="stat-row"><span>UTC:</span><strong>${dt.toISOString().replace("T"," ").slice(0,19)} UTC</strong></div><div class="stat-row"><span>${escapeHtml(t("utc_local"))}</span><strong>${dt.toLocaleString()}</strong></div><div class="stat-row" style="border:none"><span>${escapeHtml(t("utc_elapsed"))}</span><strong>${rel}</strong></div>`;
 }
 
-function buildEsc() {
-  document.getElementById("ePreview").value = [
-    `Department: ${document.getElementById("eDept").value}`,
-    `Priority: ${document.getElementById("ePriority").value}`,
-    `Issue Type: ${document.getElementById("eType").value.trim() || "-"}`,
-    `User ID: ${document.getElementById("eUser").value.trim() || "[fill in admin]"}`,
-    `Method / Amount / Currency: ${document.getElementById("eAsset").value.trim() || "-"}`,
-    `Ref / ARN / Round / TxID: ${document.getElementById("eRef").value.trim() || "-"}`,
-    `Summary: ${document.getElementById("eSummary").value.trim() || "-"}`,
-    `L1 Checks Completed: ${document.getElementById("eChecks").value.trim() || "-"}`,
-    `Requested Action: Please review and process accordingly.`
-  ].join("\n");
+let escFormat = localStorage.getItem("copilot_esc_fmt") || "jira";
+
+function setEscFormat(fmt) {
+  escFormat = fmt;
+  localStorage.setItem("copilot_esc_fmt", fmt);
+  document.querySelectorAll("#escFormatGroup [data-efmt]").forEach(b => b.classList.toggle("active", b.dataset.efmt === fmt));
+  buildEsc();
 }
+
+function toggleJiraCfg() {
+  document.getElementById("jiraCfgBar").classList.toggle("hidden");
+}
+
+function loadJiraCfg() {
+  document.getElementById("jiraBaseUrl").value = localStorage.getItem("copilot_jira_url") || "";
+  document.getElementById("jiraPid").value = localStorage.getItem("copilot_jira_pid") || "";
+  document.getElementById("jiraIssueType").value = localStorage.getItem("copilot_jira_itype") || "";
+  document.querySelectorAll("#escFormatGroup [data-efmt]").forEach(b => b.classList.toggle("active", b.dataset.efmt === escFormat));
+}
+
+function saveJiraCfg() {
+  localStorage.setItem("copilot_jira_url", document.getElementById("jiraBaseUrl").value.trim().replace(/\/+$/, ""));
+  localStorage.setItem("copilot_jira_pid", document.getElementById("jiraPid").value.trim());
+  localStorage.setItem("copilot_jira_itype", document.getElementById("jiraIssueType").value.trim());
+}
+
+function fillEscalationForm(data) {
+  if (!data) return;
+  if (data.dept) {
+    const deptSel = document.getElementById("eDept");
+    const match = [...deptSel.options].find(o => o.value.toLowerCase() === data.dept.toLowerCase() || o.value.toLowerCase().includes(data.dept.toLowerCase().split(" ")[0]));
+    if (match) deptSel.value = match.value;
+  }
+  if (data.priority) {
+    const priSel = document.getElementById("ePriority");
+    if ([...priSel.options].some(o => o.value === data.priority)) priSel.value = data.priority;
+  }
+  if (data.issueType !== undefined && data.issueType) document.getElementById("eType").value = data.issueType;
+  if (data.userId !== undefined && data.userId) document.getElementById("eUser").value = data.userId;
+  if (data.asset !== undefined && data.asset) document.getElementById("eAsset").value = data.asset;
+  if (data.ref !== undefined && data.ref) document.getElementById("eRef").value = data.ref;
+  if (data.summary !== undefined && data.summary) document.getElementById("eSummary").value = data.summary;
+  if (data.checks !== undefined && data.checks) document.getElementById("eChecks").value = data.checks;
+  buildEsc();
+}
+
+function openEscalationBuilder(showToast = true) {
+  switchTab("tools");
+  const card = document.getElementById("escCard");
+  if (card) {
+    setTimeout(() => {
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      card.classList.remove("esc-highlight");
+      void card.offsetWidth;
+      card.classList.add("esc-highlight");
+    }, 40);
+  }
+  if (showToast) toast(t("t_esc_filled"));
+}
+
+function buildEsc() {
+  const dept = document.getElementById("eDept").value;
+  const pri = document.getElementById("ePriority").value;
+  const issue = document.getElementById("eType").value.trim() || "Escalation Request";
+  const user = document.getElementById("eUser").value.trim() || "[fill in admin]";
+  const asset = document.getElementById("eAsset").value.trim() || "-";
+  const ref = document.getElementById("eRef").value.trim() || "-";
+  const sum = document.getElementById("eSummary").value.trim() || "-";
+  const checksRaw = document.getElementById("eChecks").value.trim() || "Verified Admin logs and player account status.";
+  const checkLines = checksRaw.split(/\n|;\s*/).map(s => s.trim()).filter(Boolean);
+
+  const titleParts = [`[${dept}]`, pri !== "Normal" ? `[${pri}]` : "", issue, asset !== "-" ? asset : "", user !== "[fill in admin]" ? `User ${user}` : ""].filter(Boolean);
+  document.getElementById("eJiraTitle").value = titleParts.join(" — ");
+
+  let body = "";
+  if (escFormat === "jira") {
+    body = [
+      `h3. Escalation Details`,
+      `||Field||Value||`,
+      `|*Department*|${dept}|`,
+      `|*Priority*|${pri}|`,
+      `|*Issue Type*|${issue}|`,
+      `|*User ID*|${user}|`,
+      `|*Method / Amount*|${asset}|`,
+      `|*Ref / ARN / Round / TxID*|{{${ref}}}|`,
+      ``,
+      `h3. Summary`,
+      sum,
+      ``,
+      `h3. L1 Checks Completed`,
+      ...checkLines.map(c => `* ${c}`),
+      ``,
+      `h3. Requested Action`,
+      `Please review the details above and process / advise next steps.`
+    ].join("\n");
+  } else if (escFormat === "md") {
+    body = [
+      `### Escalation Details`,
+      `- **Department:** ${dept}`,
+      `- **Priority:** ${pri}`,
+      `- **Issue Type:** ${issue}`,
+      `- **User ID:** \`${user}\``,
+      `- **Method / Amount:** ${asset}`,
+      `- **Ref / ARN / Round / TxID:** \`${ref}\``,
+      ``,
+      `### Summary`,
+      sum,
+      ``,
+      `### L1 Checks Completed`,
+      ...checkLines.map(c => `- ${c}`),
+      ``,
+      `### Requested Action`,
+      `Please review and process accordingly.`
+    ].join("\n");
+  } else {
+    body = [
+      `Department: ${dept}`,
+      `Priority: ${pri}`,
+      `Issue Type: ${issue}`,
+      `User ID: ${user}`,
+      `Method / Amount / Currency: ${asset}`,
+      `Ref / ARN / Round / TxID: ${ref}`,
+      `Summary: ${sum}`,
+      `L1 Checks Completed:\n${checkLines.map(c => "- " + c).join("\n")}`,
+      `Requested Action: Please review and process accordingly.`
+    ].join("\n");
+  }
+  document.getElementById("ePreview").value = body;
+}
+
+function copyEscSummary() { buildEsc(); copyText(document.getElementById("eJiraTitle").value); }
 function copyEsc() { buildEsc(); copyText(document.getElementById("ePreview").value); }
 function clearEsc() { ["eType","eUser","eAsset","eRef","eSummary","eChecks"].forEach(id => document.getElementById(id).value = ""); document.getElementById("ePriority").value = "Normal"; buildEsc(); }
+
+function openInJira() {
+  buildEsc();
+  const base = (localStorage.getItem("copilot_jira_url") || "").trim().replace(/\/+$/, "");
+  if (!base) {
+    document.getElementById("jiraCfgBar").classList.remove("hidden");
+    toast(t("t_jira_no_url"));
+    document.getElementById("jiraBaseUrl").focus();
+    return;
+  }
+  const pid = (localStorage.getItem("copilot_jira_pid") || "").trim();
+  const itype = (localStorage.getItem("copilot_jira_itype") || "").trim();
+  const params = new URLSearchParams();
+  if (pid) params.set("pid", pid);
+  if (itype) params.set("issuetype", itype);
+  params.set("summary", document.getElementById("eJiraTitle").value);
+  params.set("description", document.getElementById("ePreview").value);
+  window.open(`${base}/secure/CreateIssueDetails!init.jspa?${params.toString()}`, "_blank", "noopener");
+}
+
+async function pollHandoff() {
+  if (!STUDIO_MODE) return;
+  try {
+    const res = await fetch("/api/handoff", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const items = (data && data.items) || [];
+    if (!items.length) return;
+    const latest = items[items.length - 1];
+    fillEscalationForm({
+      dept: latest.department || latest.dept,
+      priority: latest.priority || "Normal",
+      issueType: latest.issueType || "",
+      userId: latest.userId || "",
+      asset: latest.asset || "",
+      ref: latest.ref || "",
+      summary: latest.summary || "",
+      checks: latest.checks || ""
+    });
+    openEscalationBuilder(false);
+    toast(t("t_handoff_rx"));
+  } catch (_) {}
+}
 
 function tickClocks() {
   const now = new Date();
@@ -2684,12 +3027,15 @@ if (localStorage.getItem("copilot_theme") === "light") document.body.classList.a
 renderExplorers([]);
 calcWager();
 calcMaxCashout();
+loadJiraCfg();
 buildEsc();
 tickClocks();
 updateReplyLangUI();
 loadGeminiConfig();
+renderAiChatTabs();
 applyLang();
 setInterval(tickClocks, 1000);
+setInterval(pollHandoff, 2200);
 initStudioConnection();
 </script>
 </body>
